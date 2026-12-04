@@ -167,13 +167,27 @@
     const end = start + extra + delta;
     const dur = 5600, t0 = performance.now();
 
+    // Settle exactly once, no matter who gets here first.
+    let settled = false;
+    const settle = () => {
+      if (settled) return; settled = true;
+      currentRot = end; draw(currentRot, idx); finish(idx);
+    };
+
     (function frame(now) {
       const p = Math.min((now - t0) / dur, 1);
       currentRot = start + (end - start) * easeOutQuint(p);
       draw(currentRot, -1);
       if (p < 1) requestAnimationFrame(frame);
-      else { currentRot = end; draw(currentRot, idx); finish(idx); }
+      else settle();
     })(t0);
+
+    // Safety net: requestAnimationFrame is throttled/suspended in background
+    // tabs and most headless/automated browsers, so the rAF loop above can
+    // never reach p=1 — which would mean finish() (and the c4:spin event that
+    // opens the claim modal) never fires. This timer force-settles the spin so
+    // the modal ALWAYS appears. setTimeout still fires when a tab regains focus.
+    setTimeout(settle, dur + 400);
   }
 
   function finish(idx) {
