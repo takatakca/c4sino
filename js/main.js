@@ -155,7 +155,7 @@
       { name: "R.H.", amt: "$10,000,000", date: "07/29", game: "C4 Mega Jackpot" },
       { name: "S.B.", amt: "$1,000,000",  date: "10/17", game: "Win Storm 10" },
       { name: "G.M.", amt: "$3,900,000",  date: "08/30", game: "Vault Millionaire" },
-      { name: "M.G.", amt: "€4,200,000",  date: "01/21", game: "The Shining Globe Deluxe" },
+      { name: "M.G.", amt: "$4,200,000",  date: "01/21", game: "The Shining Globe Deluxe" },
       { name: "A.E.", amt: "$2,450,000",  date: "11/03", game: "Jester Powers" },
     ];
     wins.forEach((w, i) => {
@@ -212,7 +212,7 @@
   const rw = $("#recentWinners");
   if (rw) {
     const gnames = ["Eruption Blaze Cashingo", "Kingfisher Hack&Stack", "Book of Rewards", "Big Bass Bash", "Queens of Ra", "Area Link Ultimate Luck", "Lucky Leprechaun Clusters", "Raging Gods: Olympus 3", "Amazing Legends Pyromania", "Divine Diamonds"];
-    const cur = ["CA$", "$", "€"];
+    const cur = ["CA$", "$"];
     const today = new Date();
     const d = `${today.getDate()} ${today.toLocaleString("en-US", { month: "short" })}`;
     for (let i = 0; i < 12; i++) {

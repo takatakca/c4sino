@@ -377,33 +377,72 @@ img { max-width: 100%; display: block; }
 
 .center-cta { text-align: center; margin-top: 30px; }
 
-/* ---------------- Claim-bonus modal (premium) ---------------- */
+/* ---------------- Claim-bonus modal (dimensional / aurora-glass) ---------------- */
 .modal { position: fixed; inset: 0; z-index: 120; display: none; }
 .modal.open { display: grid; place-items: center; padding: 20px; }
-.modal-backdrop { position: absolute; inset: 0; background: rgba(5,8,14,.6); backdrop-filter: blur(4px); }
-.modal-card { position: relative; z-index: 1; width: min(430px, 92vw); text-align: center; overflow: hidden; color: #fff;
-    background: linear-gradient(180deg, #1c2442 0%, #0d1326 100%);
-    border: 1px solid rgba(246,201,69,.35); border-radius: 22px; padding: 34px 28px 24px;
-    box-shadow: 0 30px 90px rgba(0,0,0,.62), inset 0 0 0 1px rgba(255,255,255,.04), 0 0 60px rgba(246,201,69,.14);
-    animation: modalPop .42s cubic-bezier(.2,.85,.3,1.25); }
-.modal-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
-    background: linear-gradient(90deg, #e3920f, #ffe9a8, #f6c945, #ffe9a8, #e3920f); }
-@keyframes modalPop { from { opacity: 0; transform: translateY(18px) scale(.94); } to { opacity: 1; transform: none; } }
-.modal-glow { position: absolute; top: -45%; left: 50%; transform: translateX(-50%); width: 130%; height: 70%; pointer-events: none;
-    background: radial-gradient(closest-side, rgba(246,201,69,.28), rgba(246,201,69,0) 72%); }
-.modal-x { position: absolute; top: 10px; right: 14px; z-index: 2; border: 0; background: none; font-size: 26px; line-height: 1; color: rgba(255,255,255,.55); cursor: pointer; }
-.modal-x:hover { color: #fff; }
-.modal-trophy { position: relative; z-index: 1; width: 74px; height: 74px; margin: 2px auto 0; display: grid; place-items: center; font-size: 38px;
-    border-radius: 50%; background: radial-gradient(circle at 50% 34%, #2b3454, #141a2e);
-    box-shadow: 0 0 0 2px rgba(246,201,69,.6), 0 0 28px rgba(246,201,69,.5); }
-.modal-eyebrow { position: relative; z-index: 1; margin-top: 15px; font-weight: 800; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold-2); }
-.modal-title { position: relative; z-index: 1; font-weight: 900; font-size: 27px; text-transform: uppercase; letter-spacing: .5px; color: #fff; margin-top: 4px; }
-.modal-prize { position: relative; z-index: 1; display: inline-block; margin: 16px auto 2px; font-weight: 900; font-size: 21px; color: #0b1020;
-    background: linear-gradient(180deg, #fff7e0, #f6c945 55%, #e3920f); padding: 9px 20px; border-radius: 999px;
-    box-shadow: 0 8px 22px rgba(246,201,69,.4); }
-.modal-sub { position: relative; z-index: 1; color: rgba(255,255,255,.74); font-size: 14.5px; margin-top: 14px; }
-.modal-cta { position: relative; z-index: 1; margin-top: 18px; width: 100%; }
-.modal-fine { position: relative; z-index: 1; font-size: 11px; color: rgba(255,255,255,.5); margin-top: 14px; }
+.modal-backdrop { position: absolute; inset: 0; backdrop-filter: blur(7px);
+    background:
+      radial-gradient(60% 55% at 50% 38%, rgba(10,40,66,.35), rgba(4,7,12,0) 70%),
+      rgba(4,7,12,.74); }
+.modal-card { position: relative; z-index: 1; width: min(440px, 92vw); text-align: center; overflow: hidden; color: #eaf4ff;
+    isolation: isolate;
+    /* layered tonal colour for 3D depth: cool teal glow top, violet lift, deep navy base */
+    background:
+      radial-gradient(120% 80% at 28% -8%, rgba(79,208,245,.30), rgba(79,208,245,0) 55%),
+      radial-gradient(130% 90% at 88% 6%, rgba(138,102,255,.22), rgba(138,102,255,0) 52%),
+      linear-gradient(176deg, #103a59 0%, #0b2340 34%, #081a30 64%, #050e1c 100%);
+    border: 1px solid rgba(123,200,255,.22); border-radius: 28px; padding: 36px 30px 26px;
+    box-shadow:
+      0 40px 110px rgba(0,0,0,.66),
+      0 0 70px rgba(26,140,196,.22),
+      inset 0 1px 0 rgba(255,255,255,.28),
+      inset 0 -26px 60px rgba(2,8,18,.55);
+    animation: modalPop .5s cubic-bezier(.16,.9,.3,1.2); }
+/* glossy sheen across the top edge */
+.modal-card::before { content: ""; position: absolute; top: 0; left: 6%; right: 6%; height: 46%;
+    border-radius: 0 0 50% 50%; pointer-events: none;
+    background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,0) 72%); }
+@keyframes modalPop { from { opacity: 0; transform: translateY(22px) scale(.92); } to { opacity: 1; transform: none; } }
+.modal-glow { position: absolute; top: -40%; left: 50%; transform: translateX(-50%); width: 140%; height: 80%; pointer-events: none; z-index: -1;
+    background: radial-gradient(closest-side, rgba(79,208,245,.26), rgba(79,208,245,0) 70%); }
+.modal-x { position: absolute; top: 12px; right: 16px; z-index: 2; width: 30px; height: 30px; border: 0; border-radius: 50%;
+    background: rgba(255,255,255,.06); font-size: 20px; line-height: 1; color: rgba(234,244,255,.6); cursor: pointer; transition: .18s; }
+.modal-x:hover { color: #fff; background: rgba(255,255,255,.14); }
+.modal-trophy { position: relative; z-index: 1; width: 82px; height: 82px; margin: 2px auto 0; display: grid; place-items: center; font-size: 40px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 30%, #1a3b5c, #0a1a30 72%);
+    box-shadow:
+      0 0 0 1px rgba(123,200,255,.30),
+      0 0 0 6px rgba(79,208,245,.10),
+      inset 0 2px 6px rgba(255,255,255,.22),
+      inset 0 -8px 16px rgba(0,0,0,.45),
+      0 10px 30px rgba(8,26,48,.6);
+    filter: drop-shadow(0 4px 10px rgba(246,201,69,.28)); }
+.modal-eyebrow { position: relative; z-index: 1; margin-top: 17px; font-weight: 800; font-size: 11.5px; letter-spacing: 3.5px; text-transform: uppercase;
+    background: linear-gradient(90deg, #7fe3ff, #cfefff 50%, #7fe3ff); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.modal-title { position: relative; z-index: 1; font-weight: 900; font-size: 30px; text-transform: uppercase; letter-spacing: .4px; margin-top: 5px; line-height: 1.05;
+    background: linear-gradient(180deg, #ffffff, #cfe6fb); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 10px rgba(0,0,0,.35)); }
+/* embossed gold prize plate — tactile, beveled */
+.modal-prize { position: relative; z-index: 1; display: inline-block; margin: 18px auto 2px; font-weight: 900; font-size: 22px; color: #3a2402;
+    letter-spacing: .2px; padding: 12px 24px; border-radius: 16px;
+    background: linear-gradient(180deg, #fff3cf 0%, #fbd568 42%, #efb53a 70%, #d98e18 100%);
+    box-shadow:
+      inset 0 2px 1px rgba(255,255,255,.85),
+      inset 0 -3px 6px rgba(150,86,10,.5),
+      0 10px 26px rgba(224,146,15,.42),
+      0 0 0 1px rgba(255,236,180,.55);
+    text-shadow: 0 1px 0 rgba(255,255,255,.4); }
+.modal-sub { position: relative; z-index: 1; color: rgba(207,227,248,.78); font-size: 14.5px; margin-top: 16px; }
+.modal-cta { position: relative; z-index: 1; margin-top: 20px; width: 100%; border-radius: 15px;
+    background: linear-gradient(180deg, #8ee86a 0%, #38bd50 46%, #22a33f 100%);
+    box-shadow:
+      inset 0 2px 1px rgba(255,255,255,.55),
+      inset 0 -4px 8px rgba(12,80,28,.55),
+      0 12px 30px rgba(34,163,63,.42);
+    border: 1px solid rgba(255,255,255,.14); color: #fff; text-shadow: 0 1px 2px rgba(6,40,14,.5); transition: transform .14s, box-shadow .14s; }
+.modal-cta:hover { transform: translateY(-2px); box-shadow: inset 0 2px 1px rgba(255,255,255,.6), inset 0 -4px 8px rgba(12,80,28,.55), 0 16px 38px rgba(34,163,63,.55); }
+.modal-fine { position: relative; z-index: 1; font-size: 11px; color: rgba(207,227,248,.5); margin-top: 16px; }
 
 /* ---------------- Win celebration (fireworks + confetti) ---------------- */
 .celebrate { position: fixed; inset: 0; z-index: 115; pointer-events: none; }
