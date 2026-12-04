@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C4SINO — Spin. Play. Win Under the Stars.</title>
+  <meta name="description" content="C4SINO — a cosmic online casino experience. Spin the Wheel of Fortune, claim your welcome bonus, and play hundreds of slots and live games." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎰</text></svg>" />
+</head>
+<body>
+  <div class="sky"></div><div class="stars"></div><div class="stars2"></div><div class="stars3"></div>
+
+  <!-- NAV -->
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a href="index.html" class="logo">
+        <span class="mark">C4</span>
+        <span class="word">C4<b>SINO</b></span>
+      </a>
+      <nav class="nav-links">
+        <a href="#wheel">Wheel</a>
+        <a href="#bonuses">Bonuses</a>
+        <a href="#games">Games</a>
+        <a href="#how">How it works</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav-cta">
+        <a href="signup.html" class="btn btn-ghost">Log in</a>
+        <a href="signup.html" class="btn btn-gold">Join Now</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="bonus-ribbon"><span class="dot"></span> Limited welcome offer live now</span>
+        <h1>Spin the stars.<br><span class="gold-text">Win big at C4SINO.</span></h1>
+        <p class="lead">Your cosmic casino awaits. Spin the Wheel of Fortune, unlock a stellar welcome bonus, and play hundreds of slots, live tables and jackpots — all under one sky.</p>
+        <div class="cta-row">
+          <a href="signup.html" class="btn btn-gold btn-lg">Claim Your Bonus →</a>
+          <a href="#wheel" class="btn btn-ghost btn-lg">Spin the Wheel</a>
+        </div>
+        <div class="badges">
+          <span>🔒 <b>SSL</b> secured</span>
+          <span>⚡ <b>Instant</b> payouts</span>
+          <span>🎁 <b>100%</b> up to $1,500</span>
+          <span>🕑 <b>24/7</b> support</span>
+        </div>
+      </div>
+
+      <!-- WHEEL -->
+      <div id="wheel" class="wheel-stage">
+        <div class="wheel-halo"></div>
+        <div class="wheel-box">
+          <div class="wheel-pointer"></div>
+          <div class="wheel" id="wheelEl"></div>
+          <div class="wheel-hub">SPIN</div>
+        </div>
+        <button class="btn btn-gold spin-btn" id="spinBtn">🎡 Spin to Win</button>
+        <div class="spin-result" id="spinResult"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BONUSES -->
+  <section class="section" id="bonuses">
+    <div class="wrap center">
+      <span class="eyebrow">Welcome package</span>
+      <h2>Bonuses written in the <span class="gold-text">stars</span></h2>
+      <p class="sub">New players unlock a three-tier welcome package across their first deposits. Spin, deposit, and watch the rewards align.</p>
+      <div class="cards grid-3">
+        <div class="card bonus-card">
+          <div class="pct gold-text">100%</div>
+          <div class="amt">up to $500</div>
+          <p>First deposit match. Double your opening balance instantly.</p>
+        </div>
+        <div class="card bonus-card feat">
+          <span class="tag">BEST</span>
+          <div class="pct gold-text">150%</div>
+          <div class="amt">up to $750 + 100 Spins</div>
+          <p>Second deposit boost with free spins on featured slots.</p>
+        </div>
+        <div class="card bonus-card">
+          <div class="pct gold-text">75%</div>
+          <div class="amt">up to $250</div>
+          <p>Third deposit top-up to keep the momentum going.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAMES -->
+  <section class="section" id="games">
+    <div class="wrap center">
+      <span class="eyebrow">The lobby</span>
+      <h2>Hundreds of games, <span class="gold-text">one galaxy</span></h2>
+      <p class="sub">From cosmic slots to live dealer tables, your next win is one tap away.</p>
+      <div class="game-tabs" id="gameTabs"></div>
+      <div class="games" id="gamesGrid"></div>
+      <div style="margin-top:36px">
+        <a href="signup.html" class="btn btn-gold btn-lg">Play Now — Join Free</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section class="section" id="how">
+    <div class="wrap center">
+      <span class="eyebrow">Get started</span>
+      <h2>Join in <span class="gold-text">3 cosmic steps</span></h2>
+      <p class="sub">No long forms. No hassle. You're playing in under a minute.</p>
+      <div class="steps">
+        <div class="step">
+          <div class="num">1</div>
+          <h3>Sign up</h3>
+          <p>Enter your name, email and phone. That's all it takes to open your account.</p>
+        </div>
+        <div class="step">
+          <div class="num">2</div>
+          <h3>Claim your bonus</h3>
+          <p>Your welcome package is applied automatically the moment you join.</p>
+        </div>
+        <div class="step">
+          <div class="num">3</div>
+          <h3>Spin &amp; play</h3>
+          <p>Dive into hundreds of games and chase cosmic jackpots instantly.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUST -->
+  <section class="section">
+    <div class="wrap center">
+      <span class="eyebrow">Safe &amp; secure</span>
+      <h2>Play with <span class="gold-text">confidence</span></h2>
+      <p class="sub">Bank-grade encryption, fast withdrawals and your favourite payment methods.</p>
+      <div class="trust-row">
+        <span class="pay">💳 Visa</span>
+        <span class="pay">💳 Mastercard</span>
+        <span class="pay">🅿️ PayPal</span>
+        <span class="pay">₿ Bitcoin</span>
+        <span class="pay">Ξ Ethereum</span>
+        <span class="pay">🍎 Apple Pay</span>
+        <span class="pay">🏦 Bank Transfer</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq">
+    <div class="wrap">
+      <div class="center">
+        <span class="eyebrow">Questions</span>
+        <h2>Frequently asked</h2>
+      </div>
+      <div class="faq" id="faqList"></div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="section">
+    <div class="wrap">
+      <div class="cta-banner">
+        <h2>Your stars are aligning ✨</h2>
+        <p>Join C4SINO today and claim your welcome bonus in seconds.</p>
+        <a href="signup.html" class="btn btn-gold btn-lg">Create My Account →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="foot">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="about">
+          <a href="index.html" class="logo"><span class="mark">C4</span><span class="word">C4<b>SINO</b></span></a>
+          <p>C4SINO is a cosmic-themed online gaming brand. Play responsibly — gaming should always be fun, never a way to make money.</p>
+          <div style="display:flex;gap:12px;font-size:22px">🌐 📘 🐦 📸</div>
+        </div>
+        <div>
+          <h4>Casino</h4>
+          <a href="#games">Games</a><a href="#bonuses">Bonuses</a><a href="#wheel">Wheel of Fortune</a><a href="signup.html">Join</a>
+        </div>
+        <div>
+          <h4>Support</h4>
+          <a href="#faq">FAQ</a><a href="#">Contact us</a><a href="#">Live chat</a><a href="#">Payment help</a>
+        </div>
+        <div>
+          <h4>Legal</h4>
+          <a href="#">Terms &amp; Conditions</a><a href="#">Privacy Policy</a><a href="#">Responsible Gaming</a><a href="#">Cookie Policy</a>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <div style="display:flex;gap:14px;align-items:center">
+          <span class="age">18+</span>
+          <p class="rg-note">You must be 18 years or older to register and play. Gambling can be addictive — please play responsibly. If gambling is affecting you or someone you know, contact a support helpline in your region. C4SINO is a demonstration brand.</p>
+        </div>
+        <div>© <span id="yr"></span> C4SINO. All rights reserved.</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/wheel.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
