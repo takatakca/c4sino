@@ -204,11 +204,11 @@ img { max-width: 100%; display: block; }
 /* center overlay on the wheel */
 .wheel-center {
   position: absolute; z-index: 4; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  width: 56%; text-align: center; pointer-events: none;
+  width: 50%; text-align: center; pointer-events: none;
 }
 .wheel-center::before {
-  content: ""; position: absolute; z-index: -1; inset: -34% -14%;
-  background: radial-gradient(ellipse at center, rgba(8, 12, 20, .9) 0%, rgba(8, 12, 20, .78) 48%, rgba(8, 12, 20, .35) 70%, transparent 82%);
+  content: ""; position: absolute; z-index: -1; inset: -30% -16%;
+  background: radial-gradient(ellipse at center, rgba(8, 12, 20, .92) 0%, rgba(8, 12, 20, .8) 46%, rgba(8, 12, 20, .3) 68%, transparent 80%);
   border-radius: 50%;
 }
 .wheel-center .c1 { font-size: clamp(12px, 1.7vw, 16px); font-weight: 900; color: #fff; text-transform: uppercase; letter-spacing: .5px; text-shadow: 0 2px 4px rgba(0,0,0,.6); line-height: 1.05; }

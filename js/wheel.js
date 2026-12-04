@@ -12,16 +12,18 @@
   canvas.style.cssText = "width:100%;height:100%;display:block;";
   host.appendChild(canvas);
 
-  // Prize segments — gold Money Wheel: gold / teal / green, gems & cash
+  // Prize segments — gold Money Wheel. Radial labels + icon per wedge.
   const segments = [
-    { label: "$1,000,000", c1: "#5cc95c", c2: "#1d7a33", prize: "🏆 $1,000,000 JACKPOT", big: true },
-    { label: "$200",       c1: "#ffdf7a", c2: "#e3920f", prize: "$200 Bonus", dark: true },
-    { label: "100 SPINS",  c1: "#23a6c9", c2: "#036d8c", prize: "100 Free Spins" },
-    { label: "$50",        c1: "#ffdf7a", c2: "#e3920f", prize: "$50 Bonus", dark: true },
-    { label: "150% MATCH", c1: "#23a6c9", c2: "#036d8c", prize: "150% Deposit Match" },
-    { label: "💎 BONUS",   c1: "#ffdf7a", c2: "#e3920f", prize: "Mega Gem Bonus", dark: true },
-    { label: "TRY AGAIN",  c1: "#2a3340", c2: "#141c26", prize: null },
-    { label: "80 CHANCES", c1: "#5cc95c", c2: "#1d7a33", prize: "80 Chances for $1" },
+    { icon: "🏆", label: "JACKPOT",   c1: "#5cc95c", c2: "#1d7a33", prize: "🏆 $1,000,000 JACKPOT!", big: true },
+    { icon: "💵", label: "$500",      c1: "#ffdf7a", c2: "#e3920f", prize: "$500 Bonus", dark: true },
+    { icon: "🎰", label: "100 SPINS", c1: "#23a6c9", c2: "#036d8c", prize: "100 Free Spins" },
+    { icon: "💀", label: "BANKRUPT",  c1: "#394150", c2: "#0b0f16", prize: null, bust: true },
+    { icon: "🪙", label: "$50",       c1: "#ffdf7a", c2: "#e3920f", prize: "$50 Bonus", dark: true },
+    { icon: "💵", label: "150% MATCH",c1: "#23a6c9", c2: "#036d8c", prize: "150% Deposit Match" },
+    { icon: "💎", label: "BONUS",     c1: "#9a5cff", c2: "#4b1fa6", prize: "Mega Gem Bonus" },
+    { icon: "💰", label: "$200",      c1: "#ffdf7a", c2: "#e3920f", prize: "$200 Bonus", dark: true },
+    { icon: "🔁", label: "TRY AGAIN", c1: "#2a3340", c2: "#141c26", prize: null },
+    { icon: "7️⃣", label: "LUCKY 7",  c1: "#ff5a4d", c2: "#c01f12", prize: "Lucky 7 — 77 Free Spins" },
   ];
   const N = segments.length;
   const seg = (2 * Math.PI) / N;
@@ -58,20 +60,37 @@
     draw(currentRot, -1);
   }
 
-  function roundText(ctx, text, radius, startAngle, dark, big) {
+  // Radial label: reads along the spoke (center -> rim), with an icon near the rim.
+  // Dynamically flips so a wedge in the lower half isn't drawn upside-down.
+  function drawLabel(ctx, i, a0, rot) {
+    const s = segments[i];
     ctx.save();
-    ctx.rotate(startAngle + seg / 2);
-    ctx.translate(radius, 0);
-    ctx.rotate(Math.PI / 2);
-    ctx.fillStyle = dark ? "#2a1a04" : "#ffffff";
-    ctx.font = (big ? "900 " : "800 ") + Math.max(12, size * (big ? 0.05 : 0.042)) + "px Segoe UI, system-ui, sans-serif";
+    ctx.rotate(a0 + seg / 2);                 // +x axis now bisects the wedge
+    const phi = rot - Math.PI / 2 + a0;       // on-screen angle of the outward direction
+    const flip = Math.cos(phi) < 0;
+    if (flip) ctx.rotate(Math.PI);
+    const dir = flip ? -1 : 1;
     ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
     ctx.shadowColor = "rgba(0,0,0,.5)"; ctx.shadowBlur = 4;
-    ctx.fillText(text, 0, 0);
+
+    // icon near the rim
+    ctx.font = Math.round(size * 0.05) + "px 'Noto Color Emoji','Segoe UI Emoji','Apple Color Emoji',system-ui,sans-serif";
+    ctx.fillText(s.icon, dir * R * 0.86, 0);
+
+    // label, radial; sits in the outer ring, clear of the center hub
+    ctx.fillStyle = s.dark ? "#2a1a04" : "#ffffff";
+    let fs = Math.round(size * (s.big ? 0.046 : 0.037));
+    const maxLen = R * 0.42;
+    ctx.font = "900 " + fs + "px 'Segoe UI',system-ui,sans-serif";
+    while (ctx.measureText(s.label).width > maxLen && fs > 8) {
+      fs--; ctx.font = "900 " + fs + "px 'Segoe UI',system-ui,sans-serif";
+    }
+    ctx.fillText(s.label, dir * R * 0.62, 0);
     ctx.restore();
   }
 
-  function draw(rot, winIdx) {
+  function draw(rot, winIdx, pulse) {
     const ctx = canvas.getContext("2d");
     ctx.clearRect(0, 0, size, size);
     ctx.save();
@@ -96,18 +115,33 @@
       gl.addColorStop(1, "rgba(255,255,255,.12)");
       ctx.fillStyle = gl; ctx.fill();
 
-      if (i === winIdx) { ctx.fillStyle = "rgba(255,255,255,.28)"; ctx.fill(); }
+      // winning wedge: pulsing bright overlay
+      if (i === winIdx) {
+        const a = 0.20 + 0.55 * (pulse || 0);
+        ctx.fillStyle = "rgba(255,255,255," + a.toFixed(3) + ")"; ctx.fill();
+      }
 
       ctx.strokeStyle = "rgba(255,233,168,.6)"; ctx.lineWidth = 2; ctx.stroke();
-      roundText(ctx, s.label, R * 0.62, a0, s.dark, s.big);
+      drawLabel(ctx, i, a0, rot);
     }
+
+    // winning wedge glow outline
+    if (winIdx >= 0) {
+      const a0 = winIdx * seg;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R, a0, a0 + seg); ctx.closePath();
+      ctx.lineWidth = 4 + 3 * (pulse || 0);
+      ctx.strokeStyle = "rgba(255,255,255," + (0.5 + 0.5 * (pulse || 0)).toFixed(3) + ")";
+      ctx.shadowColor = "rgba(255,221,120,.95)"; ctx.shadowBlur = 18 * (0.4 + (pulse || 0));
+      ctx.stroke(); ctx.shadowBlur = 0;
+    }
+
     ctx.beginPath(); ctx.arc(0, 0, R, 0, 2 * Math.PI);
     ctx.lineWidth = 5; ctx.strokeStyle = "rgba(255,209,92,.9)"; ctx.stroke();
     ctx.restore();
   }
 
-  // weighting: keep jackpot/try-again rare, prizes generous
-  const weights = [3, 15, 12, 16, 5, 7, 5, 16];
+  // weighting: keep jackpot/bankrupt/try-again rare, prizes generous
+  const weights = [2, 14, 12, 4, 15, 10, 7, 14, 8, 7];
   function pick() {
     const t = weights.reduce((a, b) => a + b, 0);
     let r = Math.random() * t;
@@ -118,6 +152,7 @@
   const btn = document.getElementById("spinBtn");
   const result = document.getElementById("spinResult");
   let currentRot = 0, spinning = false;
+  let winHold = -1, winT0 = 0;       // post-spin flashing winner
   const easeOutQuint = (t) => 1 - Math.pow(1 - t, 5);
 
   function spin() {
@@ -151,8 +186,14 @@
     spinning = false; btn.disabled = false; btn.style.opacity = "1";
     btn.textContent = "🎡 Spin Again";
 
+    // start the winner flash/pulse (driven in the idle loop)
+    winHold = idx; winT0 = performance.now();
+
     if (!s.prize) {
-      result.innerHTML = 'So close! <a href="signup.html" style="color:#fff;text-decoration:underline">Sign up</a> &amp; spin again 🎯';
+      const msg = s.bust
+        ? 'Bankrupt! 😅 <a href="signup.html" style="color:#fff;text-decoration:underline">Sign up</a> for a real bonus &amp; spin again'
+        : 'So close! <a href="signup.html" style="color:#fff;text-decoration:underline">Sign up</a> &amp; spin again 🎯';
+      result.innerHTML = msg;
       return;
     }
     // Spectacle
@@ -210,12 +251,22 @@
      jackpot flashes, looping) rendered in-canvas — no video, no credits. */
   const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function idle() {
-    if (!reduce && !spinning) { currentRot += 0.004; draw(currentRot, -1); }
+    if (!reduce && !spinning) {
+      if (winHold >= 0) {
+        const el = performance.now() - winT0;
+        const pulse = 0.5 + 0.5 * Math.sin(el / 1000 * Math.PI * 6);
+        draw(currentRot, winHold, pulse);
+        if (box) box.classList.toggle("flash", pulse > 0.62);
+        if (el > 2600) { winHold = -1; if (box) box.classList.remove("flash"); }
+      } else {
+        currentRot += 0.004; draw(currentRot, -1);
+      }
+    }
     requestAnimationFrame(idle);
   }
   if (!reduce) {
     setInterval(() => {
-      if (!spinning && box) { box.classList.add("flash"); setTimeout(() => box.classList.remove("flash"), 650); }
+      if (!spinning && winHold < 0 && box) { box.classList.add("flash"); setTimeout(() => box.classList.remove("flash"), 650); }
     }, 4800);
   }
 
