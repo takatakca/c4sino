@@ -154,6 +154,9 @@
   function spin() {
     if (spinning) return;
     spinning = true;
+    // Tell the page a spin has begun so the auto welcome popup stands down
+    // immediately (rather than popping up over a spinning wheel).
+    document.dispatchEvent(new CustomEvent("c4:spinstart"));
     result.textContent = "";
     btn.disabled = true; btn.style.opacity = ".7";
     if (box) box.classList.add("spinning");
@@ -281,6 +284,19 @@
   }
 
   btn.addEventListener("click", spin);
+  // Let players spin by clicking the wheel itself — not just the button.
+  // The canvas, pointer and center hub are all children of .wheel-box, so a
+  // click on any of them bubbles here. spin() already no-ops while spinning.
+  if (box) {
+    box.style.cursor = "pointer";
+    box.setAttribute("role", "button");
+    box.setAttribute("tabindex", "0");
+    box.setAttribute("aria-label", "Spin the wheel");
+    box.addEventListener("click", spin);
+    box.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); spin(); }
+    });
+  }
   window.addEventListener("resize", fit);
   requestAnimationFrame(fit);
   requestAnimationFrame(idle);

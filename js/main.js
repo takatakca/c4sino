@@ -257,8 +257,40 @@
       claim.classList.remove("open");
       claim.setAttribute("aria-hidden", "true");
     }
-    // Pop the signup modal automatically ~1s after the wheel settles (lets the win flash play first).
-    document.addEventListener("c4:spin", (e) => setTimeout(() => openClaim(e.detail || {}), 1500));
+    // Honest welcome offer — shown automatically on load. This is NOT a fake win:
+    // it presents the real $1 welcome bonus and the signup CTA.
+    function openWelcome() {
+      badgeEl.textContent = "🎁";
+      if (eyebrowEl) eyebrowEl.textContent = "Welcome Offer";
+      titleEl.textContent = "Your $1 Welcome Bonus";
+      prizeEl.textContent = "80 Chances to win $1,000,000";
+      subEl.textContent = "Create your free account — 80 chances for just $1.";
+      claim.classList.add("open");
+      claim.setAttribute("aria-hidden", "false");
+    }
+
+    let interacted = false;
+    // Auto-popup on load: fire the welcome offer ~2.5s after load, once per
+    // browser session, unless the player has already spun or a modal is open.
+    const welcomeTimer = setTimeout(() => {
+      if (interacted || claim.classList.contains("open")) return;
+      let seen = false; try { seen = sessionStorage.getItem("c4sino_welcomed") === "1"; } catch (_) {}
+      if (seen) return;
+      openWelcome();
+      try { sessionStorage.setItem("c4sino_welcomed", "1"); } catch (_) {}
+    }, 2500);
+
+    // A spin takes priority. The moment one STARTS, stand the welcome popup
+    // down (and close it if it's already showing) so it never covers the wheel.
+    document.addEventListener("c4:spinstart", () => {
+      interacted = true; clearTimeout(welcomeTimer);
+      if (claim.classList.contains("open")) closeClaim();
+    });
+    // When the spin settles, show the result ~1.5s later (lets the win flash play first).
+    document.addEventListener("c4:spin", (e) => {
+      interacted = true; clearTimeout(welcomeTimer);
+      setTimeout(() => openClaim(e.detail || {}), 1500);
+    });
     claim.querySelectorAll("[data-close]").forEach((x) => x.addEventListener("click", closeClaim));
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeClaim(); });
   }
