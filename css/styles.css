@@ -664,6 +664,46 @@ img { max-width: 100%; display: block; }
 .foot-legal { color: #8893a0; font-size: 12.5px; font-style: italic; max-width: 820px; margin: 0 auto; }
 .foot-aff { margin-top: 14px; background: #11161d; color: #6b7482; font-size: 12px; padding: 8px; border-radius: 4px; }
 
+/* ---------------- "Jouer" games lobby (cleared C4-original art only) ---------------- */
+.jouer-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 30px; }
+.jtile { position: relative; display: block; border-radius: var(--radius-lg); overflow: hidden; text-decoration: none;
+  aspect-ratio: 3 / 4; box-shadow: var(--shadow); border: 1px solid rgba(123,200,255,.18);
+  transition: transform .16s ease, box-shadow .16s ease; }
+.jtile:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); text-decoration: none; }
+.jtile-art { position: absolute; inset: 0; background: #0a0e16 center / cover no-repeat; transition: transform .3s ease; }
+.jtile:hover .jtile-art { transform: scale(1.07); }
+.jtile::after { content: ""; position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(180deg, rgba(5,8,13,.04) 0%, rgba(5,8,13,.34) 46%, rgba(5,8,13,.93) 100%); }
+.jtile-frame { position: absolute; inset: 6px; z-index: 2; border-radius: 12px; pointer-events: none;
+  border: 1.5px solid rgba(255,255,255,.5); box-shadow: inset 0 0 18px rgba(0,0,0,.4), inset 0 0 0 3px rgba(0,0,0,.12); }
+.jtile-tag { position: absolute; top: 10px; left: 10px; z-index: 3; font-weight: 800; font-size: 9.5px; letter-spacing: .4px;
+  text-transform: uppercase; color: #fff; padding: 3px 8px; border-radius: 999px; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+.jtile-tag.hot { background: linear-gradient(180deg, #ff5a4d, #c01f12); }
+.jtile-tag.live { background: linear-gradient(180deg, #27c3c3, #178f8f); }
+.jtile-name { position: absolute; left: 12px; right: 12px; bottom: 56px; z-index: 3; text-align: center;
+  font-weight: 900; font-size: 16px; line-height: 1.04; text-transform: uppercase; letter-spacing: .3px;
+  background: linear-gradient(180deg, #fff7e0, #f6c945 52%, #e3920f); -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: #f6c945; filter: drop-shadow(0 1px 0 rgba(0,0,0,.6)) drop-shadow(0 2px 5px rgba(0,0,0,.6)); }
+.jtile-btn { position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 3; text-align: center;
+  padding: 9px 0; border-radius: 12px; font-weight: 900; font-size: 13.5px; letter-spacing: .6px; text-transform: uppercase; color: #fff;
+  background: linear-gradient(180deg, #8ee86a 0%, #38bd50 46%, #22a33f 100%); border: 1px solid rgba(255,255,255,.16);
+  box-shadow: inset 0 2px 1px rgba(255,255,255,.5), inset 0 -3px 6px rgba(12,80,28,.5), 0 8px 16px rgba(34,163,63,.3);
+  text-shadow: 0 1px 2px rgba(6,40,14,.5); transition: filter .14s; }
+.jtile:hover .jtile-btn { filter: brightness(1.07); }
+
+/* ---------------- 19+ / responsible-gaming + promotion disclosure ---------------- */
+.rg-block { max-width: 940px; margin: 30px auto 0; background: var(--card-surface);
+  border: 1px solid rgba(123,200,255,.2); border-radius: var(--radius-lg); box-shadow: var(--shadow), var(--ring-cool); padding: 26px 28px; }
+.rg-top { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; justify-content: center; text-align: center; }
+.rg-badge { flex: 0 0 auto; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center;
+  font-weight: 900; font-size: 17px; color: #fff; background: linear-gradient(180deg, #f04433, #d32719);
+  border: 2px solid #fff; box-shadow: inset 0 2px 2px rgba(255,255,255,.4), 0 8px 18px rgba(211,39,25,.4); }
+.rg-top p { color: var(--ink); font-weight: 600; font-size: 15px; max-width: 560px; }
+.rg-items { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 18px 0 2px; }
+.rg-chip { background: linear-gradient(180deg, #ffffff, #eef4fa); border: 1px solid rgba(123,200,255,.2); border-radius: 999px;
+  padding: 9px 16px; font-weight: 700; font-size: 13px; color: var(--ink); box-shadow: var(--shadow), var(--ring-cool); }
+.rg-disc { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 14px; line-height: 1.55; }
+
 /* ---------------- Reveal ---------------- */
 .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
 .reveal.in { opacity: 1; transform: none; }
@@ -735,6 +775,7 @@ img { max-width: 100%; display: block; }
    ============================================================ */
 @media (max-width: 980px) {
   .grid-games { grid-template-columns: repeat(4, 1fr); }
+  .jouer-grid { grid-template-columns: repeat(3, 1fr); }
   .jp-wall { grid-template-columns: repeat(2, 1fr); }
   .more-cards { grid-template-columns: 1fr; }
   .prog-grid { grid-template-columns: 1fr; }
@@ -747,6 +788,7 @@ img { max-width: 100%; display: block; }
 @media (max-width: 640px) {
   .ubar-inner { gap: 10px; font-size: 12px; }
   .grid-games { grid-template-columns: repeat(2, 1fr); }
+  .jouer-grid { grid-template-columns: repeat(2, 1fr); }
   .jp-wall { grid-template-columns: 1fr; }
   .band-inner { flex-direction: column; text-align: center; gap: 14px; }
   .nav-right .playing { display: none; }
