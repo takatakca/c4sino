@@ -138,7 +138,10 @@ img { max-width: 100%; display: block; }
 .hero {
   position: relative; overflow: hidden; text-align: center; color: #fff;
   background:
-    radial-gradient(1200px 600px at 50% -10%, #223247 0%, #121d2b 45%, #0a121c 100%);
+    linear-gradient(180deg, rgba(8,14,22,.74) 0%, rgba(8,14,22,.86) 100%),
+    radial-gradient(1200px 600px at 50% -10%, rgba(34,50,71,.45) 0%, rgba(10,18,28,.80) 60%, rgba(8,14,22,.95) 100%),
+    url("../assets/hero-casino.jpg") center/cover no-repeat;
+  background-color: #0a121c;
   padding: 34px 0 44px;
 }
 .hero::before { /* starfield */
