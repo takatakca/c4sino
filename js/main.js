@@ -100,14 +100,25 @@
   const faces = ["🧑", "🧔", "👩", "👨‍🦳", "🧑‍🦲", "👩‍🦰", "🧑‍🦱", "👨"];
   const wc = $("#winnersCarousel");
   if (wc) {
-    const amts = ["$8.3M", "$10M", "$1M", "$3.9M", "€4.2M", "$2.1M", "$920K", "$1.4M"];
+    const amts = ["$8,300,000", "$10,000,000", "$1,000,000", "$3,900,000", "$4,200,000", "$2,100,000", "$920,000", "$1,400,000"];
+    const wdates = ["04/14", "07/29", "10/17", "08/30", "01/21", "11/03", "06/12", "02/08"];
     amts.forEach((amt, i) => {
       const d = document.createElement("div");
       d.className = "winner-card";
-      d.innerHTML = `<div class="photo">${faces[i % faces.length]}</div><div class="tag">${names[i % names.length]} won ${amt}</div>`;
+      d.innerHTML =
+        `<div class="photo">` +
+          `<div class="silho"></div>` +
+          `<div class="cheque">` +
+            `<div class="ch-top"><span class="ch-brand">C4<b>SINO</b></span><span class="ch-stamp">WINNER</span></div>` +
+            `<div class="ch-pay">Pay to the order of</div>` +
+            `<div class="ch-name">${names[i % names.length]}</div>` +
+            `<div class="ch-amt">${amt}</div>` +
+            `<div class="ch-bot"><span class="sig">C4 Mega Money Wheel</span><span>${wdates[i % wdates.length]}</span></div>` +
+          `</div>` +
+        `</div>`;
       wc.appendChild(d);
     });
-    const step = 206 * 2;
+    const step = 316 * 2;
     $("#winPrev")?.addEventListener("click", () => wc.scrollBy({ left: -step, behavior: "smooth" }));
     $("#winNext")?.addEventListener("click", () => wc.scrollBy({ left: step, behavior: "smooth" }));
   }
