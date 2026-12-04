@@ -17,51 +17,32 @@
     setInterval(() => { n += (Math.random() * 15 | 0) - 6; if (n < 2200) n = 2200; el.textContent = n.toLocaleString("en-US"); }, 2600);
   })();
 
-  /* ---------- game data (original C4SINO titles) ---------- */
+  /* ---------- game data (real game art supplied by provider: CT Interactive + partners) ---------- */
   const games = [
-    { name: "Snow Rocket X", cat: "Crash", sym: "🛩️", g: "#d32719,#241a5e", hot: true, pop: true },
-    { name: "Golden Fortune Cat", cat: "Slots", sym: "🐱", g: "#e8a21a,#7a4a08", hot: true, pop: true },
-    { name: "Agent Nova MAX", cat: "Slots", sym: "🕵️", g: "#5a2a82,#2a0f4d", hot: true, pop: true },
-    { name: "Fire & Roses Joker", cat: "Slots", sym: "🔥", g: "#c0392b,#7a1f12", pop: true },
-    { name: "Immortal Nights", cat: "Slots", sym: "🧛", g: "#3a1020,#120307", pop: true },
-    { name: "Lara's Tomb", cat: "Slots", sym: "🏺", g: "#8a6d1e,#3b2a08", pop: true },
-    { name: "Rubies of Egypt", cat: "Slots", sym: "💎", g: "#9b1c2e,#4a0a12", pop: true },
-    { name: "Space Enigma", cat: "Slots", sym: "🌟", g: "#4b2a8a,#1a0f3d", hot: true },
-    { name: "Amazing Zeus", cat: "Slots", sym: "⚡", g: "#1f6fa8,#0c2f4a", pop: true },
-    { name: "Fire Forge", cat: "Slots", sym: "🔨", g: "#b8420e,#5a1e06" },
-    { name: "Doubloon Island", cat: "Jackpots", sym: "🏴‍☠️", g: "#1f8a7a,#0a3a33" },
-    { name: "Sisters of Oz", cat: "Jackpots", sym: "💚", g: "#2a8a3a,#0e3a16" },
-    { name: "Arena of Gold", cat: "Table", sym: "🏛️", g: "#9a7016,#4a3408" },
-    { name: "Queen Alexandria", cat: "Slots", sym: "👑", g: "#a8761c,#4a3208" },
-    { name: "10,000 Wishes", cat: "Jackpots", sym: "🎡", g: "#c99a1e,#5a430a", hot: true },
-    { name: "Mystic Shrine", cat: "Slots", sym: "🏕️", g: "#2a6a3a,#0e2a16" },
-    { name: "Divine Diamonds", cat: "Slots", sym: "💠", g: "#2a7aa8,#0c3147" },
-    { name: "Thunder Struck", cat: "Live", sym: "🌩️", g: "#1f4e8a,#0a2147" },
-    { name: "Treasure Quest", cat: "Live", sym: "🧭", g: "#8a6a1e,#3b2c08" },
-    { name: "Joyful Joker", cat: "Table", sym: "🃏", g: "#9b1c4e,#4a0a22", pop: true },
+    { name: "Jester Powers",            cat: "Slots", img: "jester-powers", hot: true, pop: true },
+    { name: "Win Storm 10",             cat: "Slots", img: "win-storm-10",  hot: true, pop: true },
+    { name: "The Shining Globe Deluxe", cat: "Slots", img: "shining-globe", hot: true, pop: true },
+    { name: "Just Win!",                cat: "Slots", img: "just-win",      pop: true },
+    { name: "Jelly Sevens",             cat: "Slots", img: "jelly-sevens",  pop: true },
+    { name: "Oops!",                    cat: "Slots", img: "oops",          pop: true },
+    { name: "Devil's Finger",           cat: "Slots", img: "devils-finger", hot: true },
+    { name: "Brain Washed",             cat: "Slots", img: "brain-washed" },
+    { name: "Office Party",             cat: "Slots", img: "office-party" },
+    { name: "Orphan Organ",             cat: "Slots", img: "orphan-organ" },
+    { name: "Swoll",                    cat: "Slots", img: "swoll", hot: true },
   ];
 
-  /* real licensed casino photography, mapped by category (non-IP, non-AI) */
-  const CAT_IMG = {
-    Crash: ["crash"],
-    Slots: ["slots-a", "slots-b"],
-    Jackpots: ["jackpots"],
-    Table: ["table"],
-    Live: ["live"],
-  };
-  let slotTick = 0;
+  /* tiles show the real game art (title is baked into the artwork, so no name overlay) */
   function tile(g, href = "signup.html") {
-    const opts = CAT_IMG[g.cat] || ["slots-a"];
-    const key = opts.length > 1 ? opts[slotTick++ % opts.length] : opts[0];
-    const img = `assets/games/${key}.jpg`;
+    const img = `assets/games/${g.img}.jpg`;
     const a = document.createElement("a");
     a.href = href; a.className = "game";
+    a.setAttribute("aria-label", g.name);
     a.innerHTML =
       (g.hot ? '<div class="hot">🔥 Hot</div>' : "") +
       `<div class="art" style="background-image:url('${img}')"></div>` +
       `<div class="frame"></div>` +
       `<div class="ribbon">${g.cat}</div>` +
-      `<div class="logo">${g.name}</div>` +
       `<div class="play"><span>▶ Play</span></div>`;
     return a;
   }
@@ -77,13 +58,13 @@
 
   /* ---------- top games grid (plain 6x3, like Zodiac) ---------- */
   const gridEl = $("#gamesGrid");
-  if (gridEl) games.slice(0, 18).forEach((g) => gridEl.appendChild(tile(g)));
+  if (gridEl) games.forEach((g) => gridEl.appendChild(tile(g)));
 
   /* ---------- progressive slots ---------- */
   const prog = $("#progGrid");
   if (prog) {
     const jp = [
-      { name: "Mega Moolah Nova", sym: "🦁", g: "#2a8a3a,#0e3a16", pot: 2849328 },
+      { name: "C4 Mega Jackpot", sym: "🦁", g: "#2a8a3a,#0e3a16", pot: 2849328 },
       { name: "Vault Millionaire", sym: "🎡", g: "#1f3e8a,#0a1a47", pot: 1184930 },
       { name: "Atlantean Treasures", sym: "🔱", g: "#1f8a9a,#0a3a44", pot: 764210 },
     ];

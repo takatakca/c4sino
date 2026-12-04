@@ -140,7 +140,7 @@ img { max-width: 100%; display: block; }
   background:
     linear-gradient(180deg, rgba(8,14,22,.74) 0%, rgba(8,14,22,.86) 100%),
     radial-gradient(1200px 600px at 50% -10%, rgba(34,50,71,.45) 0%, rgba(10,18,28,.80) 60%, rgba(8,14,22,.95) 100%),
-    url("../assets/hero-casino.jpg") center/cover no-repeat;
+    url("../assets/hero-room.jpg") center/cover no-repeat;
   background-color: #0a121c;
   padding: 34px 0 44px;
 }
@@ -244,22 +244,21 @@ img { max-width: 100%; display: block; }
 .sec-note { text-align: center; color: var(--muted); font-size: 13px; margin-top: 4px; }
 .rule { height: 1px; background: var(--line); max-width: 680px; margin: 0 auto; }
 
-/* ---------------- Cinematic photo sections (real licensed stock) ---------------- */
+/* ---------------- Cinematic photo sections (provider-supplied casino imagery) ---------------- */
 #winners.sec.alt {
   background:
-    linear-gradient(180deg, rgba(8,11,18,.80) 0%, rgba(8,11,18,.88) 100%),
-    radial-gradient(1100px 520px at 50% -10%, rgba(201,154,30,.22) 0%, rgba(8,11,18,.0) 60%),
-    url("../assets/winners-gold.jpg") center/cover no-repeat;
+    linear-gradient(180deg, rgba(8,11,18,.82) 0%, rgba(8,11,18,.90) 100%),
+    radial-gradient(1100px 520px at 50% -10%, rgba(201,154,30,.20) 0%, rgba(8,11,18,.0) 60%),
+    url("../assets/winners-room.jpg") center/cover no-repeat;
   background-color: #0a0e16;
 }
 #winners.sec.alt .sec-title { color: #fff; }
 #winners.sec.alt .sec-title .t { color: var(--gold-2); }
 #winners.sec.alt .are-you-next { color: var(--gold-2); text-shadow: 0 1px 10px rgba(201,154,30,.35); }
 
+/* Mobile section: no suitable phone/mobile photo in the supplied kit yet -> clean dark gradient */
 .sec.mobile {
-  background:
-    linear-gradient(180deg, rgba(14,8,28,.82) 0%, rgba(10,6,22,.90) 100%),
-    url("../assets/mobile-phone.jpg") center/cover no-repeat;
+  background: linear-gradient(180deg, #140a2c 0%, #0a0618 100%);
   background-color: #0e0820;
 }
 .sec.mobile .sec-title { color: #fff; }
