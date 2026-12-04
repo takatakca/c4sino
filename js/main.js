@@ -149,21 +149,29 @@
   const faces = ["🧑", "🧔", "👩", "👨‍🦳", "🧑‍🦲", "👩‍🦰", "🧑‍🦱", "👨"];
   const wc = $("#winnersCarousel");
   if (wc) {
-    const wnames = ["J.T.", "R.H.", "S.B.", "G.M.", "M.G."];
-    const amts = ["$8,300,000", "$10,000,000", "$1,000,000", "$3,900,000", "€4,200,000"];
-    const wdates = ["04/14", "07/29", "10/17", "08/30", "01/21"];
-    amts.forEach((amt, i) => {
+    /* Illustrative winner cards — stylised avatars + novelty cheques, NOT real people. */
+    const wins = [
+      { name: "J.T.", amt: "$8,300,000",  date: "04/14", game: "C4 Mega Money Wheel" },
+      { name: "R.H.", amt: "$10,000,000", date: "07/29", game: "C4 Mega Jackpot" },
+      { name: "S.B.", amt: "$1,000,000",  date: "10/17", game: "Win Storm 10" },
+      { name: "G.M.", amt: "$3,900,000",  date: "08/30", game: "Vault Millionaire" },
+      { name: "M.G.", amt: "€4,200,000",  date: "01/21", game: "The Shining Globe Deluxe" },
+      { name: "A.E.", amt: "$2,450,000",  date: "11/03", game: "Jester Powers" },
+    ];
+    wins.forEach((w, i) => {
       const d = document.createElement("div");
       d.className = "winner-card";
+      const floor = `assets/winners/floor${(i % 3) + 1}.jpg`;
       d.innerHTML =
-        `<div class="photo">` +
-          `<div class="silho"></div>` +
+        `<div class="photo" style="background-image:url('${floor}')">` +
+          `<div class="wtag">★ Jackpot Winner</div>` +
+          `<div class="avatar"></div>` +
           `<div class="cheque">` +
             `<div class="ch-top"><span class="ch-brand">C4<b>SINO</b></span><span class="ch-stamp">WINNER</span></div>` +
             `<div class="ch-pay">Pay to the order of</div>` +
-            `<div class="ch-name">${wnames[i]}</div>` +
-            `<div class="ch-amt">${amt}</div>` +
-            `<div class="ch-bot"><span class="sig">C4 Mega Money Wheel</span><span>${wdates[i % wdates.length]}</span></div>` +
+            `<div class="ch-name">${w.name}</div>` +
+            `<div class="ch-amt">${w.amt}</div>` +
+            `<div class="ch-bot"><span class="sig">${w.game}</span><span>${w.date}</span></div>` +
           `</div>` +
         `</div>`;
       wc.appendChild(d);

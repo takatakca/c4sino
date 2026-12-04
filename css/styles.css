@@ -424,25 +424,39 @@ img { max-width: 100%; display: block; }
 .prog-card .pname { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.72); color: #fff; font-weight: 800; padding: 10px; text-align: center; }
 .prog-card .pot { position: absolute; top: 10px; left: 0; right: 0; text-align: center; color: #fff; font-weight: 900; font-size: 20px; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
 
-/* ---------------- Winners carousel (novelty cheque cards) ---------------- */
-.winner-card { flex: 0 0 auto; width: 300px; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); background: #fff; border: 1px solid var(--line); }
-/* casino-floor backdrop with generic silhouette holding the cheque */
-.winner-card .photo { position: relative; aspect-ratio: 16/11; background:
-    radial-gradient(120% 90% at 50% 0%, #2a3550 0%, #141a2b 60%, #0b0f1a 100%); overflow: hidden; }
-.winner-card .photo::before { content: ""; position: absolute; inset: 0;
+/* ---------------- Winners carousel (illustrative cheque cards — no real people) ---------------- */
+.winner-card { flex: 0 0 auto; width: 320px; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); background: #fff; border: 1px solid var(--line); }
+/* abstract casino-floor backdrop (floorN.jpg set inline) with a generic avatar holding the cheque */
+.winner-card .photo { position: relative; aspect-ratio: 16/11; overflow: hidden;
+    background: #0a0e1a radial-gradient(120% 90% at 50% 0%, #2a3550 0%, #141a2b 60%, #0b0f1a 100%);
+    background-size: cover; background-position: center; }
+/* confetti sprinkle across the top */
+.winner-card .photo::before { content: ""; position: absolute; inset: 0; pointer-events: none;
     background-image:
-      radial-gradient(circle at 14% 24%, rgba(246,201,69,.55) 0 3px, transparent 4px),
-      radial-gradient(circle at 86% 18%, rgba(240,68,51,.5) 0 3px, transparent 4px),
-      radial-gradient(circle at 30% 12%, rgba(126,217,87,.5) 0 2px, transparent 3px),
-      radial-gradient(circle at 70% 30%, rgba(72,139,179,.55) 0 2px, transparent 3px);
-    opacity: .9; }
-.winner-card .silho { position: absolute; left: 14px; bottom: -6px; width: 72px; height: 92px;
-    background: linear-gradient(180deg, #4a5873, #27324a); border-radius: 36px 36px 0 0; }
-.winner-card .silho::before { content: ""; position: absolute; left: 50%; top: -30px; transform: translateX(-50%);
-    width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(180deg, #4a5873, #27324a); }
-.winner-card .cheque { position: absolute; right: 12px; bottom: 12px; left: 72px;
+      radial-gradient(circle at 12% 16%, #f6c945 0 3px, transparent 4px),
+      radial-gradient(circle at 34% 10%, #f04433 0 2px, transparent 3px),
+      radial-gradient(circle at 58% 14%, #7ed957 0 3px, transparent 4px),
+      radial-gradient(circle at 80% 9%,  #c77dff 0 2px, transparent 3px),
+      radial-gradient(circle at 92% 20%, #488bb3 0 3px, transparent 4px),
+      radial-gradient(circle at 46% 22%, #ffd27a 0 2px, transparent 3px);
+    opacity: .85; }
+/* gold "jackpot winner" tag */
+.winner-card .wtag { position: absolute; top: 10px; left: 10px; z-index: 3;
+    font-weight: 900; font-size: 10px; letter-spacing: .5px; text-transform: uppercase; color: #3a2a00;
+    background: linear-gradient(180deg, #ffe9a8, #f6c945 55%, #e3920f); padding: 4px 9px; border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+/* generic avatar (no face), gold ring */
+.winner-card .avatar { position: absolute; left: 16px; bottom: 0; width: 76px; height: 86px; z-index: 2; }
+.winner-card .avatar::before { content: ""; position: absolute; left: 50%; top: 2px; transform: translateX(-50%);
+    width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(180deg, #5a6a8c, #2b364e);
+    box-shadow: 0 0 0 3px rgba(246,201,69,.8), 0 0 14px rgba(246,201,69,.5); }
+.winner-card .avatar::after { content: ""; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
+    width: 70px; height: 50px; border-radius: 34px 34px 0 0; background: linear-gradient(180deg, #4a5873, #27324a); }
+.winner-card .cheque { position: absolute; right: 12px; bottom: 12px; left: 80px; z-index: 2;
     background: linear-gradient(160deg, #fffdf4, #fdf2cf); border: 1px solid #e3920f; border-radius: 8px;
-    padding: 8px 10px; box-shadow: 0 8px 20px rgba(0,0,0,.45); transform: rotate(-2deg); }
+    padding: 8px 10px; box-shadow: 0 8px 20px rgba(0,0,0,.45); transform: rotate(-2deg); overflow: hidden; }
+.winner-card .cheque::after { content: ""; position: absolute; top: 0; left: -40%; width: 40%; height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.6), transparent); transform: skewX(-18deg); }
 .winner-card .cheque .ch-top { display: flex; justify-content: space-between; align-items: center; }
 .winner-card .cheque .ch-brand { font-weight: 900; font-size: 11px; color: var(--teal); letter-spacing: .3px; }
 .winner-card .cheque .ch-brand b { color: var(--gold-3); }
@@ -451,9 +465,11 @@ img { max-width: 100%; display: block; }
 .winner-card .cheque .ch-pay { font-size: 8px; color: #7a6a3a; text-transform: uppercase; letter-spacing: .4px; margin-top: 4px; }
 .winner-card .cheque .ch-name { font-weight: 800; font-size: 13px; color: #1d1f24; border-bottom: 1px solid #d9c48a; padding-bottom: 2px; }
 .winner-card .cheque .ch-amt { font-weight: 900; font-size: 20px; color: var(--green-3); margin-top: 3px; }
-.winner-card .cheque .ch-bot { display: flex; justify-content: space-between; font-size: 8px; color: #8a7a4a; margin-top: 3px; }
-.winner-card .cheque .ch-bot .sig { font-style: italic; }
+.winner-card .cheque .ch-bot { display: flex; justify-content: space-between; font-size: 8px; color: #8a7a4a; margin-top: 3px; gap: 6px; }
+.winner-card .cheque .ch-bot .sig { font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .are-you-next { text-align: center; color: var(--teal); font-weight: 900; font-size: 22px; text-transform: uppercase; margin-top: 22px; }
+.winners-note { text-align: center; color: var(--muted); font-size: 11.5px; margin-top: 12px; opacity: .85; }
+#winners.sec.alt .winners-note { color: rgba(255,255,255,.6); }
 
 /* ---------------- Recent winners table ---------------- */
 .rwin { max-width: 720px; margin: 26px auto 0; background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); }
