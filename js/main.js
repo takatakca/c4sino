@@ -25,7 +25,7 @@
     { name: "Lara's Tomb", cat: "Slots", sym: "🏺", g: "#8a6d1e,#3b2a08", pop: true },
     { name: "Rubies of Egypt", cat: "Slots", sym: "💎", g: "#9b1c2e,#4a0a12", pop: true },
     { name: "Space Enigma", cat: "Slots", sym: "🌟", g: "#4b2a8a,#1a0f3d", hot: true },
-    { name: "Amazing Zeus", cat: "Slots", sym: "⚡", g: "#1f6fa8,#0c2f4a" },
+    { name: "Amazing Zeus", cat: "Slots", sym: "⚡", g: "#1f6fa8,#0c2f4a", pop: true },
     { name: "Fire Forge", cat: "Slots", sym: "🔨", g: "#b8420e,#5a1e06" },
     { name: "Doubloon Island", cat: "Jackpots", sym: "🏴‍☠️", g: "#1f8a7a,#0a3a33" },
     { name: "Sisters of Oz", cat: "Jackpots", sym: "💚", g: "#2a8a3a,#0e3a16" },
@@ -64,14 +64,6 @@
   const gridEl = $("#gamesGrid");
   if (gridEl) games.slice(0, 18).forEach((g) => gridEl.appendChild(tile(g)));
 
-  /* ---------- cookie bar ---------- */
-  (function () {
-    const bar = $("#cookieBar"); if (!bar) return;
-    let ok = false; try { ok = localStorage.getItem("c4sino_cookie") === "1"; } catch (_) {}
-    if (!ok) bar.hidden = false;
-    $("#cookieOk")?.addEventListener("click", () => { bar.hidden = true; try { localStorage.setItem("c4sino_cookie", "1"); } catch (_) {} });
-  })();
-
   /* ---------- progressive slots ---------- */
   const prog = $("#progGrid");
   if (prog) {
@@ -84,15 +76,9 @@
       const a = document.createElement("a");
       a.href = "signup.html"; a.className = "prog-card";
       a.style.background = `linear-gradient(155deg, ${j.g})`;
-      a.innerHTML = `<div class="pot" data-pot="${j.pot}">$${j.pot.toLocaleString("en-US")}</div><span class="sym">${j.sym}</span><div class="pname">${j.name}</div>`;
+      a.innerHTML = `<div class="pot">$${j.pot.toLocaleString("en-US")}</div><span class="sym">${j.sym}</span><div class="pname">${j.name}</div>`;
       prog.appendChild(a);
     });
-    setInterval(() => {
-      prog.querySelectorAll(".pot").forEach((el) => {
-        let v = +el.dataset.pot + (Math.random() * 400 | 0) + 20;
-        el.dataset.pot = v; el.textContent = "$" + v.toLocaleString("en-US");
-      });
-    }, 1500);
   }
 
   /* ---------- winners carousel ---------- */
@@ -100,8 +86,9 @@
   const faces = ["🧑", "🧔", "👩", "👨‍🦳", "🧑‍🦲", "👩‍🦰", "🧑‍🦱", "👨"];
   const wc = $("#winnersCarousel");
   if (wc) {
-    const amts = ["$8,300,000", "$10,000,000", "$1,000,000", "$3,900,000", "$4,200,000", "$2,100,000", "$920,000", "$1,400,000"];
-    const wdates = ["04/14", "07/29", "10/17", "08/30", "01/21", "11/03", "06/12", "02/08"];
+    const wnames = ["J.T.", "R.H.", "S.B.", "G.M.", "M.G."];
+    const amts = ["$8,300,000", "$10,000,000", "$1,000,000", "$3,900,000", "€4,200,000"];
+    const wdates = ["04/14", "07/29", "10/17", "08/30", "01/21"];
     amts.forEach((amt, i) => {
       const d = document.createElement("div");
       d.className = "winner-card";
@@ -111,7 +98,7 @@
           `<div class="cheque">` +
             `<div class="ch-top"><span class="ch-brand">C4<b>SINO</b></span><span class="ch-stamp">WINNER</span></div>` +
             `<div class="ch-pay">Pay to the order of</div>` +
-            `<div class="ch-name">${names[i % names.length]}</div>` +
+            `<div class="ch-name">${wnames[i]}</div>` +
             `<div class="ch-amt">${amt}</div>` +
             `<div class="ch-bot"><span class="sig">C4 Mega Money Wheel</span><span>${wdates[i % wdates.length]}</span></div>` +
           `</div>` +
@@ -130,7 +117,7 @@
     const cur = ["CA$", "$", "€"];
     const today = new Date();
     const d = `${today.getDate()} ${today.toLocaleString("en-US", { month: "short" })}`;
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 12; i++) {
       const amt = (Math.floor(Math.random() * 14000) + 3000);
       const tr = document.createElement("tr");
       tr.innerHTML = `<td class="ini">${names[Math.random() * names.length | 0]}</td>` +
