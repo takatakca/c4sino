@@ -470,3 +470,106 @@ footer.foot { border-top: 1px solid var(--stroke); padding: 56px 0 30px; margin-
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: .001ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* ============================================================
+   FULL-SCREEN VIDEO HERO  (assets/public/hero.mp4)
+   ============================================================ */
+.hero-v { position: relative; min-height: 94vh; display: grid; place-items: center; text-align: center; overflow: hidden; background: #05030a url("../assets/hero-poster.jpg") center/cover no-repeat; }
+.hero-v .hero-video, .hero-v .hero-fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+.hero-v .hero-fallback { background:
+  radial-gradient(1100px 620px at 50% 24%, rgba(255,209,92,.28), transparent 60%),
+  radial-gradient(900px 500px at 82% 80%, rgba(138,77,255,.3), transparent 60%),
+  linear-gradient(180deg, #0a1030 0%, #0a0820 45%, #05030a 100%); }
+.hero-v .scrim { position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(5,3,10,.42), rgba(5,3,10,.26) 40%, rgba(5,3,10,.86) 100%); }
+.hero-v .vignette { position: absolute; inset: 0; z-index: 1; background: radial-gradient(closest-side, transparent 55%, rgba(5,3,10,.7) 100%); pointer-events: none; }
+.hero-content { position: relative; z-index: 2; padding: 60px 20px; max-width: 920px; }
+.hero-logo-xl { display: inline-flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+.hero-logo-xl .mark { width: 62px; height: 62px; border-radius: 16px; display: grid; place-items: center; background: var(--gold-metal); background-size: 100% 200%; color: #1c1203; font-weight: 900; font-size: 28px; box-shadow: var(--shadow-gold); animation: metal 4s ease-in-out infinite; }
+.hero-logo-xl .word { font-size: clamp(40px, 7vw, 86px); font-weight: 900; letter-spacing: 2px; }
+.hero-logo-xl .word b { background: var(--gold-grad); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 4.5s linear infinite; }
+.hero-v h1 { font-size: clamp(26px, 3.6vw, 44px); margin-bottom: 20px; }
+.hero-v .jackpot { margin: 0 auto 26px; align-items: center; }
+.hero-v .lead { color: var(--text-1); font-size: 18px; max-width: 560px; margin: 0 auto 28px; }
+.hero-v .cta-row { justify-content: center; }
+.hero-v .badges { justify-content: center; margin-top: 26px; }
+.scroll-cue { position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 3; color: var(--text-2); font-size: 24px; animation: bob 1.8s ease-in-out infinite; }
+@keyframes bob { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(8px); } }
+
+/* ============================================================
+   CAROUSEL (popular games)
+   ============================================================ */
+.carousel-wrap { position: relative; }
+.carousel { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 2px 18px; scrollbar-width: none; }
+.carousel::-webkit-scrollbar { display: none; }
+.carousel .game { flex: 0 0 220px; scroll-snap-align: start; }
+.car-btn { position: absolute; top: 42%; z-index: 5; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--stroke-strong); background: rgba(10,6,22,.8); color: var(--gold-1); font-size: 22px; cursor: pointer; display: grid; place-items: center; transition: all .2s; backdrop-filter: blur(6px); }
+.car-btn:hover { background: var(--gold-grad); color: #2a1a04; }
+.car-btn.prev { left: -14px; } .car-btn.next { right: -14px; }
+@media (max-width: 640px) { .car-btn { display: none; } .carousel .game { flex-basis: 160px; } }
+
+/* ============================================================
+   5-TIER WELCOME PACKAGE
+   ============================================================ */
+.pkg { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+.pkg-card { position: relative; text-align: center; padding: 26px 16px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--stroke); transition: transform .25s, border-color .25s, box-shadow .25s; }
+.pkg-card:hover { transform: translateY(-6px); border-color: var(--stroke-strong); box-shadow: 0 0 34px rgba(255,209,92,.16); }
+.pkg-card .dep { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--text-2); font-weight: 800; margin-bottom: 10px; }
+.pkg-card .n { width: 40px; height: 40px; margin: 0 auto 12px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; color: #2a1a04; background: var(--gold-grad); box-shadow: var(--glow-gold); }
+.pkg-card .pct { font-size: 30px; font-weight: 900; }
+.pkg-card .amt { color: var(--gold-1); font-weight: 800; font-size: 15px; margin-top: 4px; }
+.pkg-card .extra { color: var(--text-1); font-size: 12.5px; margin-top: 6px; }
+.pkg-total { text-align: center; margin-top: 26px; font-size: 20px; font-weight: 800; }
+.pkg-total b { font-size: 26px; }
+@media (max-width: 980px) { .pkg { grid-template-columns: repeat(2,1fr); } }
+@media (max-width: 480px) { .pkg { grid-template-columns: 1fr; } }
+
+/* ============================================================
+   MOBILE SECTION
+   ============================================================ */
+.mobile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+.mobile-copy h2 { text-align: left; }
+.mobile-copy .sub { margin-left: 0; text-align: left; }
+.mobile-list { list-style: none; margin: 10px 0 28px; }
+.mobile-list li { display: flex; align-items: center; gap: 12px; color: var(--text-1); font-size: 16px; margin-bottom: 14px; }
+.mobile-list li .ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: rgba(255,209,92,.12); border: 1px solid var(--stroke); font-size: 17px; }
+.store-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.phone-wrap { display: grid; place-items: center; }
+.phone { width: 270px; height: 540px; border-radius: 38px; background: #0a0618; border: 10px solid #1a1340; box-shadow: 0 30px 70px rgba(0,0,0,.6), var(--glow-gold); position: relative; overflow: hidden; }
+.phone::before { content: ""; position: absolute; top: 14px; left: 50%; transform: translateX(-50%); width: 110px; height: 22px; background: #1a1340; border-radius: 0 0 14px 14px; z-index: 3; }
+.phone .scr { position: absolute; inset: 0; background: radial-gradient(500px 300px at 50% 10%, rgba(255,209,92,.25), transparent 60%), linear-gradient(180deg,#120b2e,#07040f); display: flex; flex-direction: column; align-items: center; padding: 54px 18px 20px; gap: 14px; }
+.phone .scr .w { font-weight: 900; font-size: 22px; letter-spacing: 1px; }
+.phone .scr .w b { background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.phone .scr .mini { width: 100%; aspect-ratio: 16/9; border-radius: 10px; }
+.phone .scr .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+.phone .scr .tile { aspect-ratio: 1/1.1; border-radius: 10px; }
+.phone .scr .cta { margin-top: auto; width: 100%; padding: 12px; border-radius: 999px; background: var(--gold-grad); color: #2a1a04; font-weight: 800; text-align: center; font-size: 14px; }
+@media (max-width: 980px) { .mobile-grid { grid-template-columns: 1fr; text-align: center; } .mobile-copy h2, .mobile-copy .sub { text-align: center; } .mobile-list li { justify-content: center; } .store-row { justify-content: center; } }
+
+/* ============================================================
+   PROGRESSIVE JACKPOTS
+   ============================================================ */
+.jackpots { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+.jp-card { position: relative; overflow: hidden; border-radius: var(--radius); border: 1px solid var(--stroke); padding: 28px 22px; text-align: center; min-height: 230px; display: flex; flex-direction: column; justify-content: space-between; }
+.jp-card::before { content: ""; position: absolute; inset: 0; z-index: 0; opacity: .9; }
+.jp-card.mega::before { background: linear-gradient(160deg, #ff2e63, #a3103b); }
+.jp-card.major::before { background: linear-gradient(160deg, #8a4dff, #5a24c9); }
+.jp-card.minor::before { background: linear-gradient(160deg, #e8a63d, #a9731c); }
+.jp-card > * { position: relative; z-index: 1; }
+.jp-card .tier { font-size: 13px; letter-spacing: .2em; text-transform: uppercase; font-weight: 900; color: rgba(255,255,255,.85); }
+.jp-card .val { font-size: clamp(30px,4vw,44px); font-weight: 900; font-variant-numeric: tabular-nums; text-shadow: 0 2px 16px rgba(0,0,0,.4); }
+.jp-card .game { color: rgba(255,255,255,.9); font-weight: 700; font-size: 15px; }
+.jp-card .btn { background: #fff; color: #1a1003; }
+@media (max-width: 880px) { .jackpots { grid-template-columns: 1fr; } }
+
+/* ============================================================
+   WINNERS GRID
+   ============================================================ */
+.winners-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+.winner { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: var(--radius-sm); background: var(--panel); border: 1px solid var(--stroke); transition: border-color .2s, transform .2s; }
+.winner:hover { border-color: var(--stroke-strong); transform: translateY(-3px); }
+.winner .av { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; flex: none; background: linear-gradient(140deg, rgba(255,209,92,.25), rgba(138,77,255,.2)); border: 1px solid var(--stroke); }
+.winner .wn { font-weight: 800; font-size: 15px; }
+.winner .wg { color: var(--text-2); font-size: 12.5px; }
+.winner .wa { margin-left: auto; color: var(--gold-1); font-weight: 900; font-size: 16px; white-space: nowrap; }
+@media (max-width: 980px) { .winners-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .winners-grid { grid-template-columns: 1fr; } }

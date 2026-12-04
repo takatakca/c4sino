@@ -4,29 +4,26 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>C4SINO — Spin. Play. Win Under the Stars.</title>
-  <meta name="description" content="C4SINO — a luxury cosmic casino. Spin the flashing Wheel of Fortune, win the jackpot, claim a $1,500 welcome bonus and 100 free spins." />
+  <meta name="description" content="C4SINO — a luxury cosmic casino. Spin the jackpot wheel, play hundreds of slots and live tables, and claim a 5-tier welcome package worth up to $1,500 + 100 free spins." />
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎰</text></svg>" />
 </head>
 <body>
-  <div class="sky"></div>
-  <div class="rays"></div>
+  <!-- global cosmic bg (behind sections below the video hero) -->
+  <div class="sky"></div><div class="rays"></div>
   <div class="stars"></div><div class="stars2"></div><div class="stars3"></div>
   <canvas id="fx"></canvas>
 
-  <!-- NAV -->
+  <!-- ===================== NAV ===================== -->
   <header class="nav">
     <div class="wrap nav-inner">
-      <a href="index.html" class="logo">
-        <span class="mark">C4</span>
-        <span class="word">C4<b>SINO</b></span>
-      </a>
+      <a href="index.html" class="logo"><span class="mark">C4</span><span class="word">C4<b>SINO</b></span></a>
       <nav class="nav-links">
-        <a href="#wheel">Wheel</a>
-        <a href="#bonuses">Bonuses</a>
         <a href="#games">Games</a>
-        <a href="#how">How it works</a>
-        <a href="#faq">FAQ</a>
+        <a href="#jackpots">Jackpots</a>
+        <a href="#package">Bonuses</a>
+        <a href="#mobile">Mobile</a>
+        <a href="#winners">Winners</a>
       </nav>
       <div class="nav-cta">
         <span class="live-chip"><span class="dot"></span> <span id="liveCount">2,418</span> playing</span>
@@ -36,31 +33,75 @@
     </div>
   </header>
 
-  <!-- HERO -->
-  <section class="hero">
-    <div class="wrap hero-grid">
-      <div>
-        <span class="bonus-ribbon"><span class="dot"></span> Limited welcome offer — live now</span>
-        <h1>Spin the stars.<br><span class="neon">Win</span> big at <span class="gold-text">C4SINO.</span></h1>
-        <div class="jackpot">
-          <span class="jlabel">Mega Jackpot</span>
-          <span class="jval" id="jackpot">$1,284,920</span>
-        </div>
-        <p class="lead">Spin the flashing Wheel of Fortune, chase the mega jackpot, and play hundreds of slots, live tables and jackpots — all under one luxurious sky.</p>
-        <div class="cta-row">
-          <a href="signup.html" class="btn btn-gold btn-xl btn-pulse">Claim $1,500 Bonus →</a>
-          <a href="#wheel" class="btn btn-ghost btn-lg">Spin the Wheel</a>
-        </div>
-        <div class="badges">
-          <span>🔒 <b>SSL</b> secured</span>
-          <span>⚡ <b>Instant</b> payouts</span>
-          <span>🎁 <b>100%</b> up to $1,500</span>
-          <span>🕑 <b>24/7</b> support</span>
-        </div>
-      </div>
+  <!-- ===================== HERO (full-screen video) ===================== -->
+  <section class="hero-v" id="top">
+    <!-- Drop the real Runway clip in as assets/public/hero.mp4 (clean plate, no text baked in). -->
+    <video class="hero-video" autoplay muted loop playsinline preload="auto" poster="assets/hero-poster.jpg">
+      <source src="assets/public/hero.mp4" type="video/mp4" />
+    </video>
+    <div class="scrim"></div>
+    <div class="vignette"></div>
 
-      <!-- WHEEL -->
-      <div id="wheel" class="wheel-stage">
+    <div class="hero-content">
+      <div class="hero-logo-xl">
+        <span class="mark">C4</span>
+        <span class="word">C4<b>SINO</b></span>
+      </div>
+      <div class="jackpot">
+        <span class="jlabel">Mega Jackpot</span>
+        <span class="jval" id="jackpot">$1,284,920</span>
+      </div>
+      <h1>Spin the stars. <span class="gold-text">Win the jackpot.</span></h1>
+      <p class="lead">Hundreds of slots, live dealer tables and progressive jackpots — plus a 5-tier welcome package worth up to <b>$1,500 + 100 free spins</b>.</p>
+      <div class="cta-row">
+        <a href="signup.html" class="btn btn-gold btn-xl btn-pulse">Join &amp; Claim $1,500 →</a>
+        <a href="#games" class="btn btn-ghost btn-lg">Explore Games</a>
+      </div>
+      <div class="badges">
+        <span>🔒 <b>SSL</b> secured</span>
+        <span>⚡ <b>Instant</b> payouts</span>
+        <span>🎁 <b>5-tier</b> welcome bonus</span>
+        <span>🕑 <b>24/7</b> support</span>
+      </div>
+    </div>
+    <div class="scroll-cue">⌄</div>
+  </section>
+
+  <!-- ===================== WINNERS TICKER ===================== -->
+  <div class="ticker-bar"><div class="ticker" id="ticker"></div></div>
+
+  <!-- ===================== POPULAR GAMES CAROUSEL ===================== -->
+  <section class="section" id="popular" style="padding-bottom:40px">
+    <div class="wrap">
+      <div class="center"><span class="eyebrow">Trending now</span><h2 class="reveal">Popular games</h2>
+        <p class="sub reveal">The hottest slots and tables players are spinning right now.</p></div>
+      <div class="carousel-wrap reveal">
+        <button class="car-btn prev" id="carPrev" aria-label="Previous">‹</button>
+        <div class="carousel" id="popularCarousel"></div>
+        <button class="car-btn next" id="carNext" aria-label="Next">›</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TOP GAMES GRID ===================== -->
+  <section class="section" id="games" style="padding-top:40px">
+    <div class="wrap center">
+      <span class="eyebrow">The lobby</span>
+      <h2 class="reveal">Top games, <span class="gold-text">one galaxy</span></h2>
+      <p class="sub reveal">From cosmic slots to live dealer tables, your next win is one tap away.</p>
+      <div class="game-tabs reveal" id="gameTabs"></div>
+      <div class="games reveal" id="gamesGrid"></div>
+      <div style="margin-top:40px" class="reveal"><a href="signup.html" class="btn btn-gold btn-xl btn-pulse">Play Now — Join Free</a></div>
+    </div>
+  </section>
+
+  <!-- ===================== DAILY FORTUNE WHEEL ===================== -->
+  <section class="section" id="wheelsec">
+    <div class="wrap center">
+      <span class="eyebrow">Daily reward</span>
+      <h2 class="reveal">Spin the <span class="gold-text">Fortune Wheel</span></h2>
+      <p class="sub reveal">Every player gets a daily spin. Land a prize, then sign up to claim it.</p>
+      <div class="wheel-stage reveal" id="wheel" style="margin-top:10px">
         <div class="wheel-halo"></div>
         <div class="wheel-box">
           <div class="wheel-pointer"></div>
@@ -74,80 +115,86 @@
     </div>
   </section>
 
-  <!-- WINNERS TICKER -->
-  <div class="ticker-bar">
-    <div class="ticker" id="ticker"></div>
-  </div>
-
-  <!-- STATS -->
-  <section class="section" style="padding:56px 0">
-    <div class="wrap">
-      <div class="stats reveal">
-        <div class="stat"><div class="num gold-text" data-count="18500000" data-prefix="$">$0</div><div class="lbl">Paid out this month</div></div>
-        <div class="stat"><div class="num gold-text" data-count="920">0</div><div class="lbl">Games in the lobby</div></div>
-        <div class="stat"><div class="num gold-text" data-count="2418">0</div><div class="lbl">Players online now</div></div>
-        <div class="stat"><div class="num gold-text" data-count="100" data-suffix="%">0%</div><div class="lbl">Welcome match</div></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- BONUSES -->
-  <section class="section" id="bonuses">
+  <!-- ===================== WELCOME PACKAGE (5 deposits) ===================== -->
+  <section class="section" id="package">
     <div class="wrap center">
       <span class="eyebrow">Welcome package</span>
-      <h2 class="reveal">Bonuses written in the <span class="gold-text">stars</span></h2>
-      <p class="sub reveal">New players unlock a three-tier welcome package across their first deposits. Spin, deposit, and watch the rewards align.</p>
-      <div class="cards grid-3 reveal">
-        <div class="card bonus-card">
-          <div class="pct gold-text">100%</div>
-          <div class="amt">up to $500</div>
-          <p>First deposit match. Double your opening balance instantly.</p>
+      <h2 class="reveal">Your first <span class="gold-text">5 deposits, boosted</span></h2>
+      <p class="sub reveal">New players unlock a five-tier welcome package across their first five deposits — matched bonuses and free spins all the way.</p>
+      <div class="pkg reveal">
+        <div class="pkg-card"><div class="n">1</div><div class="dep">1st deposit</div><div class="pct gold-text">100%</div><div class="amt">up to $300</div><div class="extra">+ 50 free spins</div></div>
+        <div class="pkg-card"><div class="n">2</div><div class="dep">2nd deposit</div><div class="pct gold-text">150%</div><div class="amt">up to $400</div><div class="extra">+ 100 free spins</div></div>
+        <div class="pkg-card"><div class="n">3</div><div class="dep">3rd deposit</div><div class="pct gold-text">75%</div><div class="amt">up to $300</div><div class="extra">+ 50 free spins</div></div>
+        <div class="pkg-card"><div class="n">4</div><div class="dep">4th deposit</div><div class="pct gold-text">50%</div><div class="amt">up to $250</div><div class="extra">+ 25 free spins</div></div>
+        <div class="pkg-card"><div class="n">5</div><div class="dep">5th deposit</div><div class="pct gold-text">100%</div><div class="amt">up to $250</div><div class="extra">+ 75 free spins</div></div>
+      </div>
+      <div class="pkg-total reveal">Total welcome package: <b class="gold-text">$1,500</b> + 300 free spins</div>
+      <div style="margin-top:28px" class="reveal"><a href="signup.html" class="btn btn-gold btn-xl btn-pulse">Claim My Package →</a></div>
+    </div>
+  </section>
+
+  <!-- ===================== MOBILE SECTION ===================== -->
+  <section class="section" id="mobile">
+    <div class="wrap">
+      <div class="mobile-grid">
+        <div class="mobile-copy reveal">
+          <span class="eyebrow">Play anywhere</span>
+          <h2>C4SINO in your <span class="gold-text">pocket</span></h2>
+          <p class="sub">Take the whole galaxy with you. Smooth, fast and built for mobile — spin, deposit and cash out from any device.</p>
+          <ul class="mobile-list">
+            <li><span class="ic">📱</span> Instant play — no download needed</li>
+            <li><span class="ic">⚡</span> Lightning-fast deposits &amp; withdrawals</li>
+            <li><span class="ic">🔔</span> Real-time jackpot &amp; bonus alerts</li>
+            <li><span class="ic">🔒</span> Secure login with Face ID / fingerprint</li>
+          </ul>
+          <div class="store-row">
+            <a href="signup.html" class="btn btn-gold btn-lg">Play on Mobile →</a>
+            <a href="signup.html" class="btn btn-ghost btn-lg">Get the App</a>
+          </div>
         </div>
-        <div class="card bonus-card feat">
-          <span class="tag">BEST</span>
-          <div class="pct gold-text">150%</div>
-          <div class="amt">$750 + 100 Spins</div>
-          <p>Second deposit boost with free spins on featured slots.</p>
-        </div>
-        <div class="card bonus-card">
-          <div class="pct gold-text">75%</div>
-          <div class="amt">up to $250</div>
-          <p>Third deposit top-up to keep the momentum going.</p>
+        <div class="phone-wrap reveal">
+          <div class="phone"><div class="scr">
+            <div class="w">C4<b>SINO</b></div>
+            <div class="mini" style="background:linear-gradient(160deg,#8a4dff,#ff3bd0)"></div>
+            <div class="row2">
+              <div class="tile" style="background:linear-gradient(160deg,#2ff0ff,#139ab0)"></div>
+              <div class="tile" style="background:linear-gradient(160deg,#ffd15c,#e8a63d)"></div>
+              <div class="tile" style="background:linear-gradient(160deg,#ff2e63,#a3103b)"></div>
+              <div class="tile" style="background:linear-gradient(160deg,#8a4dff,#5a24c9)"></div>
+            </div>
+            <div class="cta">🎁 Claim $1,500 Bonus</div>
+          </div></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- GAMES -->
-  <section class="section" id="games">
+  <!-- ===================== PROGRESSIVE JACKPOTS ===================== -->
+  <section class="section" id="jackpots">
     <div class="wrap center">
-      <span class="eyebrow">The lobby</span>
-      <h2 class="reveal">Hundreds of games, <span class="gold-text">one galaxy</span></h2>
-      <p class="sub reveal">From cosmic slots to live dealer tables, your next win is one tap away.</p>
-      <div class="game-tabs reveal" id="gameTabs"></div>
-      <div class="games reveal" id="gamesGrid"></div>
-      <div style="margin-top:40px" class="reveal">
-        <a href="signup.html" class="btn btn-gold btn-xl btn-pulse">Play Now — Join Free</a>
+      <span class="eyebrow">Progressive slots</span>
+      <h2 class="reveal">Life-changing <span class="gold-text">jackpots</span></h2>
+      <p class="sub reveal">Three progressive pools, climbing every second until someone wins big.</p>
+      <div class="jackpots reveal">
+        <div class="jp-card mega"><div class="tier">Mega</div><div class="val" id="jpMega">$2,840,120</div><div class="game">Supernova Jackpot</div><a href="signup.html" class="btn">Play for Mega →</a></div>
+        <div class="jp-card major"><div class="tier">Major</div><div class="val" id="jpMajor">$184,930</div><div class="game">Galaxy Gold</div><a href="signup.html" class="btn">Play for Major →</a></div>
+        <div class="jp-card minor"><div class="tier">Minor</div><div class="val" id="jpMinor">$12,470</div><div class="game">Meteor Megaways</div><a href="signup.html" class="btn">Play for Minor →</a></div>
       </div>
     </div>
   </section>
 
-  <!-- HOW -->
-  <section class="section" id="how">
+  <!-- ===================== WINNERS ===================== -->
+  <section class="section" id="winners">
     <div class="wrap center">
-      <span class="eyebrow">Get started</span>
-      <h2 class="reveal">Join in <span class="gold-text">3 cosmic steps</span></h2>
-      <p class="sub reveal">No long forms. No hassle. You're playing in under a minute.</p>
-      <div class="steps reveal">
-        <div class="step"><div class="num">1</div><h3>Sign up</h3><p>Enter your name, email and phone. That's all it takes to open your account.</p></div>
-        <div class="step"><div class="num">2</div><h3>Claim your bonus</h3><p>Your welcome package is applied automatically the moment you join.</p></div>
-        <div class="step"><div class="num">3</div><h3>Spin &amp; play</h3><p>Dive into hundreds of games and chase cosmic jackpots instantly.</p></div>
-      </div>
+      <span class="eyebrow">Hall of fame</span>
+      <h2 class="reveal">Recent <span class="gold-text">big winners</span></h2>
+      <p class="sub reveal">Real wins happen here every day. You could be next.</p>
+      <div class="winners-grid reveal" id="winnersGrid"></div>
     </div>
   </section>
 
-  <!-- TRUST -->
-  <section class="section">
+  <!-- ===================== PAYMENTS / TRUST ===================== -->
+  <section class="section" style="padding-top:20px">
     <div class="wrap center">
       <span class="eyebrow">Safe &amp; secure</span>
       <h2 class="reveal">Play with <span class="gold-text">confidence</span></h2>
@@ -159,7 +206,7 @@
     </div>
   </section>
 
-  <!-- FAQ -->
+  <!-- ===================== FAQ ===================== -->
   <section class="section" id="faq">
     <div class="wrap">
       <div class="center"><span class="eyebrow">Questions</span><h2 class="reveal">Frequently asked</h2></div>
@@ -167,18 +214,18 @@
     </div>
   </section>
 
-  <!-- FINAL CTA -->
+  <!-- ===================== FINAL CTA ===================== -->
   <section class="section">
     <div class="wrap">
       <div class="cta-banner reveal">
         <h2>Your stars are aligning ✨</h2>
-        <p>Join C4SINO today and claim your $1,500 welcome bonus in seconds.</p>
+        <p>Join C4SINO today and claim your $1,500 welcome package in seconds.</p>
         <a href="signup.html" class="btn btn-gold btn-xl btn-pulse">Create My Account →</a>
       </div>
     </div>
   </section>
 
-  <!-- FOOTER -->
+  <!-- ===================== FOOTER ===================== -->
   <footer class="foot">
     <div class="wrap">
       <div class="foot-grid">
@@ -187,7 +234,7 @@
           <p>C4SINO is a luxury cosmic-themed online gaming brand. Play responsibly — gaming should always be fun, never a way to make money.</p>
           <div style="display:flex;gap:12px;font-size:22px">🌐 📘 🐦 📸</div>
         </div>
-        <div><h4>Casino</h4><a href="#games">Games</a><a href="#bonuses">Bonuses</a><a href="#wheel">Wheel of Fortune</a><a href="signup.html">Join</a></div>
+        <div><h4>Casino</h4><a href="#games">Games</a><a href="#package">Bonuses</a><a href="#jackpots">Jackpots</a><a href="signup.html">Join</a></div>
         <div><h4>Support</h4><a href="#faq">FAQ</a><a href="#">Contact us</a><a href="#">Live chat</a><a href="#">Payment help</a></div>
         <div><h4>Legal</h4><a href="#">Terms &amp; Conditions</a><a href="#">Privacy Policy</a><a href="#">Responsible Gaming</a><a href="#">Cookie Policy</a></div>
       </div>
