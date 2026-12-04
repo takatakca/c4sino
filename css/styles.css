@@ -94,10 +94,8 @@ img { max-width: 100%; display: block; }
   color: var(--ink); font-weight: 700; font-size: 14.5px; text-transform: uppercase;
   letter-spacing: .3px; padding: 26px 16px; text-decoration: none; position: relative;
 }
-.mainnav a.active, .mainnav a:hover { color: var(--teal); background: #f3f8fa; }
-.mainnav a.active::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--teal);
-}
+.mainnav a:hover { color: var(--teal); background: #f3f8fa; }
+.mainnav a.active { color: #fff; background: var(--teal); }
 .nav-right { display: flex; align-items: center; gap: 10px; }
 .playing { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; color: var(--muted); }
 .playing .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green-2); box-shadow: 0 0 0 0 rgba(40,167,69,.6); animation: pulse 1.8s infinite; }
@@ -294,6 +292,16 @@ img { max-width: 100%; display: block; }
 .more-card h3 { color: var(--teal); font-size: 19px; font-weight: 900; margin-bottom: 10px; text-transform: uppercase; }
 .more-card p { color: var(--muted); font-size: 15px; }
 .more-card .emoji { font-size: 34px; margin-bottom: 8px; }
+.more-card .btn-green { margin-top: 14px; }
+.more-card .agent { position: relative; width: 64px; height: 64px; margin-bottom: 10px; border-radius: 50%; background: radial-gradient(circle at 50% 38%, #e9eef3, #c4ccd6); display: grid; place-items: center; }
+.more-card .agent .ava { font-size: 34px; }
+.more-card .agent .headset { position: absolute; right: -4px; bottom: -4px; font-size: 20px; background: #fff; border-radius: 50%; padding: 2px; box-shadow: var(--shadow); }
+
+/* ---------------- Cookie bar ---------------- */
+.cookie { position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; display: flex; align-items: center; gap: 16px; justify-content: center; flex-wrap: wrap; padding: 12px 16px; background: rgba(27, 31, 38, .97); color: #d3d8df; font-size: 13.5px; box-shadow: 0 -2px 12px rgba(0,0,0,.25); }
+.cookie a { color: #fff; text-decoration: underline; }
+.cookie .btn { background: #fff; color: #1b1f26; font-weight: 800; padding: 8px 22px; }
+.cookie .btn:hover { background: var(--teal); color: #fff; }
 
 /* ---------------- Welcome package (wheel + text) ---------------- */
 .wpkg { background: linear-gradient(180deg, #fff, #f4f6f8); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow); margin-top: 26px; overflow: hidden; }

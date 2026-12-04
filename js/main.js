@@ -60,25 +60,17 @@
     $("#popNext")?.addEventListener("click", () => pop.scrollBy({ left: step, behavior: "smooth" }));
   }
 
-  /* ---------- top games grid + tabs ---------- */
-  const cats = ["All", "Slots", "Live", "Table", "Jackpots"];
-  const tabsEl = $("#gameTabs"), gridEl = $("#gamesGrid");
-  let active = "All";
-  function renderTabs() {
-    tabsEl.innerHTML = "";
-    cats.forEach((c) => {
-      const b = document.createElement("button");
-      b.className = "game-tab" + (c === active ? " active" : "");
-      b.textContent = c;
-      b.onclick = () => { active = c; renderTabs(); renderGrid(); };
-      tabsEl.appendChild(b);
-    });
-  }
-  function renderGrid() {
-    gridEl.innerHTML = "";
-    games.filter((g) => active === "All" || g.cat === active).slice(0, 18).forEach((g) => gridEl.appendChild(tile(g)));
-  }
-  if (tabsEl && gridEl) { renderTabs(); renderGrid(); }
+  /* ---------- top games grid (plain 6x3, like Zodiac) ---------- */
+  const gridEl = $("#gamesGrid");
+  if (gridEl) games.slice(0, 18).forEach((g) => gridEl.appendChild(tile(g)));
+
+  /* ---------- cookie bar ---------- */
+  (function () {
+    const bar = $("#cookieBar"); if (!bar) return;
+    let ok = false; try { ok = localStorage.getItem("c4sino_cookie") === "1"; } catch (_) {}
+    if (!ok) bar.hidden = false;
+    $("#cookieOk")?.addEventListener("click", () => { bar.hidden = true; try { localStorage.setItem("c4sino_cookie", "1"); } catch (_) {} });
+  })();
 
   /* ---------- progressive slots ---------- */
   const prog = $("#progGrid");
