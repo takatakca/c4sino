@@ -428,10 +428,11 @@ img { max-width: 100%; display: block; }
 /* ---------------- Mobile experience ---------------- */
 .mobile { text-align: center; }
 .phone { width: 300px; max-width: 86vw; margin: 24px auto 0; border-radius: 34px; border: 10px solid #1b1f26; background: #000; box-shadow: var(--shadow-lg); overflow: hidden; aspect-ratio: 9/16; position: relative; }
-.phone .screen { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 0%, #2a1550, #140a2c 60%, #0a0618); display: grid; place-items: center; text-align: center; color: #fff; padding: 20px; }
-.phone .screen .big { font-size: 44px; } .phone .screen .lbl { font-weight: 800; letter-spacing: .5px; margin-top: 8px; }
-.phone .screen .reels { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; width: 90%; margin: 14px auto 0; }
-.phone .screen .reels i { aspect-ratio: 3/4; border-radius: 6px; background: rgba(255,255,255,.08); display: grid; place-items: center; font-size: 26px; font-style: normal; }
+.phone .screen { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 0%, #2a1550, #140a2c 60%, #0a0618); overflow: hidden; color: #fff; }
+.phone .screen .screen-vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+.phone .screen .screen-ov { position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(180deg, rgba(0,0,0,.05) 0%, rgba(10,6,24,.0) 40%, rgba(10,6,24,.72) 100%); }
+.phone .screen .lbl { position: absolute; left: 0; right: 0; bottom: 16px; z-index: 2; text-align: center; font-weight: 800; letter-spacing: .5px; text-shadow: 0 2px 8px rgba(0,0,0,.7); }
 
 /* ---------------- Progressive slot games ---------------- */
 .prog-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 26px; }
