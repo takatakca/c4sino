@@ -181,6 +181,33 @@
     $("#winNext")?.addEventListener("click", () => wc.scrollBy({ left: step, behavior: "smooth" }));
   }
 
+  /* ---------- network jackpots (affiliate: real casinos we promote) ----------
+     url defaults to "#" — replace each with the real external casino link so the
+     buttons redirect to that casino (do NOT point these at the signup form). */
+  const network = [
+    { casino: "Megabucks",       place: "Las Vegas, NV",   amt: "$12,513,166", year: "1997", url: "#" },
+    { casino: "Casino Plus",     place: "Philippines",     amt: "₱303,534,793", year: "2024", url: "#" },
+    { casino: "Seneca Allegany", place: "New York, USA",   amt: "$546,386",    year: "2023", url: "#" },
+  ];
+  const jw = $("#jpWall");
+  if (jw) {
+    network.forEach((c, i) => {
+      const floor = `assets/winners/floor${(i % 3) + 1}.jpg`;
+      const a = document.createElement("div");
+      a.className = "jp-card";
+      a.style.backgroundImage = `url('${floor}')`;
+      const ext = c.url && c.url !== "#";
+      a.innerHTML =
+        `<div class="jp-badge">★ Jackpot</div>` +
+        `<div class="jp-casino">${c.casino}</div>` +
+        `<div class="jp-place">${c.place}</div>` +
+        `<div class="jp-amt">${c.amt}</div>` +
+        `<div class="jp-year">Jackpot payé · ${c.year}</div>` +
+        `<a class="btn btn-green jp-btn" href="${c.url}"${ext ? ' target="_blank" rel="noopener"' : ""}>Jouer sur ${c.casino}</a>`;
+      jw.appendChild(a);
+    });
+  }
+
   /* ---------- recent winners table ---------- */
   const rw = $("#recentWinners");
   if (rw) {
