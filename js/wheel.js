@@ -12,16 +12,16 @@
   canvas.style.cssText = "width:100%;height:100%;display:block;";
   host.appendChild(canvas);
 
-  // Prize segments — jackpot, bonuses, spins, cash
+  // Prize segments — gold Money Wheel: gold / teal / green, gems & cash
   const segments = [
-    { label: "JACKPOT",    c1: "#ff2e63", c2: "#a3103b", prize: "🏆 GRAND JACKPOT", dark: false, big: true },
-    { label: "$50 BONUS",  c1: "#1b1340", c2: "#0e0a28", prize: "$50 Bonus" },
-    { label: "150% MATCH", c1: "#8a4dff", c2: "#5a24c9", prize: "150% Deposit Match" },
-    { label: "25 SPINS",   c1: "#1b1340", c2: "#0e0a28", prize: "25 Free Spins" },
-    { label: "$500 FREE",  c1: "#ffd15c", c2: "#c9881f", prize: "$500 Bonus", dark: true },
-    { label: "TRY AGAIN",  c1: "#1b1340", c2: "#0e0a28", prize: null },
-    { label: "MEGA DEAL",  c1: "#2ff0ff", c2: "#139ab0", prize: "Mega Welcome Deal", dark: true },
-    { label: "100 SPINS",  c1: "#ff3bd0", c2: "#b4169a", prize: "100 Free Spins" },
+    { label: "$1,000,000", c1: "#5cc95c", c2: "#1d7a33", prize: "🏆 $1,000,000 JACKPOT", big: true },
+    { label: "$200",       c1: "#ffdf7a", c2: "#e3920f", prize: "$200 Bonus", dark: true },
+    { label: "100 SPINS",  c1: "#23a6c9", c2: "#036d8c", prize: "100 Free Spins" },
+    { label: "$50",        c1: "#ffdf7a", c2: "#e3920f", prize: "$50 Bonus", dark: true },
+    { label: "150% MATCH", c1: "#23a6c9", c2: "#036d8c", prize: "150% Deposit Match" },
+    { label: "💎 BONUS",   c1: "#ffdf7a", c2: "#e3920f", prize: "Mega Gem Bonus", dark: true },
+    { label: "TRY AGAIN",  c1: "#2a3340", c2: "#141c26", prize: null },
+    { label: "80 CHANCES", c1: "#5cc95c", c2: "#1d7a33", prize: "80 Chances for $1" },
   ];
   const N = segments.length;
   const seg = (2 * Math.PI) / N;
@@ -32,13 +32,18 @@
   ring.className = "bulb-ring";
   if (box) box.appendChild(ring);
   const BULBS = 28;
+  const bulbEls = [];
   for (let i = 0; i < BULBS; i++) {
     const b = document.createElement("div");
     b.className = "bulb";
-    const ang = (i / BULBS) * 360;
-    b.style.transform = `rotate(${ang}deg) translateY(-214px)`;
+    b.dataset.ang = (i / BULBS) * 360;
     b.style.animationDelay = (i * (1.2 / BULBS)).toFixed(3) + "s";
     ring.appendChild(b);
+    bulbEls.push(b);
+  }
+  function placeBulbs() {
+    const r = size / 2 + 7; // just outside the rim, scales with wheel
+    bulbEls.forEach((b) => { b.style.transform = `rotate(${b.dataset.ang}deg) translateY(${-r}px)`; });
   }
 
   function fit() {
@@ -49,6 +54,7 @@
     const ctx = canvas.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     cx = size / 2; cy = size / 2; R = size / 2 - 4;
+    placeBulbs();
     draw(currentRot, -1);
   }
 
