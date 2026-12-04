@@ -5,6 +5,27 @@
   const $ = (s, r = document) => r.querySelector(s);
   const yr = $("#yr"); if (yr) yr.textContent = new Date().getFullYear();
 
+  /* ---------- lazy background images ----------
+     Tiles/cards carry their image in data-bg and only fetch it when they
+     scroll near the viewport. Keeps ~1MB of below-the-fold art off the
+     initial load. Safe fallback sets everything eagerly if IO is missing. */
+  const lazyIO = ("IntersectionObserver" in window)
+    ? new IntersectionObserver((entries, obs) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          const el = e.target, url = el.getAttribute("data-bg");
+          if (url) { el.style.backgroundImage = `url('${url}')`; el.removeAttribute("data-bg"); }
+          obs.unobserve(el);
+        });
+      }, { rootMargin: "300px" })
+    : null;
+  function lazyScan(root = document) {
+    root.querySelectorAll("[data-bg]").forEach((el) => {
+      if (lazyIO) lazyIO.observe(el);
+      else { el.style.backgroundImage = `url('${el.getAttribute("data-bg")}')`; el.removeAttribute("data-bg"); }
+    });
+  }
+
   /* ---------- mobile nav ---------- */
   const nav = $("#mainnav"), tog = $("#navToggle");
   if (tog && nav) tog.addEventListener("click", () => nav.classList.toggle("open"));
@@ -56,7 +77,7 @@
         : "";
     a.innerHTML =
       badges +
-      `<div class="art" style="background-image:url('${img}')"></div>` +
+      `<div class="art" data-bg="${img}"></div>` +
       `<div class="frame"></div>` +
       `<div class="ribbon">${g.cats[0]}</div>` +
       (g.label ? `<div class="logo">${g.name}</div>` : "") +
@@ -68,6 +89,7 @@
   const pop = $("#popularCarousel");
   if (pop) {
     games.filter((g) => g.pop).forEach((g) => pop.appendChild(tile(g)));
+    lazyScan(pop);
     const step = 206 * 2;
     $("#popPrev")?.addEventListener("click", () => pop.scrollBy({ left: -step, behavior: "smooth" }));
     $("#popNext")?.addEventListener("click", () => pop.scrollBy({ left: step, behavior: "smooth" }));
@@ -104,6 +126,7 @@
       } else {
         list.forEach((g) => gridEl.appendChild(tile(g)));
       }
+      lazyScan(gridEl);
       if (countEl) countEl.innerHTML = `Showing <b>${list.length}</b> of <b>${games.length}</b> games`;
     }
 
@@ -163,7 +186,7 @@
       d.className = "winner-card";
       const floor = `assets/winners/floor${(i % 3) + 1}.jpg`;
       d.innerHTML =
-        `<div class="photo" style="background-image:url('${floor}')">` +
+        `<div class="photo" data-bg="${floor}">` +
           `<div class="wtag">★ Jackpot Winner</div>` +
           `<div class="avatar"></div>` +
           `<div class="cheque">` +
@@ -176,6 +199,7 @@
         `</div>`;
       wc.appendChild(d);
     });
+    lazyScan(wc);
     const step = 316 * 2;
     $("#winPrev")?.addEventListener("click", () => wc.scrollBy({ left: -step, behavior: "smooth" }));
     $("#winNext")?.addEventListener("click", () => wc.scrollBy({ left: step, behavior: "smooth" }));
@@ -195,7 +219,7 @@
       const floor = `assets/winners/floor${(i % 3) + 1}.jpg`;
       const a = document.createElement("div");
       a.className = "jp-card";
-      a.style.backgroundImage = `url('${floor}')`;
+      a.setAttribute("data-bg", floor);
       const ext = c.url && c.url !== "#";
       a.innerHTML =
         `<div class="jp-badge">★ Jackpot</div>` +
@@ -206,6 +230,7 @@
         `<a class="btn btn-green jp-btn" href="${c.url}"${ext ? ' target="_blank" rel="noopener"' : ""}>Jouer sur ${c.casino}</a>`;
       jw.appendChild(a);
     });
+    lazyScan(jw);
   }
 
   /* ---------- recent winners table ---------- */
