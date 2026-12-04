@@ -72,21 +72,17 @@
     const dir = flip ? -1 : 1;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.shadowColor = "rgba(0,0,0,.5)"; ctx.shadowBlur = 4;
+    ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = 4;
 
-    // icon near the rim
-    ctx.font = Math.round(size * 0.05) + "px 'Noto Color Emoji','Segoe UI Emoji','Apple Color Emoji',system-ui,sans-serif";
-    ctx.fillText(s.icon, dir * R * 0.86, 0);
-
-    // label, radial; sits in the outer ring, clear of the center hub
+    // clean radial label — no icons/emojis; sits in the outer ring, clear of the hub
     ctx.fillStyle = s.dark ? "#2a1a04" : "#ffffff";
-    let fs = Math.round(size * (s.big ? 0.046 : 0.037));
-    const maxLen = R * 0.42;
+    let fs = Math.round(size * (s.big ? 0.05 : 0.04));
+    const maxLen = R * 0.44;
     ctx.font = "900 " + fs + "px 'Segoe UI',system-ui,sans-serif";
-    while (ctx.measureText(s.label).width > maxLen && fs > 8) {
+    while (ctx.measureText(s.label).width > maxLen && fs > 9) {
       fs--; ctx.font = "900 " + fs + "px 'Segoe UI',system-ui,sans-serif";
     }
-    ctx.fillText(s.label, dir * R * 0.62, 0);
+    ctx.fillText(s.label, dir * R * 0.68, 0);
     ctx.restore();
   }
 

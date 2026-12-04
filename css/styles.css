@@ -201,6 +201,25 @@ img { max-width: 100%; display: block; }
 @keyframes bulb { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
 .wheel-box.spinning #wheelEl { filter: blur(.4px); }
 
+/* winner pointer at 12 o'clock (points down into the winning wedge) */
+.wheel-pointer {
+  position: absolute; z-index: 5; top: -10px; left: 50%; transform: translateX(-50%);
+  width: 38px; height: 44px; pointer-events: none;
+  filter: drop-shadow(0 3px 5px rgba(0,0,0,.5));
+}
+.wheel-pointer::before { /* arrow */
+  content: ""; position: absolute; left: 50%; top: 14px; transform: translateX(-50%);
+  width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent;
+  border-top: 28px solid var(--gold-2);
+}
+.wheel-pointer::after { /* knob */
+  content: ""; position: absolute; left: 50%; top: 0; transform: translateX(-50%);
+  width: 22px; height: 22px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #ffe9a0, #f6c945 60%, #e3920f);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.65), 0 1px 3px rgba(0,0,0,.4);
+}
+.wheel-box.flash .wheel-pointer { filter: drop-shadow(0 0 10px rgba(255,221,120,.95)); }
+
 /* center overlay on the wheel */
 .wheel-center {
   position: absolute; z-index: 4; left: 50%; top: 50%; transform: translate(-50%, -50%);
