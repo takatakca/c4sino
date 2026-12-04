@@ -98,7 +98,7 @@
     };
 
     submitBtn.disabled = true;
-    submitBtn.textContent = "Creating your account…";
+    submitBtn.innerHTML = '<span class="c4-spin" aria-hidden="true"></span>Creating your account…';
     statusEl.textContent = "";
     statusEl.className = "form-status";
 
