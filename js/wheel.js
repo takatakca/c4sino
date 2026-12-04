@@ -190,6 +190,7 @@
         ? 'Bankrupt! 😅 <a href="signup.html" style="color:#fff;text-decoration:underline">Sign up</a> for a real bonus &amp; spin again'
         : 'So close! <a href="signup.html" style="color:#fff;text-decoration:underline">Sign up</a> &amp; spin again 🎯';
       result.innerHTML = msg;
+      document.dispatchEvent(new CustomEvent("c4:spin", { detail: { won: false, label: s.label } }));
       return;
     }
     // Spectacle
@@ -197,6 +198,7 @@
     banner(s);
     burst();
     result.innerHTML = '🎉 You won <span style="color:#fff">' + s.prize + '</span>! <a href="signup.html" style="color:#fff;text-decoration:underline">Claim it →</a>';
+    document.dispatchEvent(new CustomEvent("c4:spin", { detail: { won: true, prize: s.prize, big: !!s.big } }));
   }
 
   function flash() {

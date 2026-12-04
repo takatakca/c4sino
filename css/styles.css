@@ -377,6 +377,23 @@ img { max-width: 100%; display: block; }
 
 .center-cta { text-align: center; margin-top: 30px; }
 
+/* ---------------- Claim-bonus modal ---------------- */
+.modal { position: fixed; inset: 0; z-index: 120; display: none; }
+.modal.open { display: grid; place-items: center; }
+.modal-backdrop { position: absolute; inset: 0; background: rgba(5,8,14,.72); backdrop-filter: blur(3px); }
+.modal-card { position: relative; z-index: 1; width: min(440px, 92vw); text-align: center;
+    background: linear-gradient(180deg, #ffffff, #f4f7fb); border: 1px solid rgba(255,255,255,.6);
+    border-radius: 18px; padding: 32px 26px 22px; box-shadow: 0 30px 80px rgba(0,0,0,.55);
+    animation: modalPop .34s cubic-bezier(.2,.8,.3,1.2); }
+@keyframes modalPop { from { opacity: 0; transform: translateY(16px) scale(.96); } to { opacity: 1; transform: none; } }
+.modal-x { position: absolute; top: 8px; right: 12px; border: 0; background: none; font-size: 26px; line-height: 1; color: var(--muted); cursor: pointer; }
+.modal-badge { font-size: 42px; line-height: 1; }
+.modal-title { font-weight: 900; font-size: 24px; text-transform: uppercase; letter-spacing: .4px; color: var(--ink); margin-top: 6px; }
+.modal-prize { font-weight: 900; font-size: 22px; color: var(--green-3); margin: 8px 0 2px; }
+.modal-sub { color: var(--muted); font-size: 15px; margin-top: 6px; }
+.modal-cta { margin-top: 18px; }
+.modal-fine { font-size: 11px; color: var(--muted); margin-top: 13px; opacity: .8; }
+
 /* ---------------- "Gives you more" cards ---------------- */
 .more-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 26px; }
 .more-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow); border-left: 5px solid var(--teal); }

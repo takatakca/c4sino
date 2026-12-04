@@ -226,6 +226,40 @@
     }
   }
 
+  /* ---------- claim-bonus modal (auto-opens after a spin) ---------- */
+  const claim = $("#claimModal");
+  if (claim) {
+    const titleEl = $("#claimTitle", claim);
+    const prizeEl = $("#claimPrize", claim);
+    const subEl   = $("#claimSub", claim);
+    const badgeEl = $("#claimBadge", claim);
+
+    function openClaim(d) {
+      if (d.won) {
+        badgeEl.textContent = d.big ? "🏆" : "🎉";
+        titleEl.textContent = d.big ? "JACKPOT!" : "You Won!";
+        prizeEl.textContent = d.prize;
+        subEl.textContent = "Create your free account to claim your bonus.";
+        try { sessionStorage.setItem("c4sino_prize", d.prize); } catch (_) {}
+      } else {
+        badgeEl.textContent = "🎯";
+        titleEl.textContent = "So Close!";
+        prizeEl.textContent = d.label === "BANKRUPT" ? "Your welcome bonus is still waiting" : "Your welcome bonus is still waiting";
+        subEl.textContent = "Sign up and get 80 real chances for just $1.";
+      }
+      claim.classList.add("open");
+      claim.setAttribute("aria-hidden", "false");
+    }
+    function closeClaim() {
+      claim.classList.remove("open");
+      claim.setAttribute("aria-hidden", "true");
+    }
+    // Pop the signup modal automatically ~1s after the wheel settles (lets the win flash play first).
+    document.addEventListener("c4:spin", (e) => setTimeout(() => openClaim(e.detail || {}), 1000));
+    claim.querySelectorAll("[data-close]").forEach((x) => x.addEventListener("click", closeClaim));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeClaim(); });
+  }
+
   /* ---------- scroll reveal ---------- */
   const io = new IntersectionObserver((es) => {
     es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
