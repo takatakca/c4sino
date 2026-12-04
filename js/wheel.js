@@ -193,10 +193,8 @@
       document.dispatchEvent(new CustomEvent("c4:spin", { detail: { won: false, label: s.label } }));
       return;
     }
-    // Spectacle
+    // Spectacle — quick flash here; fireworks/confetti handled by celebrate.js via the c4:spin event
     flash();
-    banner(s);
-    burst();
     result.innerHTML = '🎉 You won <span style="color:#fff">' + s.prize + '</span>! <a href="signup.html" style="color:#fff;text-decoration:underline">Claim it →</a>';
     document.dispatchEvent(new CustomEvent("c4:spin", { detail: { won: true, prize: s.prize, big: !!s.big } }));
   }

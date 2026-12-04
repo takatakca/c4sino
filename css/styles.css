@@ -377,22 +377,49 @@ img { max-width: 100%; display: block; }
 
 .center-cta { text-align: center; margin-top: 30px; }
 
-/* ---------------- Claim-bonus modal ---------------- */
+/* ---------------- Claim-bonus modal (premium) ---------------- */
 .modal { position: fixed; inset: 0; z-index: 120; display: none; }
-.modal.open { display: grid; place-items: center; }
-.modal-backdrop { position: absolute; inset: 0; background: rgba(5,8,14,.72); backdrop-filter: blur(3px); }
-.modal-card { position: relative; z-index: 1; width: min(440px, 92vw); text-align: center;
-    background: linear-gradient(180deg, #ffffff, #f4f7fb); border: 1px solid rgba(255,255,255,.6);
-    border-radius: 18px; padding: 32px 26px 22px; box-shadow: 0 30px 80px rgba(0,0,0,.55);
-    animation: modalPop .34s cubic-bezier(.2,.8,.3,1.2); }
-@keyframes modalPop { from { opacity: 0; transform: translateY(16px) scale(.96); } to { opacity: 1; transform: none; } }
-.modal-x { position: absolute; top: 8px; right: 12px; border: 0; background: none; font-size: 26px; line-height: 1; color: var(--muted); cursor: pointer; }
-.modal-badge { font-size: 42px; line-height: 1; }
-.modal-title { font-weight: 900; font-size: 24px; text-transform: uppercase; letter-spacing: .4px; color: var(--ink); margin-top: 6px; }
-.modal-prize { font-weight: 900; font-size: 22px; color: var(--green-3); margin: 8px 0 2px; }
-.modal-sub { color: var(--muted); font-size: 15px; margin-top: 6px; }
-.modal-cta { margin-top: 18px; }
-.modal-fine { font-size: 11px; color: var(--muted); margin-top: 13px; opacity: .8; }
+.modal.open { display: grid; place-items: center; padding: 20px; }
+.modal-backdrop { position: absolute; inset: 0; background: rgba(5,8,14,.6); backdrop-filter: blur(4px); }
+.modal-card { position: relative; z-index: 1; width: min(430px, 92vw); text-align: center; overflow: hidden; color: #fff;
+    background: linear-gradient(180deg, #1c2442 0%, #0d1326 100%);
+    border: 1px solid rgba(246,201,69,.35); border-radius: 22px; padding: 34px 28px 24px;
+    box-shadow: 0 30px 90px rgba(0,0,0,.62), inset 0 0 0 1px rgba(255,255,255,.04), 0 0 60px rgba(246,201,69,.14);
+    animation: modalPop .42s cubic-bezier(.2,.85,.3,1.25); }
+.modal-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, #e3920f, #ffe9a8, #f6c945, #ffe9a8, #e3920f); }
+@keyframes modalPop { from { opacity: 0; transform: translateY(18px) scale(.94); } to { opacity: 1; transform: none; } }
+.modal-glow { position: absolute; top: -45%; left: 50%; transform: translateX(-50%); width: 130%; height: 70%; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(246,201,69,.28), rgba(246,201,69,0) 72%); }
+.modal-x { position: absolute; top: 10px; right: 14px; z-index: 2; border: 0; background: none; font-size: 26px; line-height: 1; color: rgba(255,255,255,.55); cursor: pointer; }
+.modal-x:hover { color: #fff; }
+.modal-trophy { position: relative; z-index: 1; width: 74px; height: 74px; margin: 2px auto 0; display: grid; place-items: center; font-size: 38px;
+    border-radius: 50%; background: radial-gradient(circle at 50% 34%, #2b3454, #141a2e);
+    box-shadow: 0 0 0 2px rgba(246,201,69,.6), 0 0 28px rgba(246,201,69,.5); }
+.modal-eyebrow { position: relative; z-index: 1; margin-top: 15px; font-weight: 800; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold-2); }
+.modal-title { position: relative; z-index: 1; font-weight: 900; font-size: 27px; text-transform: uppercase; letter-spacing: .5px; color: #fff; margin-top: 4px; }
+.modal-prize { position: relative; z-index: 1; display: inline-block; margin: 16px auto 2px; font-weight: 900; font-size: 21px; color: #0b1020;
+    background: linear-gradient(180deg, #fff7e0, #f6c945 55%, #e3920f); padding: 9px 20px; border-radius: 999px;
+    box-shadow: 0 8px 22px rgba(246,201,69,.4); }
+.modal-sub { position: relative; z-index: 1; color: rgba(255,255,255,.74); font-size: 14.5px; margin-top: 14px; }
+.modal-cta { position: relative; z-index: 1; margin-top: 18px; width: 100%; }
+.modal-fine { position: relative; z-index: 1; font-size: 11px; color: rgba(255,255,255,.5); margin-top: 14px; }
+
+/* ---------------- Win celebration (fireworks + confetti) ---------------- */
+.celebrate { position: fixed; inset: 0; z-index: 115; pointer-events: none; }
+.celebrate-title { position: fixed; top: 15%; left: 50%; z-index: 116; pointer-events: none;
+    font-weight: 900; font-size: clamp(28px, 6.4vw, 64px); letter-spacing: 1px; text-transform: uppercase; white-space: nowrap;
+    background: linear-gradient(180deg, #fff7e0, #f6c945 52%, #e3920f); -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: #f6c945; filter: drop-shadow(0 2px 24px rgba(246,201,69,.5));
+    opacity: 0; transform: translateX(-50%) scale(.6); }
+.celebrate-title.go { animation: celebPop 2.6s cubic-bezier(.2,.8,.3,1.1) forwards; }
+@keyframes celebPop {
+  0% { opacity: 0; transform: translateX(-50%) scale(.6); }
+  12% { opacity: 1; transform: translateX(-50%) scale(1.08); }
+  22% { transform: translateX(-50%) scale(1); }
+  82% { opacity: 1; transform: translateX(-50%) scale(1); }
+  100% { opacity: 0; transform: translateX(-50%) scale(1.04); }
+}
 
 /* ---------------- "Gives you more" cards ---------------- */
 .more-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 26px; }
