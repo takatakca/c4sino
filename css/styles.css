@@ -320,7 +320,7 @@ img { max-width: 100%; display: block; }
   background:
     linear-gradient(180deg, rgba(8,11,18,.82) 0%, rgba(8,11,18,.90) 100%),
     radial-gradient(1100px 520px at 50% -10%, rgba(201,154,30,.20) 0%, rgba(8,11,18,.0) 60%),
-    url("../assets/winners-room.jpg") center/cover no-repeat;
+    url("../assets/winners-gold.jpg") center/cover no-repeat;
   background-color: #0a0e16;
 }
 #winners.sec.alt .sec-title { color: #fff; }
