@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C4SINO — Leads (local)</title>
+  <meta name="robots" content="noindex,nofollow" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎰</text></svg>" />
+  <style>
+    .leads-wrap { max-width: 980px; margin: 0 auto; padding: 28px 16px 60px; }
+    .leads-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 18px 0; }
+    .leads-bar .count { font-weight: 900; color: var(--teal); margin-right: auto; }
+    table.leads { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); }
+    table.leads th { background: var(--bg-soft); text-align: left; font-size: 13px; text-transform: uppercase; letter-spacing: .4px; padding: 11px 14px; color: var(--ink); }
+    table.leads td { padding: 11px 14px; border-top: 1px solid var(--line); font-size: 14px; }
+    table.leads tr:nth-child(even) td { background: #f7f9fb; }
+    .empty { text-align: center; color: var(--muted); padding: 40px; }
+    .note { background: #eef6fb; border: 1px solid #c9e3ef; color: #0b556e; border-radius: var(--radius); padding: 12px 14px; font-size: 13.5px; }
+  </style>
+</head>
+<body>
+  <div class="ubar"><div class="ubar-inner"><a href="index.html">← Back to site</a></div></div>
+  <header class="nav"><div class="wrap nav-inner">
+    <a href="index.html" class="logo"><span class="mark">C4</span><span class="word">C4<b>SINO</b></span></a>
+    <span class="playing">Leads dashboard (local)</span>
+  </div></header>
+
+  <main class="leads-wrap">
+    <h1 style="font-weight:900">Captured leads</h1>
+    <p class="note">These are the sign-ups stored in <b>this browser</b> (localStorage key <code>c4sino_leads</code>) — useful for testing the funnel. For real cross-device capture, add the Supabase keys in <code>js/config.js</code>; new sign-ups then also land in your Supabase <code>leads</code> table and you manage them there.</p>
+
+    <div class="leads-bar">
+      <span class="count" id="count">0 leads</span>
+      <button class="btn btn-ghost" id="refresh">↻ Refresh</button>
+      <button class="btn btn-ghost" id="copyJson">Copy JSON</button>
+      <button class="btn btn-green" id="exportJson">Export JSON</button>
+      <button class="btn btn-green" id="exportCsv">Export CSV</button>
+      <button class="btn btn-red" id="clear">Clear</button>
+    </div>
+
+    <table class="leads">
+      <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Source</th><th>Created</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="empty" id="empty" hidden>No leads captured in this browser yet. Submit the sign-up form to test.</div>
+  </main>
+
+  <script>
+    const KEY = "c4sino_leads";
+    const $ = (s) => document.querySelector(s);
+    function load() { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (_) { return []; } }
+    function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+    function render() {
+      const leads = load();
+      $("#count").textContent = leads.length + (leads.length === 1 ? " lead" : " leads");
+      const rows = $("#rows");
+      rows.innerHTML = "";
+      leads.forEach((l, i) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${i + 1}</td><td>${esc(l.name)}</td><td>${esc(l.email)}</td><td>${esc(l.phone)}</td><td>${esc(l.source)}</td><td>${esc(l.created_at)}</td>`;
+        rows.appendChild(tr);
+      });
+      $("#empty").hidden = leads.length > 0;
+    }
+    function download(name, text, type) {
+      const blob = new Blob([text], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = name; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+    function toCsv(leads) {
+      const cols = ["name", "email", "phone", "source", "created_at"];
+      const q = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+      return [cols.join(",")].concat(leads.map((l) => cols.map((c) => q(l[c])).join(","))).join("\r\n");
+    }
+    const stamp = () => new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+    $("#refresh").onclick = render;
+    $("#exportJson").onclick = () => download(`c4sino-leads-${stamp()}.json`, JSON.stringify(load(), null, 2), "application/json");
+    $("#exportCsv").onclick = () => download(`c4sino-leads-${stamp()}.csv`, toCsv(load()), "text/csv");
+    $("#copyJson").onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(load(), null, 2)); $("#copyJson").textContent = "Copied ✓"; setTimeout(() => $("#copyJson").textContent = "Copy JSON", 1500); } catch (_) {} };
+    $("#clear").onclick = () => { if (confirm("Delete all locally stored leads in this browser? This cannot be undone.")) { try { localStorage.removeItem(KEY); } catch (_) {} render(); } };
+    render();
+  </script>
+</body>
+</html>

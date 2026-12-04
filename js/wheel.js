@@ -205,7 +205,22 @@
     }
   }
 
+  /* ---- idle loop: gentle continuous spin + periodic jackpot flash ----
+     This is the live "hero clip" effect (gold wheel turning, lights &
+     jackpot flashes, looping) rendered in-canvas — no video, no credits. */
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function idle() {
+    if (!reduce && !spinning) { currentRot += 0.004; draw(currentRot, -1); }
+    requestAnimationFrame(idle);
+  }
+  if (!reduce) {
+    setInterval(() => {
+      if (!spinning && box) { box.classList.add("flash"); setTimeout(() => box.classList.remove("flash"), 650); }
+    }, 4800);
+  }
+
   btn.addEventListener("click", spin);
   window.addEventListener("resize", fit);
   requestAnimationFrame(fit);
+  requestAnimationFrame(idle);
 })();

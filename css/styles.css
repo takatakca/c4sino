@@ -173,7 +173,11 @@ img { max-width: 100%; display: block; }
   animation: rayspin 36s linear infinite; opacity: .8;
 }
 @keyframes rayspin { to { transform: rotate(360deg); } }
-#wheelEl { position: relative; z-index: 2; width: 100%; height: 100%; }
+#wheelEl { position: relative; z-index: 2; width: 100%; height: 100%; transition: filter .3s ease; }
+.wheel-box::before, .wheel-box .c2 { transition: opacity .3s ease, transform .3s ease, box-shadow .3s ease; }
+.wheel-box.flash #wheelEl { filter: brightness(1.22) drop-shadow(0 0 22px rgba(255, 209, 92, .95)); }
+.wheel-box.flash::before { opacity: 1; }
+.wheel-box.flash .wheel-center .c2 { transform: scale(1.08); box-shadow: 0 0 20px rgba(124, 217, 87, .95), inset 0 1px 0 rgba(255, 255, 255, .6); }
 
 /* marquee bulb ring */
 .bulb-ring { position: absolute; z-index: 3; left: 50%; top: 50%; width: 0; height: 0; }
@@ -188,7 +192,12 @@ img { max-width: 100%; display: block; }
 /* center overlay on the wheel */
 .wheel-center {
   position: absolute; z-index: 4; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  width: 52%; text-align: center; pointer-events: none;
+  width: 56%; text-align: center; pointer-events: none;
+}
+.wheel-center::before {
+  content: ""; position: absolute; z-index: -1; inset: -34% -14%;
+  background: radial-gradient(ellipse at center, rgba(8, 12, 20, .9) 0%, rgba(8, 12, 20, .78) 48%, rgba(8, 12, 20, .35) 70%, transparent 82%);
+  border-radius: 50%;
 }
 .wheel-center .c1 { font-size: clamp(13px, 2vw, 18px); font-weight: 900; color: #fff; text-transform: uppercase; letter-spacing: .5px; text-shadow: 0 2px 4px rgba(0,0,0,.6); line-height: 1.05; }
 .wheel-center .c2 {
