@@ -41,17 +41,27 @@
     { name: "Joyful Joker", cat: "Table", sym: "🃏", g: "#9b1c4e,#4a0a22", pop: true },
   ];
 
+  /* real licensed casino photography, mapped by category (non-IP, non-AI) */
+  const CAT_IMG = {
+    Crash: ["crash"],
+    Slots: ["slots-a", "slots-b"],
+    Jackpots: ["jackpots"],
+    Table: ["table"],
+    Live: ["live"],
+  };
+  let slotTick = 0;
   function tile(g, href = "signup.html") {
+    const opts = CAT_IMG[g.cat] || ["slots-a"];
+    const key = opts.length > 1 ? opts[slotTick++ % opts.length] : opts[0];
+    const img = `assets/games/${key}.jpg`;
     const a = document.createElement("a");
     a.href = href; a.className = "game";
     a.innerHTML =
       (g.hot ? '<div class="hot">🔥 Hot</div>' : "") +
-      `<div class="art" style="background:linear-gradient(160deg, ${g.g})">` +
-        `<span class="sym">${g.sym}</span>` +
-        `<span class="logo">${g.name}</span>` +
-      `</div>` +
+      `<div class="art" style="background-image:url('${img}')"></div>` +
       `<div class="frame"></div>` +
       `<div class="ribbon">${g.cat}</div>` +
+      `<div class="logo">${g.name}</div>` +
       `<div class="play"><span>▶ Play</span></div>`;
     return a;
   }

@@ -290,17 +290,14 @@ img { max-width: 100%; display: block; }
   transition: transform .14s ease, box-shadow .14s ease;
 }
 .game:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); text-decoration: none; }
-.game .art { position: absolute; inset: 0; overflow: hidden; }
+.game .art { position: absolute; inset: 0; overflow: hidden; z-index: 0;
+    background-color: #0a0e16; background-size: cover; background-position: center; background-repeat: no-repeat;
+    transition: transform .3s ease; }
+.game:hover .art { transform: scale(1.06); }
 .game .art::before { content: ""; position: absolute; inset: 0; background:
-    radial-gradient(90% 60% at 50% 16%, rgba(255,255,255,.30), transparent 62%),
-    radial-gradient(130% 80% at 50% 125%, rgba(0,0,0,.6), transparent 55%); }
-.game .art::after { content: ""; position: absolute; inset: 0; opacity: .75; background-image:
-    radial-gradient(circle at 17% 22%, rgba(255,255,255,.95) 0 1.5px, transparent 2.5px),
-    radial-gradient(circle at 83% 28%, rgba(255,255,255,.7) 0 1.5px, transparent 2.5px),
-    radial-gradient(circle at 68% 13%, rgba(255,255,255,.8) 0 1px, transparent 2px),
-    radial-gradient(circle at 30% 40%, rgba(255,255,255,.6) 0 1px, transparent 2px); }
-.game .sym { position: absolute; top: 13%; left: 0; right: 0; text-align: center; font-size: 60px;
-    filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); z-index: 1; }
+    linear-gradient(180deg, rgba(5,8,13,.10) 0%, rgba(5,8,13,.28) 46%, rgba(5,8,13,.88) 100%),
+    radial-gradient(120% 80% at 50% 120%, rgba(0,0,0,.5), transparent 60%); }
+.game .art::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 42px rgba(0,0,0,.55); }
 .game .logo { position: absolute; left: 8px; right: 8px; bottom: 15px; text-align: center; z-index: 2;
     font-weight: 900; font-size: 17px; line-height: 1.02; text-transform: uppercase; letter-spacing: .3px;
     background: linear-gradient(180deg, #fff7e0, #f6c945 52%, #e3920f);
