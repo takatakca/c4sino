@@ -19,6 +19,8 @@
 
   /* ---------- game data (original C4SINO titles) ---------- */
   const games = [
+    { name: "Snow Rocket X", cat: "Crash", sym: "🛩️", g: "#d32719,#241a5e", hot: true, pop: true },
+    { name: "Golden Fortune Cat", cat: "Slots", sym: "🐱", g: "#e8a21a,#7a4a08", hot: true, pop: true },
     { name: "Agent Nova MAX", cat: "Slots", sym: "🕵️", g: "#5a2a82,#2a0f4d", hot: true, pop: true },
     { name: "Fire & Roses Joker", cat: "Slots", sym: "🔥", g: "#c0392b,#7a1f12", pop: true },
     { name: "Immortal Nights", cat: "Slots", sym: "🧛", g: "#3a1020,#120307", pop: true },
@@ -44,10 +46,13 @@
     a.href = href; a.className = "game";
     a.innerHTML =
       (g.hot ? '<div class="hot">🔥 Hot</div>' : "") +
-      `<div class="art" style="background:linear-gradient(155deg, ${g.g})"><span class="sym">${g.sym}</span></div>` +
-      `<div class="scrim"></div>` +
-      `<div class="play"><span>▶ Play</span></div>` +
-      `<div class="gname">${g.name}</div><div class="gcat">${g.cat}</div>`;
+      `<div class="art" style="background:linear-gradient(160deg, ${g.g})">` +
+        `<span class="sym">${g.sym}</span>` +
+        `<span class="logo">${g.name}</span>` +
+      `</div>` +
+      `<div class="frame"></div>` +
+      `<div class="ribbon">${g.cat}</div>` +
+      `<div class="play"><span>▶ Play</span></div>`;
     return a;
   }
 

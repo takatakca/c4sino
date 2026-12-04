@@ -266,13 +266,28 @@ img { max-width: 100%; display: block; }
   transition: transform .14s ease, box-shadow .14s ease;
 }
 .game:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); text-decoration: none; }
-.game .art { position: absolute; inset: 0; display: grid; place-items: center; }
-.game .art .sym { font-size: 58px; filter: drop-shadow(0 4px 10px rgba(0,0,0,.4)); }
-.game .scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 46%, rgba(0,0,0,.78)); }
-.game .gname { position: absolute; left: 10px; right: 10px; bottom: 22px; color: #fff; font-weight: 900; font-size: 15px; line-height: 1.1; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
-.game .gcat { position: absolute; left: 10px; bottom: 7px; color: #ffe9a0; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
-.game .hot { position: absolute; top: 8px; left: 8px; z-index: 2; background: var(--red-2); color: #fff; font-weight: 800; font-size: 10px; padding: 3px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: .4px; }
-.game .play { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transition: opacity .14s ease; z-index: 2; }
+.game .art { position: absolute; inset: 0; overflow: hidden; }
+.game .art::before { content: ""; position: absolute; inset: 0; background:
+    radial-gradient(90% 60% at 50% 16%, rgba(255,255,255,.30), transparent 62%),
+    radial-gradient(130% 80% at 50% 125%, rgba(0,0,0,.6), transparent 55%); }
+.game .art::after { content: ""; position: absolute; inset: 0; opacity: .75; background-image:
+    radial-gradient(circle at 17% 22%, rgba(255,255,255,.95) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 83% 28%, rgba(255,255,255,.7) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 68% 13%, rgba(255,255,255,.8) 0 1px, transparent 2px),
+    radial-gradient(circle at 30% 40%, rgba(255,255,255,.6) 0 1px, transparent 2px); }
+.game .sym { position: absolute; top: 13%; left: 0; right: 0; text-align: center; font-size: 60px;
+    filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); z-index: 1; }
+.game .logo { position: absolute; left: 8px; right: 8px; bottom: 15px; text-align: center; z-index: 2;
+    font-weight: 900; font-size: 17px; line-height: 1.02; text-transform: uppercase; letter-spacing: .3px;
+    background: linear-gradient(180deg, #fff7e0, #f6c945 52%, #e3920f);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: #f6c945;
+    filter: drop-shadow(0 1px 0 rgba(0,0,0,.6)) drop-shadow(0 2px 5px rgba(0,0,0,.65)); }
+.game .frame { position: absolute; inset: 5px; border-radius: 9px; pointer-events: none; z-index: 2;
+    border: 1.5px solid rgba(255,255,255,.55); box-shadow: inset 0 0 14px rgba(0,0,0,.35), inset 0 0 0 3px rgba(0,0,0,.12); }
+.game .ribbon { position: absolute; top: 8px; right: 8px; z-index: 3; background: rgba(0,0,0,.55); color: #ffe9a0;
+    font-weight: 800; font-size: 9.5px; text-transform: uppercase; letter-spacing: .4px; padding: 3px 7px; border-radius: 999px; }
+.game .hot { position: absolute; top: 8px; left: 8px; z-index: 3; background: var(--red-2); color: #fff; font-weight: 800; font-size: 10px; padding: 3px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: .4px; }
+.game .play { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transition: opacity .14s ease; z-index: 4; background: rgba(0,0,0,.25); }
 .game .play span { background: rgba(255,255,255,.95); color: #111; font-weight: 800; padding: 9px 18px; border-radius: 999px; font-size: 14px; }
 .game:hover .play { opacity: 1; }
 
