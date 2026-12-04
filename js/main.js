@@ -17,32 +17,49 @@
     setInterval(() => { n += (Math.random() * 15 | 0) - 6; if (n < 2200) n = 2200; el.textContent = n.toLocaleString("en-US"); }, 2600);
   })();
 
-  /* ---------- game data (real game art supplied by provider: CT Interactive + partners) ---------- */
+  /* ---------- game data (real game art supplied by provider: CT Interactive + partners) ----------
+     cats[0] is the primary category shown on the ribbon; extra tags (e.g. "Jackpots")
+     let a game appear under more than one lobby filter. `label:true` draws the gold
+     name plate for art that has no title baked in. */
   const games = [
-    { name: "Jester Powers",            cat: "Slots", img: "jester-powers", hot: true, pop: true },
-    { name: "Win Storm 10",             cat: "Slots", img: "win-storm-10",  hot: true, pop: true },
-    { name: "The Shining Globe Deluxe", cat: "Slots", img: "shining-globe", hot: true, pop: true },
-    { name: "Just Win!",                cat: "Slots", img: "just-win",      pop: true },
-    { name: "Jelly Sevens",             cat: "Slots", img: "jelly-sevens",  pop: true },
-    { name: "Oops!",                    cat: "Slots", img: "oops",          pop: true },
-    { name: "Devil's Finger",           cat: "Slots", img: "devils-finger", hot: true },
-    { name: "Brain Washed",             cat: "Slots", img: "brain-washed" },
-    { name: "Office Party",             cat: "Slots", img: "office-party" },
-    { name: "Orphan Organ",             cat: "Slots", img: "orphan-organ" },
-    { name: "Swoll",                    cat: "Slots", img: "swoll", hot: true },
+    { name: "Jester Powers",            img: "jester-powers", cats: ["Slots"],            hot: true, pop: true },
+    { name: "Win Storm 10",             img: "win-storm-10",  cats: ["Slots", "Jackpots"], hot: true, pop: true },
+    { name: "The Shining Globe Deluxe", img: "shining-globe", cats: ["Slots", "Jackpots"], hot: true, pop: true },
+    { name: "Just Win!",                img: "just-win",      cats: ["Slots"],            pop: true },
+    { name: "Jelly Sevens",             img: "jelly-sevens",  cats: ["Slots"],            pop: true },
+    { name: "Oops!",                    img: "oops",          cats: ["Slots"],            pop: true },
+    { name: "Devil's Finger",           img: "devils-finger", cats: ["Slots"],            hot: true },
+    { name: "Brain Washed",             img: "brain-washed",  cats: ["Slots"] },
+    { name: "Office Party",             img: "office-party",  cats: ["Slots"] },
+    { name: "Orphan Organ",             img: "orphan-organ",  cats: ["Slots"] },
+    { name: "Swoll",                    img: "swoll",         cats: ["Slots"],            hot: true },
+    { name: "Fortune Geisha",           img: "fortune-geisha", cats: ["Slots"],           label: true, isNew: true, hot: true, pop: true },
+    { name: "Jungle Fury",              img: "jungle-fury",   cats: ["Slots", "Jackpots"], label: true, isNew: true, pop: true },
+    { name: "Mouse Heist",              img: "mouse-heist",   cats: ["Slots"],            label: true, isNew: true },
+    { name: "Vegas Nights",             img: "vegas-nights",  cats: ["Slots"],            label: true, isNew: true },
+    { name: "VIP Blackjack",            img: "vip-blackjack", cats: ["Live"],             label: true, isNew: true, hot: true, pop: true },
+    { name: "Live Roulette",            img: "live-dealer",   cats: ["Live"],             label: true, isNew: true },
   ];
 
-  /* tiles show the real game art (title is baked into the artwork, so no name overlay) */
+  /* tiles show the real game art; art without a baked title gets a gold name plate */
   function tile(g, href = "signup.html") {
     const img = `assets/games/${g.img}.jpg`;
     const a = document.createElement("a");
     a.href = href; a.className = "game";
     a.setAttribute("aria-label", g.name);
+    const badges =
+      (g.hot || g.isNew)
+        ? '<div class="badges">' +
+            (g.hot ? '<div class="hot">🔥 Hot</div>' : "") +
+            (g.isNew ? '<div class="new">✦ New</div>' : "") +
+          "</div>"
+        : "";
     a.innerHTML =
-      (g.hot ? '<div class="hot">🔥 Hot</div>' : "") +
+      badges +
       `<div class="art" style="background-image:url('${img}')"></div>` +
       `<div class="frame"></div>` +
-      `<div class="ribbon">${g.cat}</div>` +
+      `<div class="ribbon">${g.cats[0]}</div>` +
+      (g.label ? `<div class="logo">${g.name}</div>` : "") +
       `<div class="play"><span>▶ Play</span></div>`;
     return a;
   }
@@ -56,9 +73,59 @@
     $("#popNext")?.addEventListener("click", () => pop.scrollBy({ left: step, behavior: "smooth" }));
   }
 
-  /* ---------- top games grid (plain 6x3, like Zodiac) ---------- */
+  /* ---------- games lobby: category tabs + live search ---------- */
   const gridEl = $("#gamesGrid");
-  if (gridEl) games.forEach((g) => gridEl.appendChild(tile(g)));
+  const tabsEl = $("#gameTabs");
+  const searchEl = $("#gameSearch");
+  const countEl = $("#lobbyCount");
+  if (gridEl) {
+    const matchCat = (g, cat) =>
+      cat === "All" ? true :
+      cat === "New" ? !!g.isNew :
+      cat === "Hot" ? !!g.hot :
+      g.cats.includes(cat);
+
+    const tabs = [
+      { key: "All",      label: "All Games" },
+      { key: "Slots",    label: "Slots" },
+      { key: "Live",     label: "Live Casino" },
+      { key: "Jackpots", label: "Jackpots" },
+      { key: "New",      label: "New" },
+      { key: "Hot",      label: "Hot" },
+    ];
+    let active = "All";
+
+    function render() {
+      const q = (searchEl?.value || "").trim().toLowerCase();
+      const list = games.filter((g) => matchCat(g, active) && (!q || g.name.toLowerCase().includes(q)));
+      gridEl.innerHTML = "";
+      if (!list.length) {
+        gridEl.innerHTML = `<div class="grid-empty">No games match “${searchEl.value}”. Try another search.</div>`;
+      } else {
+        list.forEach((g) => gridEl.appendChild(tile(g)));
+      }
+      if (countEl) countEl.innerHTML = `Showing <b>${list.length}</b> of <b>${games.length}</b> games`;
+    }
+
+    if (tabsEl) {
+      tabs.forEach((t) => {
+        const b = document.createElement("button");
+        b.className = "game-tab" + (t.key === active ? " active" : "");
+        b.type = "button";
+        const n = games.filter((g) => matchCat(g, t.key)).length;
+        b.innerHTML = `${t.label}<span class="n">${n}</span>`;
+        b.addEventListener("click", () => {
+          active = t.key;
+          tabsEl.querySelectorAll(".game-tab").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          render();
+        });
+        tabsEl.appendChild(b);
+      });
+    }
+    searchEl?.addEventListener("input", render);
+    render();
+  }
 
   /* ---------- progressive slots ---------- */
   const prog = $("#progGrid");

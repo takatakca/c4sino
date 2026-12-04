@@ -90,10 +90,19 @@
     </div>
   </section>
 
-  <!-- Top games grid -->
-  <section class="sec">
+  <!-- Games lobby -->
+  <section class="sec" id="lobby">
     <div class="wrap">
-      <h2 class="sec-title">Top Games</h2>
+      <h2 class="sec-title">The C4SINO Games Lobby</h2>
+      <p class="sec-sub">Slots, live tables, jackpots and the newest releases — all in one place.</p>
+      <div class="game-tabs" id="gameTabs" role="tablist" aria-label="Game categories"></div>
+      <div class="lobby-bar">
+        <label class="lobby-search">
+          <span class="sr-only">Search games</span>
+          <input type="search" id="gameSearch" placeholder="Search games…" autocomplete="off" />
+        </label>
+      </div>
+      <div class="lobby-count" id="lobbyCount"></div>
       <div class="grid-games reveal" id="gamesGrid"></div>
       <div class="center-cta"><a href="signup.html" class="btn btn-green btn-lg">Play Now — Join Free</a></div>
     </div>
