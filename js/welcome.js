@@ -12,9 +12,20 @@
     }
   } catch (_) {}
 
-  // Confetti
+  // Show the prize won on the wheel, carried through the whole funnel.
+  try {
+    const prize = sessionStorage.getItem("c4sino_prize");
+    const line = document.getElementById("wonLine");
+    if (prize && line) {
+      line.innerHTML = '🏆 Your prize — <span class="amt">' + prize + '</span> — is locked to this account.';
+      line.hidden = false;
+    }
+  } catch (_) {}
+
+  // Confetti (skip entirely when the visitor prefers reduced motion)
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const host = document.getElementById("confetti");
-  if (!host) return;
+  if (!host || reduce) return;
   const colors = ["#ffcf5c", "#c23bff", "#3be0ff", "#7b4dff", "#ffe9a8", "#ff6b6b"];
   const count = 120;
   for (let i = 0; i < count; i++) {

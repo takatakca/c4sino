@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Welcome to C4SINO — You're In!</title>
   <meta name="description" content="Your C4SINO account is ready and your welcome bonus is on its way." />
+  <meta name="theme-color" content="#0b1324" />
+  <link rel="canonical" href="https://c4sino.ca/welcome.html" />
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png" />
@@ -13,7 +15,7 @@
 </head>
 <body>
   <div class="sky"></div><div class="stars"></div><div class="stars2"></div><div class="stars3"></div>
-  <div class="confetti" id="confetti"></div>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
 
   <header class="nav">
     <div class="wrap nav-inner">
@@ -29,13 +31,14 @@
 
   <main class="welcome-wrap">
     <div class="welcome-card">
-      <div class="check">
+      <div class="check" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="#2a1a04" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 6 9 17l-5-5" />
         </svg>
       </div>
       <h1>You're in<span class="hi" id="nameSlot">!</span></h1>
       <p>Your C4SINO account has been created and you're <b>automatically signed up</b>.</p>
+      <p class="won-line" id="wonLine" hidden></p>
       <p style="color:var(--gold-1);font-weight:700">🎁 Your welcome bonus is on its way.</p>
 
       <div class="welcome-perks">
