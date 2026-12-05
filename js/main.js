@@ -275,12 +275,23 @@
         prizeEl.textContent = "Your welcome bonus is waiting";
         subEl.textContent = "Sign up and get 80 real chances for just $1.";
       }
+      revealModal();
+    }
+    let lastFocus = null;
+    function revealModal() {
+      lastFocus = document.activeElement;
       claim.classList.add("open");
       claim.setAttribute("aria-hidden", "false");
+      // First genuinely focusable control (skip the backdrop div, which has
+      // data-close but is not focusable). Defer to next frame so the
+      // display:none -> display:grid style flushes before focus() runs.
+      const f = claim.querySelector('button, a[href], [tabindex]:not([tabindex="-1"])');
+      if (f) requestAnimationFrame(() => { try { f.focus(); } catch (_) {} });
     }
     function closeClaim() {
       claim.classList.remove("open");
       claim.setAttribute("aria-hidden", "true");
+      if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (_) {} lastFocus = null; }
     }
     // Honest welcome offer — shown automatically on load. This is NOT a fake win:
     // it presents the real $1 welcome bonus and the signup CTA.
@@ -290,8 +301,7 @@
       titleEl.textContent = "Your $1 Welcome Bonus";
       prizeEl.textContent = "80 Chances to win $1,000,000";
       subEl.textContent = "Create your free account — 80 chances for just $1.";
-      claim.classList.add("open");
-      claim.setAttribute("aria-hidden", "false");
+      revealModal();
     }
 
     let interacted = false;
@@ -317,7 +327,17 @@
       setTimeout(() => openClaim(e.detail || {}), 1500);
     });
     claim.querySelectorAll("[data-close]").forEach((x) => x.addEventListener("click", closeClaim));
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeClaim(); });
+    document.addEventListener("keydown", (e) => {
+      if (!claim.classList.contains("open")) return;
+      if (e.key === "Escape") { closeClaim(); return; }
+      if (e.key === "Tab") {
+        const f = claim.querySelectorAll('a[href], button, [tabindex]:not([tabindex="-1"])');
+        if (!f.length) return;
+        const first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
   }
 
   /* ---------- scroll reveal ---------- */
