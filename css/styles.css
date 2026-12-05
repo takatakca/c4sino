@@ -739,6 +739,10 @@ img { max-width: 100%; display: block; }
 .auth-head h1 { font-size: 24px; font-weight: 900; color: var(--ink); }
 .auth-head p { color: var(--muted); margin-top: 4px; }
 .auth-bonus { background: #eafaf0; border: 1px solid #bfe9cf; color: var(--green-3); font-weight: 700; text-align: center; padding: 11px; border-radius: var(--radius); margin-bottom: 20px; font-size: 14.5px; }
+.auth-prize { display: flex; align-items: center; justify-content: center; gap: 9px; margin: 0 0 14px; padding: 13px 16px; border-radius: var(--radius-lg); text-align: center;
+  background: linear-gradient(180deg, #fff7df, #ffe6a0); border: 1px solid #e9c45f; color: #4a3100; font-weight: 800; font-size: 15px; line-height: 1.3;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.85), 0 6px 16px rgba(227,146,15,.18); }
+.auth-prize .amt { color: #8a5a00; }
 .field { margin-bottom: 16px; }
 .field label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; color: var(--ink); }
 .field input, .field select { width: 100%; font-family: inherit; font-size: 15px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: var(--radius); background: #fff; color: var(--ink); }

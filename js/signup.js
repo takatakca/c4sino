@@ -15,6 +15,15 @@
   const statusEl = document.getElementById("formStatus");
   const submitBtn = document.getElementById("submitBtn");
 
+  // Carry the prize won on the wheel through to signup (set by the claim modal).
+  let wonPrize = "";
+  try { wonPrize = sessionStorage.getItem("c4sino_prize") || ""; } catch (_) {}
+  const prizeBanner = document.getElementById("wonPrize");
+  if (prizeBanner && wonPrize) {
+    prizeBanner.innerHTML = '🎉 You won <span class="amt">' + wonPrize + '</span> — finish signup to claim it!';
+    prizeBanner.hidden = false;
+  }
+
   const fields = {
     name: document.getElementById("name"),
     email: document.getElementById("email"),
@@ -47,7 +56,7 @@
     if (digits.length < 6) { setError("phone", "Enter a valid phone number."); ok = false; }
     else setError("phone", "");
 
-    if (!fields.consent.checked) { statusEl.textContent = "Please confirm you are 18+ and agree to the terms."; statusEl.className = "form-status bad"; ok = false; }
+    if (!fields.consent.checked) { statusEl.textContent = "Please confirm you are 19+ and agree to the terms."; statusEl.className = "form-status bad"; ok = false; }
     else if (ok) { statusEl.textContent = ""; statusEl.className = "form-status"; }
 
     return ok;
@@ -89,11 +98,13 @@
     if (!validate()) return;
 
     const cc = fields.cc.value.replace(/[a-z]/g, ""); // strip the "ca" disambiguator
+    // Note the prize the player was promised. The leads table has no prize
+    // column, so fold it into `source` to avoid breaking the insert.
     const lead = {
       name: fields.name.value.trim(),
       email: fields.email.value.trim().toLowerCase(),
       phone: cc + " " + fields.phone.value.trim(),
-      source: "landing",
+      source: wonPrize ? ("landing · won: " + wonPrize) : "landing",
       created_at: new Date().toISOString(),
     };
 
