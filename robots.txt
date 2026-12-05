@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /leads.html
+
+Sitemap: https://c4sino.ca/sitemap.xml
