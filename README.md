@@ -1,79 +1,39 @@
 # C4SINO
 
-An original, premium cosmic-themed casino landing page with a lead-capture funnel.
+C4SINO is currently an information-only website. It is not a casino operator and does not offer wagering, deposits, player accounts, bonuses, prizes, or game play.
 
-> **Note:** This is C4SINO's own brand and design — not a copy of any existing
-> casino. The look, colours, copy, logo and the interactive Wheel of Fortune
-> are all original. C4SINO is a demonstration brand; add your own licensing,
-> legal pages and responsible-gaming information before going live.
+## Current public pages
+- `index.html` — information-only home page; no gambling calls to action.
+- `responsible-gambling.html` — responsible-gambling information and official Québec support resources.
+- `affiliate-disclosure.html` — current and future commercial relationship disclosure.
+- `privacy.html` — interim privacy notice for a site without registration forms.
+- `terms.html` — interim information-site terms; not a substitute for final legal terms.
 
-## Flow
+## Safety state
+- `signup.html` and `welcome.html` explicitly state registration is unavailable.
+- `js/signup.js` blocks submission and disables all form controls.
+- The public homepage does not contain the former prize wheel, bonus promises, fictitious winner cards, or operator redirects.
+- No operator destination is activated until the operator, province eligibility, regulatory status, and approved marketing terms are verified.
+- The old `js/config.js`, `js/signup.js`, and `supabase/schema.sql` materials are legacy artifacts. Supabase is not an approved production backend for this project. Do not configure them or collect leads with them.
+- Any future lead capture requires an approved API backed by self-hosted PostgreSQL on Coolify, appropriate privacy notices, access controls, retention rules, and security review. MongoDB is prohibited. Email, if ever needed, must use SMTP.
 
-1. **`index.html`** — landing page: hero, interactive spinning Wheel of Fortune,
-   welcome bonuses, games lobby, how-it-works, trust/payments, FAQ, footer.
-2. **`signup.html`** — the only form: **name, email, phone** (+ 18+ consent).
-3. **`welcome.html`** — confirmation page ("You're in — automatically signed up").
-   Leads are stored on submit.
-
-## Project structure
-
-```
-index.html          Landing page
-signup.html         Signup form (name / email / phone)
-welcome.html        Confirmation / thank-you page
-css/styles.css      All styling (cosmic/premium theme, responsive)
-js/wheel.js         Canvas Wheel of Fortune (weighted random, eased spin)
-js/main.js          Games grid, category tabs, FAQ
-js/config.js        ← put your Supabase URL + anon key here
-js/signup.js        Validation + save (Supabase, with local fallback)
-js/welcome.js       Confetti + personalised greeting
-supabase/schema.sql Table + security policy to run in Supabase
-```
-
-## Run locally
-
-It's plain static HTML — no build step. Either open `index.html` directly, or
-serve the folder:
+## Local preview
+This is a static HTML/CSS site. From the repository root:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Then visit <http://localhost:8000>.
+Then open `http://localhost:8000`.
 
-## Connecting lead storage (Supabase)
+## Deployment discipline
+The production UPDATE5 deployment was verified on Mochahost on 2026-12-05 at 23:12–23:14 EST (see Drive journal). The new information-only safety revision is a separate change and has **not** been deployed. Rebuild the deployment package from the approved branch before any subsequent upload. Do not upload the old `dist/c4sino-mochahost.zip` as a substitute for the new revision.
 
-Until this is set up, submissions are saved to the browser's `localStorage`
-(preview only). To store leads in the cloud:
+## Before any commercial activation
+1. Confirm the legal entity and responsible contact.
+2. Confirm the intended province(s), local legal age and advertising rules.
+3. Verify each operator's active authorization in each target territory and obtain written approval for the specific affiliate links and creative.
+4. Complete final legal/privacy terms and independent compliance review.
+5. Only then consider enabling approved, age-appropriate operator information. No real-money gameplay or registration is implemented here.
 
-1. Create a project at <https://supabase.com>.
-2. In **SQL Editor**, run `supabase/schema.sql` (creates the `leads` table and a
-   policy that lets the public site *insert* leads but not read them).
-3. In **Project Settings → API**, copy **Project URL** and the **anon public**
-   key.
-4. Paste both into `js/config.js`:
-
-   ```js
-   window.C4SINO_CONFIG = {
-     SUPABASE_URL: "https://YOURPROJECT.supabase.co",
-     SUPABASE_ANON_KEY: "eyJhbGci...",
-     LEADS_TABLE: "leads",
-   };
-   ```
-
-5. View submitted leads anytime in Supabase → **Table editor → leads**.
-
-> Use the **anon/public** key only (it's meant for browsers). Never put the
-> `service_role` key in frontend files.
-
-## Deploy
-
-Any static host works: GitHub Pages, Netlify, Vercel, Cloudflare Pages.
-Just publish the repository root.
-
-## Responsible gaming
-
-This template includes an 18+ notice and a responsible-gaming line in the
-footer. Replace the placeholder legal links (`#`) with real Terms, Privacy
-Policy, and Responsible Gaming pages, and the correct licensing details for
-your jurisdiction before operating a real money service.
+— Taktak

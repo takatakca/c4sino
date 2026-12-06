@@ -1,39 +1,29 @@
-# Deploying C4SINO
+# C4SINO deployment
 
-The site is plain static HTML/CSS/JS at the repo root — it hosts anywhere.
-Nothing auto-publishes; you choose when it goes live.
+## Current production baseline
+Drive's operations journal records the Mochahost UPDATE5 deployment as verified on 2026-12-05, 23:12–23:14 EST. Six files were uploaded (131,160 bytes total); the 17-tile lobby, welcome popup, wheel-to-result flow, `winners-gold.jpg`, and 19+ signup notice were observed. The old `winners-room.jpg` returned 404. The cPanel did not expose LiteSpeed Cache Manager; cache-busting was applied to the uploaded CSS/JS assets.
 
-## Option A — GitHub Pages (ready to activate)
+That UPDATE5 deployment is **not** the same as the safety revision in PR #1.
 
-A manual deploy workflow is already in the repo: `.github/workflows/pages.yml`.
-It is **manual-only** (does not run on push), so the site stays private until
-you deliberately publish.
+## Safety revision
+PR #1 changes the homepage to an information-only page, adds responsible-gambling, affiliate-disclosure, privacy and terms pages, and disables registration. It has not been deployed. The existing ZIP is stale relative to these changes and must not be uploaded as the safety revision.
 
-To publish:
-1. GitHub → repo **Settings → Pages** → **Source: GitHub Actions**.
-2. GitHub → **Actions** tab → **Deploy C4SINO to GitHub Pages** → **Run workflow**.
-3. When it finishes, the live URL is shown in the workflow summary
-   (typically `https://takatakca.github.io/c4sino/`).
+Before deployment:
+1. Review and merge the safety PR only after source and checks are verified.
+2. Rebuild the Mochahost package from the exact merged commit.
+3. Verify the ZIP manifest and inspect the archive contents.
+4. Upload through the authorized Mochahost owner route; no purchase or paid service is required.
+5. Verify the live homepage, all new pages, and signup/welcome behavior.
+6. Record timestamps, response codes, release/commit identity and file hashes.
 
-To make it auto-publish on every push instead, add this under `on:` in
-`.github/workflows/pages.yml`:
+## GitHub Pages
+`.github/workflows/pages.yml` is manual-only (`workflow_dispatch`). It does not deploy on push. Do not enable a second production host without an explicit architecture decision.
 
-```yaml
-  push:
-    branches: [main]
-```
+## Production requirements not yet met
+- No commercial operator destinations have been approved or activated.
+- Legal entity details and final counsel-reviewed Terms/Privacy are missing.
+- Province-specific operator authorization and marketing permissions must be verified before any affiliate promotion.
+- The current registration system is disabled. Do not configure legacy Supabase/localStorage code.
+- If future lead capture is authorized, implement an API using self-hosted PostgreSQL on Coolify only. MongoDB is prohibited. SMTP only for email.
 
-### Simpler alternative (no workflow)
-Settings → Pages → **Source: Deploy from a branch** → Branch `main` / folder `/ (root)`.
-(The `.nojekyll` file is already present so assets serve correctly.)
-
-## Option B — Vercel / Netlify
-Import the repo; framework preset **None/Other**; output directory **/** (root).
-No build command needed.
-
-## Before real-money / production
-- Fill `js/config.js` with your Supabase URL + anon key (see `README.md`),
-  and run `supabase/schema.sql` once in the Supabase SQL editor.
-- Add real Terms, Privacy, Responsible Gaming pages and your licensing details.
-- The `leads.html` page is a local testing dashboard — keep it `noindex`
-  (already set) or remove it in production.
+— Taktak
