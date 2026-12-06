@@ -3,6 +3,7 @@
 C4SINO is currently an information-only website. It is not a casino operator and does not offer wagering, deposits, player accounts, bonuses, prizes, or game play.
 
 ## Current public pages
+- `en/index.html` and the `en/` folder — complete English-language equivalents; French remains the default landing page.
 - `index.html` — information-only home page; no gambling calls to action.
 - `responsible-gambling.html` — responsible-gambling information and official Québec support resources.
 - `affiliate-disclosure.html` — current and future commercial relationship disclosure.
@@ -12,7 +13,7 @@ C4SINO is currently an information-only website. It is not a casino operator and
 ## Safety state
 - `signup.html` and `welcome.html` explicitly state registration is unavailable.
 - `js/signup.js` blocks submission and disables all form controls.
-- The public homepage does not contain the former prize wheel, bonus promises, fictitious winner cards, or operator redirects.
+- The French and English homepages do not contain the former prize wheel, bonus promises, fictitious winner cards, or operator redirects.
 - No operator destination is activated until the operator, province eligibility, regulatory status, and approved marketing terms are verified.
 - The old `js/config.js`, `js/signup.js`, and `supabase/schema.sql` materials are legacy artifacts. Supabase is not an approved production backend for this project. Do not configure them or collect leads with them.
 - Any future lead capture requires an approved API backed by self-hosted PostgreSQL on Coolify, appropriate privacy notices, access controls, retention rules, and security review. MongoDB is prohibited. Email, if ever needed, must use SMTP.
