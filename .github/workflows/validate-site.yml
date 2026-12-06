@@ -1,4 +1,4 @@
-name: Validate C4SINO safety site
+name: Validate and package C4SINO safety site
 
 on:
   pull_request:
@@ -19,3 +19,37 @@ jobs:
           python-version: "3.12"
       - name: Validate HTML links, registration safety and sitemap
         run: python scripts/validate_site.py
+      - name: Build Mochahost safety package
+        run: |
+          zip -r c4sino-mochahost-safety.zip \
+            index.html signup.html welcome.html leads.html \
+            responsible-gambling.html affiliate-disclosure.html privacy.html terms.html \
+            css assets robots.txt sitemap.xml CNAME .nojekyll
+      - name: Verify package contents
+        run: |
+          python - <<'PY'
+          import zipfile
+          required = {
+              "index.html", "signup.html", "welcome.html", "leads.html",
+              "responsible-gambling.html", "affiliate-disclosure.html",
+              "privacy.html", "terms.html", "css/safety.css",
+              "robots.txt", "sitemap.xml", "CNAME"
+          }
+          with zipfile.ZipFile("c4sino-mochahost-safety.zip") as archive:
+              names = set(archive.namelist())
+              missing = required - names
+              assert not missing, f"Missing files: {sorted(missing)}"
+              homepage = archive.read("index.html").decode("utf-8").lower()
+              assert "aucun bonus" in homepage
+              assert "spinbtn" not in homepage
+              assert "free spins" not in homepage
+              assert "responsible-gambling.html" in homepage
+          print(f"PASS: {len(names)} package entries; required pages and safety markers verified.")
+          PY
+      - name: Upload owner deployment package
+        uses: actions/upload-artifact@v4
+        with:
+          name: c4sino-mochahost-safety
+          path: c4sino-mochahost-safety.zip
+          if-no-files-found: error
+          retention-days: 7
