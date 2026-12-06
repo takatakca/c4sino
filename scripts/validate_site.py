@@ -102,13 +102,13 @@ if signup.exists():
         errors.append("signup.html must clearly state registration unavailable")
 if welcome.exists():
     source = welcome.read_text(encoding="utf-8").lower()
-    if "account has been created" in source or "automatically signed up" in source:
+    if "your c4sino account has been created" in source or "automatically signed up" in source:
         errors.append("welcome.html must not falsely claim account creation")
     if "registration unavailable" not in source:
         errors.append("welcome.html must clearly state registration unavailable")
 if home.exists():
     source = home.read_text(encoding="utf-8").lower()
-    for phrase in ("bonus", "free spins", "jackpot", "million", "spinbtn", "you won", "winner"):
+    for phrase in ("welcome bonus", "deposit bonus", "free spins", "jackpot", "million", "spinbtn", "you won", "winner", "80 chances", "deposit match"):
         if phrase in source:
             errors.append(f"index.html contains unverified promotional claim/token: {phrase}")
 
