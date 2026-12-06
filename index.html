@@ -1,386 +1,75 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="fr-CA">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>C4SINO™ | Official Website</title>
-  <meta name="description" content="C4SINO offers 80 chances to become an instant millionaire for just $1. Official website. Claim your welcome bonus today." />
-  <meta name="theme-color" content="#0b1324" />
-  <link rel="canonical" href="https://c4sino.ca/" />
-
-  <!-- Open Graph / social share -->
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="C4SINO" />
-  <meta property="og:title" content="C4SINO™ | 80 Chances to Win $1,000,000 — for just $1" />
-  <meta property="og:description" content="Spin the C4SINO money wheel and claim your welcome bonus. 80 chances to become an instant millionaire for just $1. 19+ · Play responsibly." />
-  <meta property="og:url" content="https://c4sino.ca/" />
-  <meta property="og:image" content="https://c4sino.ca/assets/og-cover.jpg" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:locale" content="en_CA" />
-
-  <!-- Twitter card -->
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="C4SINO™ | 80 Chances to Win $1,000,000 — for just $1" />
-  <meta name="twitter:description" content="Spin the C4SINO money wheel and claim your welcome bonus. 19+ · Play responsibly." />
-  <meta name="twitter:image" content="https://c4sino.ca/assets/og-cover.jpg" />
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      { "@type": "Organization", "name": "C4SINO", "url": "https://c4sino.ca/", "logo": "https://c4sino.ca/assets/apple-touch-icon.png" },
-      { "@type": "WebSite", "name": "C4SINO", "url": "https://c4sino.ca/" }
-    ]
-  }
-  </script>
-
-  <link rel="preload" as="image" href="assets/hero-room.jpg" fetchpriority="high" />
-  <link rel="stylesheet" href="css/styles.css" />
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
-  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png" />
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
-  <link rel="icon" href="assets/favicon.ico" sizes="any" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>C4SINO — Information et jeu responsable</title>
+  <meta name="description" content="C4SINO est actuellement un site d'information. Aucun compte, pari, dépôt, bonus ou jeu d'argent n'est offert ici.">
+  <meta name="theme-color" content="#0b1324">
+  <link rel="canonical" href="https://c4sino.ca/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="C4SINO">
+  <meta property="og:title" content="C4SINO — Information et jeu responsable">
+  <meta property="og:description" content="Information transparente. Aucun compte ni jeu d'argent offert sur ce site.">
+  <meta property="og:url" content="https://c4sino.ca/">
+  <link rel="stylesheet" href="css/safety.css">
 </head>
 <body>
-
-  <!-- Utility bar -->
-  <div class="ubar">
-    <div class="ubar-inner">
-      <a href="signup.html">Forgot your account/password?</a>
-      <span class="lang">🌐 English ▾</span>
-      <a href="signup.html" class="btn-login-sm">Login</a>
-    </div>
-  </div>
-
-  <!-- Header / nav -->
-  <header class="nav">
-    <div class="wrap nav-inner">
-      <a href="index.html" class="logo">
-        <span class="mark">C4</span>
-        <span class="word">C4<b>SINO</b></span>
-      </a>
-      <nav class="mainnav" id="mainnav">
-        <a href="index.html" class="active">Home</a>
-        <a href="signup.html">Signup Bonus</a>
-        <a href="#games">Casino Games</a>
-        <a href="#winners">Winners List</a>
-        <a href="#faq">Contact Us</a>
-        <a href="signup.html">Play Now!</a>
-      </nav>
-      <div class="nav-right">
-        <button class="nav-toggle" id="navToggle" aria-label="Menu">☰</button>
-      </div>
-    </div>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="C4SINO accueil"><span class="brand-mark">C4</span><span>SINO</span></a>
+    <nav aria-label="Navigation principale">
+      <a href="#status">Statut</a>
+      <a href="responsible-gambling.html">Jeu responsable</a>
+      <a href="affiliate-disclosure.html">Transparence</a>
+    </nav>
   </header>
-
-  <!-- HERO: spinning gold money wheel -->
-  <section class="hero" id="top">
-    <div class="wrap">
-      <div class="hero-title">C4SINO<sup>®</sup> OFFICIAL WEBSITE</div>
-      <div class="hero-sub">Welcome Bonus:</div>
-
-      <div class="wheel-wrap">
-        <div class="wheel-box">
-          <div id="wheelEl"></div>
-          <div class="wheel-pointer" aria-hidden="true"></div>
-          <div class="wheel-center">
-            <div class="c1">80 Chances to win</div>
-            <div class="hub" role="img" aria-label="C4SINO"></div>
-            <div class="c2">$1 MILLION!</div>
-            <div class="c3">for just $1</div>
-          </div>
-        </div>
+  <main>
+    <section class="hero" id="status">
+      <p class="eyebrow">C4SINO · INFORMATION</p>
+      <h1>Le divertissement commence par la transparence.</h1>
+      <p class="lead">C4SINO est actuellement un site d'information seulement. Nous ne sommes pas un casino ni un exploitant de jeux d'argent.</p>
+      <div class="notice" role="status">
+        <strong>Aucune activité de jeu n'est disponible ici.</strong>
+        <ul>
+          <li>Aucun compte ne peut être créé.</li>
+          <li>Aucun dépôt, pari ou paiement n'est accepté.</li>
+          <li>Aucun bonus, gain ou lot n'est offert ou promis.</li>
+          <li>Aucun lien vers un opérateur de jeu n'est actuellement activé.</li>
+        </ul>
       </div>
-
-      <div class="hero-cta">
-        <button id="spinBtn" class="btn btn-green btn-xl">➡&nbsp; Claim Your 80 Chances &nbsp;⬅</button>
-        <div class="spin-hint">Give the wheel a spin — then claim your bonus.</div>
-        <div id="spinResult" role="status" aria-live="polite"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Trust band -->
-  <div class="band">
-    <div class="band-inner">
-      <div class="badge-years"><div><b>25</b><span>Years</span></div></div>
-      <p>🎉&nbsp;🥂 Celebrating <b>25 YEARS</b> of C4 Rewards — play with the <b>HIGHEST WIN RATE</b> around and the excitement that only comes with <b>A QUARTER-CENTURY OF TRUSTED EXPERIENCE!</b>&nbsp;🎈</p>
-    </div>
-  </div>
-
-  <!-- Popular games carousel -->
-  <section class="sec hexa" id="games">
-    <div class="wrap">
-      <h2 class="sec-title">Popular Games at C4SINO</h2>
-      <div class="carousel reveal">
-        <button class="car-btn car-prev" id="popPrev" aria-label="Previous">‹</button>
-        <div class="car-track" id="popularCarousel"></div>
-        <button class="car-btn car-next" id="popNext" aria-label="Next">›</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- Games lobby -->
-  <section class="sec" id="lobby">
-    <div class="wrap">
-      <h2 class="sec-title">The C4SINO Games Lobby</h2>
-      <p class="sec-sub">Slots, live tables, jackpots and the newest releases — all in one place.</p>
-      <div class="game-tabs" id="gameTabs" role="tablist" aria-label="Game categories"></div>
-      <div class="lobby-bar">
-        <label class="lobby-search">
-          <span class="sr-only">Search games</span>
-          <input type="search" id="gameSearch" placeholder="Search games…" autocomplete="off" />
-        </label>
-      </div>
-      <div class="lobby-count" id="lobbyCount"></div>
-      <div class="grid-games reveal" id="gamesGrid"></div>
-      <div class="center-cta"><a href="signup.html" class="btn btn-green btn-lg">Play Now — Join Free</a></div>
-    </div>
-  </section>
-
-  <!-- Gives you more -->
-  <section class="sec alt">
-    <div class="wrap">
-      <h2 class="sec-title">C4SINO Gives You More</h2>
-      <div class="more-cards reveal">
-        <div class="more-card">
-          <div class="agent"><span class="ava">🧑‍💼</span><span class="headset">🎧</span></div>
-          <h3>Experience Exceptional 5 Star Treatment</h3>
-          <p>Friendly support around the clock, fast cashouts, and VIP rewards that grow the more you play.</p>
-          <a href="signup.html" class="btn btn-green">Play Now</a>
-        </div>
-        <div class="more-card">
-          <div class="emoji">🎁</div>
-          <h3>Start Winning With a Huge Welcome Bonus</h3>
-          <p>When you join C4SINO you get 80 chances to become an instant millionaire for just $1 — plus up to $480 in bonuses over your next 4 deposits.</p>
-          <a href="signup.html" class="btn btn-green">Play Now</a>
-        </div>
-        <div class="more-card">
-          <div class="emoji">🕹️</div>
-          <h3>Over 1000+ Games to Play &amp; Choose</h3>
-          <p>Play hundreds of the biggest online casino games — blockbuster slots, live tables and progressive jackpots.</p>
-          <a href="signup.html" class="btn btn-green">Play Now</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Welcome package -->
-  <section class="sec">
-    <div class="wrap">
-      <h2 class="sec-title">Welcome Package for New Players</h2>
-      <div class="wpkg reveal">
-        <div class="wpkg-inner">
-          <div class="wpkg-art">
-            <div class="coinwheel">
-              <div class="rays"></div>
-              <div class="disc" role="img" aria-label="C4SINO Mega Money Wheel"><b>C4 Mega Money Wheel</b></div>
-            </div>
-          </div>
-          <div class="wpkg-copy">
-            <h3>80 Chances<br>to win the jackpot<br>+ up to $480 in bonuses</h3>
-            <p>Join today, grab your 80 chances on the Mega Money Wheel for just $1, then boost your next four deposits with matched bonuses.</p>
-            <a href="signup.html" class="btn btn-green btn-lg">Claim Here</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Mobile experience -->
-  <section class="sec alt mobile">
-    <div class="wrap">
-      <h2 class="sec-title">Enjoy a Premiere Mobile Experience</h2>
-      <p class="sec-sub">Play anywhere and everywhere.</p>
-      <div class="phone reveal">
-        <div class="screen">
-          <video class="screen-vid" autoplay loop muted playsinline preload="metadata" poster="assets/video/slot-phone.jpg">
-            <source src="assets/video/slot-phone.mp4" type="video/mp4" />
-          </video>
-          <div class="screen-ov"></div>
-          <div class="lbl">C4SINO on the go</div>
-        </div>
-      </div>
-      <div class="center-cta"><a href="signup.html" class="btn btn-green btn-lg">Play Now</a></div>
-    </div>
-  </section>
-
-  <!-- Progressive slot games -->
-  <section class="sec">
-    <div class="wrap">
-      <h2 class="sec-title">Top Progressive Slot Games</h2>
-      <p class="sec-note">* Not available in all regions — progressive slot games are subject to availability.</p>
-      <div class="prog-grid reveal" id="progGrid"></div>
-    </div>
-  </section>
-
-  <!-- Winners -->
-  <section class="sec alt" id="winners">
-    <div class="wrap">
-      <h2 class="sec-title">Check Out Our <span class="t">Winners</span></h2>
-      <div class="carousel reveal">
-        <button class="car-btn car-prev" id="winPrev" aria-label="Previous">‹</button>
-        <div class="car-track" id="winnersCarousel"></div>
-        <button class="car-btn car-next" id="winNext" aria-label="Next">›</button>
-      </div>
-      <div class="are-you-next">Are You Next?</div>
-      <p class="winners-note">Illustrative examples. Winner names shown as initials; images are representative, not photographs of specific players.</p>
-    </div>
-  </section>
-
-  <!-- Network jackpots (affiliate: real casinos we promote) -->
-  <section class="sec" id="network">
-    <div class="wrap">
-      <h2 class="sec-title">Gros Gagnants du <span class="t">Réseau</span></h2>
-      <p class="sec-sub">Tac-à-Tac fait la promotion de ces casinos partenaires — joue directement chez eux.</p>
-      <div class="jp-wall reveal" id="jpWall"></div>
-      <p class="winners-note">Montants de jackpots tels qu'annoncés par chaque casino. Tac-à-Tac est une plateforme de promotion indépendante et redirige vers le site du casino concerné.</p>
-    </div>
-  </section>
-
-  <!-- Recent winners table -->
-  <section class="sec">
-    <div class="wrap">
-      <div class="rwin reveal">
-        <div class="rwin-head">Recent Winners</div>
-        <table><tbody id="recentWinners"></tbody></table>
-      </div>
-    </div>
-  </section>
-
-  <!-- 5 deposit bonuses -->
-  <section class="sec alt" id="faq">
-    <div class="wrap">
-      <h2 class="sec-title">You Can Unlock Big Wins Too</h2>
-      <p class="sec-sub">Get <b style="color:var(--teal)">FIVE</b> exclusive deposit match bonuses.</p>
-      <div class="deposits reveal">
-        <div class="dep-item"><span class="dep-num">1</span><div><b>First Deposit</b><span>80 free chances for just $1</span></div></div>
-        <div class="dep-item"><span class="dep-num">2</span><div><b>Second Deposit</b><span>100% match bonus (up to $100)</span></div></div>
-        <div class="dep-item"><span class="dep-num">3</span><div><b>Third Deposit</b><span>50% match bonus (up to $80)</span></div></div>
-        <div class="dep-item"><span class="dep-num">4</span><div><b>Fourth Deposit</b><span>50% match bonus (up to $150)</span></div></div>
-        <div class="dep-item"><span class="dep-num">5</span><div><b>Fifth Deposit</b><span>50% match bonus (up to $150)</span></div></div>
-      </div>
-      <div class="center-cta"><a href="signup.html" class="btn btn-green btn-xl">Claim Now</a></div>
-    </div>
-  </section>
-
-  <!-- Jouer: games lobby (cleared C4-original art only; each tile redirects to signup) -->
-  <section class="sec jouer-sec" id="jouer">
-    <div class="wrap">
-      <h2 class="sec-title">Jouez <span class="t">Maintenant</span></h2>
-      <p class="sec-sub">Choisis ton jeu — chaque partie te redirige vers le casino partenaire.</p>
-      <div class="jouer-grid reveal">
-        <a class="jtile" href="signup.html" aria-label="Jouer à Fortune Geisha">
-          <span class="jtile-art" style="background-image:url('assets/games/fortune-geisha.jpg')"></span>
-          <span class="jtile-frame"></span><span class="jtile-tag hot">Hot</span>
-          <span class="jtile-name">Fortune Geisha</span><span class="jtile-btn">Jouer</span>
-        </a>
-        <a class="jtile" href="signup.html" aria-label="Jouer à Jungle Fury">
-          <span class="jtile-art" style="background-image:url('assets/games/jungle-fury.jpg')"></span>
-          <span class="jtile-frame"></span><span class="jtile-tag hot">Hot</span>
-          <span class="jtile-name">Jungle Fury</span><span class="jtile-btn">Jouer</span>
-        </a>
-        <a class="jtile" href="signup.html" aria-label="Jouer à Win Storm 10">
-          <span class="jtile-art" style="background-image:url('assets/games/win-storm-10.jpg')"></span>
-          <span class="jtile-frame"></span><span class="jtile-tag hot">Hot</span>
-          <span class="jtile-name">Win Storm 10</span><span class="jtile-btn">Jouer</span>
-        </a>
-        <a class="jtile" href="signup.html" aria-label="Jouer à Jester Powers">
-          <span class="jtile-art" style="background-image:url('assets/games/jester-powers.jpg')"></span>
-          <span class="jtile-frame"></span><span class="jtile-tag hot">Hot</span>
-          <span class="jtile-name">Jester Powers</span><span class="jtile-btn">Jouer</span>
-        </a>
-        <a class="jtile" href="signup.html" aria-label="Jouer à Vegas Nights">
-          <span class="jtile-art" style="background-image:url('assets/games/vegas-nights.jpg')"></span>
-          <span class="jtile-frame"></span>
-          <span class="jtile-name">Vegas Nights</span><span class="jtile-btn">Jouer</span>
-        </a>
-        <a class="jtile" href="signup.html" aria-label="Jouer à Jelly Sevens">
-          <span class="jtile-art" style="background-image:url('assets/games/jelly-sevens.jpg')"></span>
-          <span class="jtile-frame"></span>
-          <span class="jtile-name">Jelly Sevens</span><span class="jtile-btn">Jouer</span>
-        </a>
-        <a class="jtile" href="signup.html" aria-label="Jouer à VIP Blackjack">
-          <span class="jtile-art" style="background-image:url('assets/games/vip-blackjack.jpg')"></span>
-          <span class="jtile-frame"></span><span class="jtile-tag live">Live</span>
-          <span class="jtile-name">VIP Blackjack</span><span class="jtile-btn">Jouer</span>
-        </a>
-        <a class="jtile" href="signup.html" aria-label="Jouer à Live Roulette">
-          <span class="jtile-art" style="background-image:url('assets/games/live-dealer.jpg')"></span>
-          <span class="jtile-frame"></span><span class="jtile-tag live">Live</span>
-          <span class="jtile-name">Live Roulette</span><span class="jtile-btn">Jouer</span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Responsible gaming (19+) + independent-promotion disclosure -->
-  <section class="sec alt rg-sec" id="responsible">
-    <div class="wrap">
-      <h2 class="sec-title">Jeu <span class="t">Responsable</span></h2>
-      <div class="rg-block reveal">
-        <div class="rg-top">
-          <span class="rg-badge">19+</span>
-          <p>C4SINO est réservé aux adultes de 19 ans et plus. Joue pour le plaisir, jamais pour rembourser une dette, et fixe tes limites de temps et d'argent.</p>
-        </div>
-        <div class="rg-items">
-          <span class="rg-chip">🔞 19 ans et plus</span>
-          <span class="rg-chip">⏱️ Fixe tes limites</span>
-          <span class="rg-chip">🛟 De l'aide au jeu est disponible</span>
-          <span class="rg-chip">🔒 Jeu sécurisé &amp; responsable</span>
-        </div>
-        <p class="rg-disc">Tac-à-Tac est une plateforme de promotion indépendante. Nous ne sommes pas affiliés aux casinos présentés, nous ne proposons aucun jeu d'argent en ligne nous-mêmes, et nous redirigeons les joueurs vers le site du casino concerné. Les noms et marques tiers appartiennent à leurs propriétaires respectifs. Jouez de façon responsable · 19+.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- Footer -->
-  <footer class="foot">
-    <div class="wrap">
-      <div class="foot-links">
-        <a href="#">About Us</a>
-        <a href="#faq">FAQ</a>
-        <a href="#">Privacy Policy</a>
-        <a href="#">Responsible Gambling</a>
-        <a href="#">Fair Play</a>
-        <a href="#">Terms and Conditions</a>
-        <a href="#">Casino Affiliate Program</a>
-        <a href="#">Highest Win Rate</a>
-      </div>
-      <div class="foot-logos">
-        <span class="seal">💳 Visa</span>
-        <span class="seal">💳 Mastercard</span>
-        <span class="seal age">19+</span>
-        <span class="seal box">Percentage payouts are reviewed by independent auditors</span>
-        <span class="seal audit">✔ Fair Play Certified</span>
-        <span class="seal audit">🔒 SSL Secured</span>
-        <span class="seal audit">🎮 Responsible Gaming</span>
-        <span class="seal">★ C4 Rewards</span>
-        <span class="seal">🎰 Premium Game Providers</span>
-      </div>
-      <p class="foot-legal">Play responsibly. 19+ only. Gambling can be addictive — please play within your limits.</p>
-    </div>
+      <a class="text-link" href="responsible-gambling.html">Consulter les ressources de jeu responsable →</a>
+    </section>
+    <section class="grid" aria-label="Nos engagements">
+      <article class="panel">
+        <span class="number">01</span>
+        <h2>Clarté avant tout</h2>
+        <p>Nous ne publions pas de classement, de promotion, de taux de gain ou de témoignage de gagnant sans preuve vérifiable et divulgation claire.</p>
+      </article>
+      <article class="panel">
+        <span class="number">02</span>
+        <h2>Respect des territoires</h2>
+        <p>Les règles et l'âge légal varient selon la province et le territoire. Aucune destination ne sera proposée avant vérification de son autorisation locale.</p>
+      </article>
+      <article class="panel">
+        <span class="number">03</span>
+        <h2>Protection des visiteurs</h2>
+        <p>Les formulaires d'inscription sont désactivés. Nous ne demandons aucun nom, courriel ou numéro de téléphone sur ce site.</p>
+      </article>
+    </section>
+    <section class="callout">
+      <h2>Avant toute future référence à un opérateur</h2>
+      <p>Nous devrons vérifier le statut réglementaire de l'opérateur pour le territoire visé, les conditions officielles, les restrictions publicitaires et les liens approuvés. En attendant, aucune redirection commerciale n'est proposée.</p>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <p><strong>C4SINO</strong> — site d'information indépendant; n'exploite aucun casino et n'offre aucun jeu d'argent.</p>
+    <nav aria-label="Liens légaux">
+      <a href="responsible-gambling.html">Jeu responsable</a>
+      <a href="affiliate-disclosure.html">Divulgation</a>
+      <a href="privacy.html">Confidentialité</a>
+      <a href="terms.html">Conditions d'utilisation</a>
+    </nav>
+    <p class="small">Les lois applicables et l'âge légal doivent être vérifiés auprès des autorités compétentes de votre territoire.</p>
   </footer>
-
-  <!-- Claim-your-bonus popup (auto-opens after a spin) -->
-  <div class="modal" id="claimModal" aria-hidden="true">
-    <div class="modal-backdrop" data-close></div>
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="claimTitle">
-      <div class="modal-glow" aria-hidden="true"></div>
-      <button class="modal-x" data-close aria-label="Close">×</button>
-      <div class="modal-trophy" id="claimBadge">🏆</div>
-      <div class="modal-eyebrow" id="claimEyebrow">Congratulations</div>
-      <h3 id="claimTitle" class="modal-title">You Won!</h3>
-      <div class="modal-prize" id="claimPrize"></div>
-      <p class="modal-sub" id="claimSub">Create your free account to claim your bonus.</p>
-      <a href="signup.html" class="btn btn-green btn-xl modal-cta">Sign Up to Claim →</a>
-      <p class="modal-fine">New players only · 19+ · Bonus subject to terms &amp; conditions.</p>
-    </div>
-  </div>
-
-  <script src="js/wheel.js" defer></script>
-  <script src="js/celebrate.js" defer></script>
-  <script src="js/main.js" defer></script>
 </body>
 </html>
