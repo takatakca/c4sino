@@ -37,3 +37,13 @@ Before deployment:
 - SHA-256: `872ca7a2bf8cb1857ea1139eb1097a9a0493dad24adba42ad87c6e48f6e94204`.
 - CI verified HTML/local links/sitemap/registration safety, then built and inspected the archive. The package contains the safety landing page, disabled signup/welcome pages, responsible-gambling/disclosure/privacy/terms pages, CSS, static assets, robots.txt, sitemap.xml and CNAME.
 - This ZIP is prepared, not deployed. Owner must upload it to Mochahost and purge/refresh the HTML cache; after that, perform live URL verification and record the served release/hash.
+
+
+## Bilingual safety release — 2026-12-06
+- French remains the default homepage; complete English equivalents are under `/en/`.
+- GitHub Actions run `47684394578` completed SUCCESS for source `f59426c08c97632a7f18d9d3d41b476d20dbe7a8`: HTML/local links/anchors, both language homepages, registration safety, sitemap, package build and package-content checks passed.
+- Artifact ID `16002062396`, name `c4sino-mochahost-safety`, expires 2026-12-13.
+- Inner Mochahost ZIP: `c4sino-mochahost-safety-bilingual-inner.zip`; 55 entries; 1,689,832 bytes; ZIP integrity PASS.
+- Inner ZIP SHA-256: `0d2efeb42fe3f3a628608a83df59452ce118e94b20491ea31efc95669010bd9b`.
+- The artifact download is a wrapper ZIP containing the actual deployment ZIP; use the inner file linked in the handoff, not the wrapper.
+- This is a prepared package, **not a live deployment**. The C4SINO domain could not be resolved by the available live-check route during this pass; do not claim the new version is online. Owner-side Mochahost upload and a subsequent independent live verification remain mandatory.
