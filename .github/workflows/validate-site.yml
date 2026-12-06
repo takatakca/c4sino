@@ -24,7 +24,7 @@ jobs:
           zip -r c4sino-mochahost-safety.zip \
             index.html signup.html welcome.html leads.html \
             responsible-gambling.html affiliate-disclosure.html privacy.html terms.html \
-            css assets robots.txt sitemap.xml CNAME .nojekyll
+            css assets en robots.txt sitemap.xml CNAME .nojekyll
       - name: Verify package contents
         run: |
           python - <<'PY'
@@ -32,7 +32,7 @@ jobs:
           required = {
               "index.html", "signup.html", "welcome.html", "leads.html",
               "responsible-gambling.html", "affiliate-disclosure.html",
-              "privacy.html", "terms.html", "css/safety.css",
+              "privacy.html", "terms.html", "en/index.html", "en/responsible-gambling.html",\n              "en/affiliate-disclosure.html", "en/privacy.html", "en/terms.html", "css/safety.css",
               "robots.txt", "sitemap.xml", "CNAME"
           }
           with zipfile.ZipFile("c4sino-mochahost-safety.zip") as archive:
