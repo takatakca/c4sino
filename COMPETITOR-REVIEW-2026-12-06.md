@@ -1,49 +1,56 @@
 # C4SINO — concurrent direct & conformité — 2026-12-06
 Auteur : Taktak
 
-## Concurrent analysé en direct
+## Concurrent direct vérifié
 **Casino Professor Canada** — https://casinoprofessor.ca/  
-Page consultée le 2026-12-06 : https://casinoprofessor.ca/
+Pages observées en direct le 2026-12-06 :
+- Accueil : https://casinoprofessor.ca/
+- À propos : https://casinoprofessor.ca/about-us/
+- Comparateur : https://casinoprofessor.ca/online-casinos/
+- Version française : https://casinoprofessor.ca/fr/
 
-### Fonctions observées sur le site
-- Divulgation d'affiliation placée tout en haut de la page : le site indique gagner des commissions sur les liens affiliés.
-- Présentation d'un comparateur avec notes, fiches d'avis, moyens de paiement et détails des conditions d'offres.
-- Déclaration que les offres et l'âge admissible varient selon les provinces (le site présente 19+ et certaines régions à 18+).
-- Liens vers des pages d'avis détaillées et des informations d'offre.
+### Fonctions présentes chez le concurrent
+1. Divulgation d'affiliation dans le haut de page; le site dit recevoir des commissions sans frais supplémentaires pour le lecteur.
+2. Guides et comparateur avec fiches, notes et avis par opérateur.
+3. Information de localisation et de l'âge annoncé par région; la page anglaise indique 19+ généralement et 18+ dans certaines provinces, dont le Québec.
+4. Détails de licences/réglementation, devises, paiements et conditions d'offres dans les contenus de comparaison.
+5. Site bilingue anglais/français.
+6. Le site affirme que les commissions ne modifient pas les notes et qu'il écarte les opérateurs sans licence valide; ces affirmations sont rapportées comme déclarations du concurrent, pas comme audit indépendant.
 
-## Écarts C4SINO et améliorations intégrées dans la branche PR #1
-| Élément observé chez le concurrent | État antérieur C4SINO | Action intégrée à la branche de sécurité |
-|---|---|---|
-| Divulgation d'affiliation en haut | Pas de page de divulgation claire | Page `affiliate-disclosure.html`; état actuel « aucun lien affilié actif » |
-| Information territoriale | Bandeau générique 19+ | Retrait du 19+ universel; avertissement que l'âge et les règles varient selon le territoire |
-| Pages éditoriales / ressources | Liens légaux `#` | Pages jeu responsable, confidentialité et conditions provisoires |
-| Fiches et offres détaillées | Promesses de bonus, taux de gain et témoignages non prouvés | Retrait des promesses, gains, roue promotionnelle et recommandations non vérifiées |
-| Conversion / inscription | Collecte nom, email, téléphone avec repli localStorage | Formulaire bloqué; aucune donnée personnelle demandée |
-| Contrôle de destinations | Trois URL partenaires en attente | Aucune redirection opérateur activée avant vérification locale et approbation écrite |
+## Fonctionnalités utiles ajoutées à C4SINO
+| Avantage observé | Mise à niveau C4SINO |
+|---|---|
+| Expérience bilingue | Ajout d'une version anglaise complète sous `/en/`; français reste la page par défaut |
+| Transparence commerciale | Divulgation explicite : aucun lien affilié actif actuellement |
+| Responsabilité | Pages jeu responsable en français et en anglais; ressources officielles du Québec |
+| Confidentialité | Avis de confidentialité bilingue; aucune collecte de prospects |
+| Conditions | Conditions provisoires bilingues, sans prétendre remplacer une validation juridique |
+| Contrôle territorial | Refus de lister ou rediriger vers un opérateur avant vérification de son autorisation dans la province concernée |
+| Exactitude éditoriale | Pas de notes, gagnants, bonus, probabilités ou offres non vérifiés |
 
-## Points réglementaires à prendre en compte
-1. **Canadian Gaming Association — Code for Responsible Gaming Advertising** (en vigueur janvier 2026; mise à jour 18 décembre 2025) :
-   https://adstandards.ca/wp-content/uploads/CGA-Code-for-Responsible-Gaming-Advertising-2025-10-24.pdf
-   - Publicité véridique : ne pas déformer les chances de gagner; conditions matérielles visibles.
-   - Publicité dirigée vers les adultes; critères renforcés pour les médias sociaux.
-   - Message de jeu responsable clair.
-   - Incitations, bonus et crédits fortement encadrés; exceptions seulement lorsque permises, notamment sur les sites affiliés avec contrôle d'âge là où la loi le permet.
-2. **QMRA — Canada** :
-   https://qmra.eu/active-markets/canada/
-   - Ne promouvoir que les opérateurs autorisés dans la province ciblée.
-   - Indiquer les provinces où chaque opérateur est disponible.
-   - Afficher l'âge légal applicable et une page de jeu responsable; éviter pression et messages trompeurs.
-3. **Loto-Québec — aide** :
-   https://bienjouer.lotoquebec.com/fr/obtenir-de-l-aide/
-   - Jeu : aide et référence : 1 800 461-0140, service gratuit, confidentiel, bilingue, 24/7 selon la page officielle.
+## Contrôle publicitaire et territorial
+- Le Code de la Canadian Gaming Association est en vigueur depuis janvier 2026. Il vise la publicité de jeux d'argent communiquée aux Canadiens par les membres/signataires et inclut explicitement les affiliés et influenceurs; il demande transparence, exactitude, protection des adultes, messages responsables et encadrement des incitations.
+- QMRA Canada indique qu'un affilié ne doit promouvoir que des opérateurs autorisés dans la province concernée; l'affilié doit préciser les provinces admissibles, afficher l'âge légal local et un message de jeu responsable, et éviter les tactiques de pression.
+- Ces codes/standards ne remplacent pas les lois provinciales ni une validation juridique.
 
-## Ce qui n'est PAS activé
-- Aucun opérateur ni URL partenaire n'est validé. Les trois destinations historiques (Megabucks, Casino Plus, Seneca Allegany) restent bloquées tant que statut légal local, destination finale et autorisation marketing ne sont pas prouvés.
-- Aucun bonus, classement, note, paiement ou lien commercial n'est publié.
-- Pas de revendication d'approbation légale, de licence, d'indépendance éditoriale certifiée ou de statut QMRA.
-- Les pages Terms/Privacy sont des avis provisoires, à compléter avec l'identité légale et une revue professionnelle avant toute activité commerciale.
+Sources publiques consultées :
+- Casino Professor Canada : https://casinoprofessor.ca/
+- Casino Professor About Us : https://casinoprofessor.ca/about-us/
+- Casino Professor Online Casinos : https://casinoprofessor.ca/online-casinos/
+- Casino Professor français : https://casinoprofessor.ca/fr/
+- Canadian Gaming Association : https://canadiangaming.ca/the-canadian-gaming-associations-code-for-responsible-gaming-advertising/
+- Ad Standards : https://adstandards.ca/resources/library/about-cga-code/
+- QMRA Canada : https://qmra.eu/active-markets/canada/
+- Aide Loto-Québec : https://bienjouer.lotoquebec.com/fr/obtenir-de-l-aide/
 
-## Conclusion
-Le meilleur avantage concurrentiel immédiat n'est pas d'ajouter plus de bonus : c'est une information territoriale claire, une divulgation commerciale visible, des conditions vérifiables, des ressources d'aide et zéro faux compte/gain. Ces changements sont intégrés à la branche de la PR #1; ils ne sont pas encore en production.
+## Ce qui reste volontairement inactif
+- Les destinations Megabucks, Casino Plus et Seneca Allegany n'ont pas de preuve suffisante d'autorisation, d'admissibilité territoriale ou d'approbation marketing. Aucun lien n'est activé.
+- Aucun compte joueur, pari, paiement, bonus, dépôt, retrait ou jeu réel n'est fourni.
+- L'identité légale de l'exploitant et les coordonnées officielles doivent être ajoutées avant une activité commerciale.
+- Les avis de confidentialité et conditions sont provisoires; ils doivent être finalisés par le responsable légal avant toute collecte ou activité commerciale.
+- Pas de déclaration que C4SINO est licencié, agréé ou validé par QMRA.
+
+## Conclusion concurrentielle
+La différence utile et sûre est une expérience bilingue, territorialisée, transparente et vérifiable. Les comparateurs et les paiements du concurrent ne doivent pas être copiés avant que les opérateurs, les juridictions et les permissions soient établis. Le site C4SINO reste donc un site d'information sans redirection commerciale.
 
 — Taktak
