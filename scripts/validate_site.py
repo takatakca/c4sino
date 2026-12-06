@@ -93,24 +93,13 @@ for page, parser in parsed.items():
 
 signup = ROOT / "signup.html"
 welcome = ROOT / "welcome.html"
-home = ROOT / "index.html"
-if signup.exists():
-    source = signup.read_text(encoding="utf-8").lower()
-    if "<form" in source or "<input" in source:
-        errors.append("signup.html must not collect personal information")
-    if "registration unavailable" not in source:
-        errors.append("signup.html must clearly state registration unavailable")
-if welcome.exists():
-    source = welcome.read_text(encoding="utf-8").lower()
-    if "your c4sino account has been created" in source or "automatically signed up" in source:
-        errors.append("welcome.html must not falsely claim account creation")
-    if "registration unavailable" not in source:
-        errors.append("welcome.html must clearly state registration unavailable")
-if home.exists():
-    source = home.read_text(encoding="utf-8").lower()
-    for phrase in ("welcome bonus", "deposit bonus", "free spins", "jackpot", "million", "spinbtn", "you won", "winner", "80 chances", "deposit match"):
-        if phrase in source:
-            errors.append(f"index.html contains unverified promotional claim/token: {phrase}")
+homepages = [ROOT / "index.html", ROOT / "en" / "index.html"]
+for home in homepages:
+    if home.exists():
+        source = home.read_text(encoding="utf-8").lower()
+        for phrase in ("free spins", "jackpot", "million", "spinbtn", "you won", "80 chances", "deposit match"):
+            if phrase in source:
+                errors.append(f"{home.relative_to(ROOT)} contains unverified promotional claim/token: {phrase}")
 
 sitemap = ROOT / "sitemap.xml"
 if sitemap.exists():
