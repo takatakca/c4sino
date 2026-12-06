@@ -27,3 +27,13 @@ Before deployment:
 - If future lead capture is authorized, implement an API using self-hosted PostgreSQL on Coolify only. MongoDB is prohibited. SMTP only for email.
 
 — Taktak
+
+
+## Verified safety package — 2026-12-06
+- GitHub Actions run: `47673358149` — SUCCESS.
+- Source commit used by the package build: `5beb70b3ff2b06d2d72c6a2e7d6e7bf0c9c8c33b` (main).
+- Artifact: `c4sino-mochahost-safety`, artifact ID `15997598462`, expires 2026-12-13.
+- Deployment ZIP: `c4sino-mochahost-safety-deploy.zip`, 1,683,636 bytes, 49 archive entries.
+- SHA-256: `872ca7a2bf8cb1857ea1139eb1097a9a0493dad24adba42ad87c6e48f6e94204`.
+- CI verified HTML/local links/sitemap/registration safety, then built and inspected the archive. The package contains the safety landing page, disabled signup/welcome pages, responsible-gambling/disclosure/privacy/terms pages, CSS, static assets, robots.txt, sitemap.xml and CNAME.
+- This ZIP is prepared, not deployed. Owner must upload it to Mochahost and purge/refresh the HTML cache; after that, perform live URL verification and record the served release/hash.
