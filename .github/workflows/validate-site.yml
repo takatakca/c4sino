@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, "taktak/production-safety-20261206"]
+    branches: [main]
 
 permissions:
   contents: read
@@ -32,19 +32,23 @@ jobs:
           required = {
               "index.html", "signup.html", "welcome.html", "leads.html",
               "responsible-gambling.html", "affiliate-disclosure.html",
-              "privacy.html", "terms.html", "en/index.html", "en/responsible-gambling.html",\n              "en/affiliate-disclosure.html", "en/privacy.html", "en/terms.html", "css/safety.css",
+              "privacy.html", "terms.html", "en/index.html",
+              "en/responsible-gambling.html", "en/affiliate-disclosure.html",
+              "en/privacy.html", "en/terms.html", "css/safety.css",
               "robots.txt", "sitemap.xml", "CNAME"
           }
           with zipfile.ZipFile("c4sino-mochahost-safety.zip") as archive:
               names = set(archive.namelist())
               missing = required - names
               assert not missing, f"Missing files: {sorted(missing)}"
-              homepage = archive.read("index.html").decode("utf-8").lower()
-              assert "aucun bonus" in homepage
-              assert "spinbtn" not in homepage
-              assert "free spins" not in homepage
-              assert "responsible-gambling.html" in homepage
-          print(f"PASS: {len(names)} package entries; required pages and safety markers verified.")
+              for home_path in ("index.html", "en/index.html"):
+                  homepage = archive.read(home_path).decode("utf-8").lower()
+                  assert "spinbtn" not in homepage, home_path
+                  assert "free spins" not in homepage, home_path
+                  assert "jackpot" not in homepage, home_path
+                  assert "million" not in homepage, home_path
+                  assert "responsible-gambling.html" in homepage, home_path
+          print(f"PASS: {len(names)} package entries; French and English pages verified.")
           PY
       - name: Upload owner deployment package
         uses: actions/upload-artifact@v4
