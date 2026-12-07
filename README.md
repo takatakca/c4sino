@@ -16,8 +16,13 @@ statique HTML/CSS, sans JavaScript, sans formulaire, sans collecte de données.
 > `dist/c4sino-mochahost.zip` par-dessus la production** sans ordre explicite
 > du propriétaire : ce paquet contient la version d'information, qui
 > remplacerait son site. Les blocages commerciaux consignés dans STATUS
-> (identité légale, licence/juridiction, approbation écrite des destinations,
-> décision 18+/19+, API PostgreSQL Coolify avant toute collecte) demeurent.
+> (identité légale, licence/juridiction, API PostgreSQL Coolify avant toute
+> collecte) demeurent. **Décisions de Matt, 2026-12-07 :** âge **18+** ;
+> référence **eCOGRA** (eCommerce Online Gaming Regulation and Assurance)
+> pour tout futur opérateur — C4SINO n'est pas certifié eCOGRA ; les trois
+> destinations envisagées (Megabucks, Casino Plus, Seneca Allegany) sont
+> **retirées** ; aucune coordonnée personnelle publiée pour le responsable
+> Loi 25 (nom seul).
 
 ## Pages
 
@@ -38,8 +43,10 @@ discrète en bas à droite menant aux ressources de jeu responsable.
 de la protection des renseignements personnels nommé (**Pierre Lévesque**),
 droits d'accès/rectification/suppression/retrait, et état des témoins (aucun
 témoin, aucun outil de suivi — rien ne se charge sans consentement puisque
-rien de tel n'est chargé). Les coordonnées officielles de contact du
-responsable restent à publier (propriétaire).
+rien de tel n'est chargé). **Aucune coordonnée personnelle n'est publiée
+pour le responsable** (décision du propriétaire, 2026-12-07) : seul son nom
+figure sur les politiques. **Âge : 18+** (décision de Matt, 2026-12-07).
+Référence certification : **eCOGRA** pour tout futur opérateur référencé.
 
 `signup.html`, `welcome.html` et `leads.html` ne sont que des pages
 « inscription indisponible » : elles gardent les anciens liens valides sans
@@ -81,5 +88,9 @@ propriétaire ; rien ne se publie automatiquement.
 
 Identité légale et juridiction de l'exploitant, validation juridique des
 textes (confidentialité, conditions), vérification de l'autorisation de tout
-opérateur avant d'activer le moindre lien, décision sur l'âge légal affiché.
+opérateur avant d'activer le moindre lien. Les trois destinations envisagées
+(Megabucks, Casino Plus, Seneca Allegany) ont été **retirées par décision de
+Matt (2026-12-07)** : aucun lien vers elles, aucune approbation.
 Aucune affirmation « licencié », « vérifié » ou « live » sans preuve directe.
+C4SINO n'est pas certifié eCOGRA ; eCOGRA est la référence exigée pour tout
+futur opérateur référencé.

@@ -49,6 +49,7 @@ un artifact de paquet à chaque push/PR sur `main` (rétention 7 jours).
 
 - Pas de collecte de données tant qu'il n'existe pas d'API PostgreSQL
   auto-hébergée sur Coolify (MongoDB interdit ; pas de Supabase).
-- Pas de lien vers un opérateur (Megabucks, Casino Plus, Seneca Allegany)
-  sans preuve d'autorisation territoriale et approbation écrite.
+- Les trois destinations envisagées (Megabucks, Casino Plus, Seneca Allegany)
+  ont été **retirées par décision de Matt (2026-12-07)** : aucun lien vers
+  ces opérateurs, aucune approbation, aucune redirection.
 - Aucun courriel ou message externe sans approbation de Matt pour chaque item.

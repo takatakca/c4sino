@@ -1,5 +1,9 @@
 /* ============================================================
-   C4SINO — landing interactions
+   C4SINO — landing interactions (HÉRITAGE — ancien entonnoir)
+   Non livré dans le paquet (voir scripts/build_package.py).
+   Pop-up d'accueil : offre inscrite conservée telle quelle
+   (80 chances pour 1 $, 1 000 000 $) ; formulation humanisée
+   le 2026-12-07, décision de Matt (« moins IA »).
    ============================================================ */
 (function () {
   const $ = (s, r = document) => r.querySelector(s);
@@ -206,13 +210,11 @@
   }
 
   /* ---------- network jackpots (affiliate: real casinos we promote) ----------
-     url defaults to "#" — replace each with the real external casino link so the
-     buttons redirect to that casino (do NOT point these at the signup form). */
-  const network = [
-    { casino: "Megabucks",       place: "Las Vegas, NV",   amt: "$12,513,166", year: "1997", url: "#" },
-    { casino: "Casino Plus",     place: "Philippines",     amt: "₱303,534,793", year: "2024", url: "#" },
-    { casino: "Seneca Allegany", place: "New York, USA",   amt: "$546,386",    year: "2023", url: "#" },
-  ];
+     RETIRÉ par décision de Matt (2026-12-07) : « laisse tomber » pour les
+     trois destinations envisagées (Megabucks, Casino Plus, Seneca Allegany).
+     Aucune destination n'est listée, aucun lien n'est activé. Ce fichier est
+     de l'héritage (non livré dans le paquet) ; la liste reste vide. */
+  const network = [];
   const jw = $("#jpWall");
   if (jw) {
     network.forEach((c, i) => {
@@ -262,18 +264,18 @@
 
     function openClaim(d) {
       if (d.won) {
-        badgeEl.textContent = d.big ? "🏆" : "🎉";
-        if (eyebrowEl) eyebrowEl.textContent = d.big ? "Jackpot Winner" : "Congratulations";
-        titleEl.textContent = d.big ? "JACKPOT!" : "You Won!";
+        badgeEl.textContent = "";
+        if (eyebrowEl) eyebrowEl.textContent = "Your spin";
+        titleEl.textContent = "Your result";
         prizeEl.textContent = d.prize;
-        subEl.textContent = "Create your free account to claim your bonus.";
+        subEl.textContent = "Registration is unavailable right now, so no account is created here.";
         try { sessionStorage.setItem("c4sino_prize", d.prize); } catch (_) {}
       } else {
-        badgeEl.textContent = "🎯";
-        if (eyebrowEl) eyebrowEl.textContent = "So Close";
-        titleEl.textContent = "Almost!";
-        prizeEl.textContent = "Your welcome bonus is waiting";
-        subEl.textContent = "Sign up and get 80 real chances for just $1.";
+        badgeEl.textContent = "";
+        if (eyebrowEl) eyebrowEl.textContent = "Not this time";
+        titleEl.textContent = "No win this time";
+        prizeEl.textContent = "The welcome offer is still the same";
+        subEl.textContent = "80 chances for $1 — that is the offer as listed, nothing added.";
       }
       revealModal();
     }
@@ -293,14 +295,15 @@
       claim.setAttribute("aria-hidden", "true");
       if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (_) {} lastFocus = null; }
     }
-    // Honest welcome offer — shown automatically on load. This is NOT a fake win:
-    // it presents the real $1 welcome bonus and the signup CTA.
+    // Welcome offer, as listed — shown automatically on load. No fake win:
+    // the $1 offer below is the one already on file, wording humanized
+    // 2026-12-07 (Matt: less AI-sounding). Registration stays unavailable.
     function openWelcome() {
-      badgeEl.textContent = "🎁";
-      if (eyebrowEl) eyebrowEl.textContent = "Welcome Offer";
-      titleEl.textContent = "Your $1 Welcome Bonus";
+      badgeEl.textContent = "";
+      if (eyebrowEl) eyebrowEl.textContent = "Welcome";
+      titleEl.textContent = "80 chances for $1";
       prizeEl.textContent = "80 Chances to win $1,000,000";
-      subEl.textContent = "Create your free account — 80 chances for just $1.";
+      subEl.textContent = "That is the welcome offer as listed: 80 chances for $1. Registration is unavailable right now.";
       revealModal();
     }
 

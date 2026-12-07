@@ -44,9 +44,9 @@ Sources publiques consultées :
 - Aide Loto-Québec : https://bienjouer.lotoquebec.com/fr/obtenir-de-l-aide/
 
 ## Ce qui reste volontairement inactif
-- Les destinations Megabucks, Casino Plus et Seneca Allegany n'ont pas de preuve suffisante d'autorisation, d'admissibilité territoriale ou d'approbation marketing. Aucun lien n'est activé.
+- Les destinations Megabucks, Casino Plus et Seneca Allegany ont été **retirées par décision de Matt (2026-12-07)** (« laisse tomber ») : elles ne sont plus envisagées, aucun lien n'est activé.
 - Aucun compte joueur, pari, paiement, bonus, dépôt, retrait ou jeu réel n'est fourni.
-- L'identité légale de l'exploitant et les coordonnées officielles doivent être ajoutées avant une activité commerciale.
+- L'identité légale de l'exploitant doit être ajoutée avant une activité commerciale. Référence choisie par le propriétaire pour tout futur opérateur : **eCOGRA** (eCommerce Online Gaming Regulation and Assurance) — C4SINO n'est pas certifié eCOGRA. Âge affiché : **18+** (décision de Matt, 2026-12-07).
 - Les avis de confidentialité et conditions sont provisoires; ils doivent être finalisés par le responsable légal avant toute collecte ou activité commerciale.
 - Pas de déclaration que C4SINO est licencié, agréé ou validé par QMRA.
 
