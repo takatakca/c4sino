@@ -27,6 +27,7 @@ FILES = [
     "privacy.html", "terms.html",
     "en/index.html", "en/responsible-gambling.html",
     "en/affiliate-disclosure.html", "en/privacy.html", "en/terms.html",
+    "es/index.html", "es/privacy.html",
     "css/safety.css", "css/styles.css",
     "assets/apple-touch-icon.png", "assets/favicon-32.png",
     "assets/favicon-64.png", "assets/favicon.ico", "assets/logo-mark.png",

@@ -10,4 +10,6 @@
   <url><loc>https://c4sino.ca/en/affiliate-disclosure.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://c4sino.ca/en/privacy.html</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://c4sino.ca/en/terms.html</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://c4sino.ca/es/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://c4sino.ca/es/privacy.html</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
 </urlset>
