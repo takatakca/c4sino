@@ -1,49 +1,54 @@
-# C4SINO deployment
+# Déployer C4SINO
 
-## Current production baseline
-Drive's operations journal records the Mochahost UPDATE5 deployment as verified on 2026-12-05, 23:12–23:14 EST. Six files were uploaded (131,160 bytes total); the 17-tile lobby, welcome popup, wheel-to-result flow, `winners-gold.jpg`, and 19+ signup notice were observed. The old `winners-room.jpg` returned 404. The cPanel did not expose LiteSpeed Cache Manager; cache-busting was applied to the uploaded CSS/JS assets.
+Production : Mochahost (LiteSpeed), `https://c4sino.ca`. Le téléversement est
+**un geste du propriétaire** (Taktak/Matt). Aucune publication automatique ;
+aucun achat, abonnement ni jeton WHM requis.
 
-That UPDATE5 deployment is **not** the same as the safety revision in PR #1.
+## Paquet à téléverser
 
-## Safety revision
-PR #1 changes the homepage to an information-only page, adds responsible-gambling, affiliate-disclosure, privacy and terms pages, and disables registration. It has not been deployed. The existing ZIP is stale relative to these changes and must not be uploaded as the safety revision.
+`dist/c4sino-mochahost.zip` — 24 entrées, site d'information bilingue
+seulement. Empreinte dans `dist/c4sino-mochahost.zip.sha256`.
 
-Before deployment:
-1. Review and merge the safety PR only after source and checks are verified.
-2. Rebuild the Mochahost package from the exact merged commit.
-3. Verify the ZIP manifest and inspect the archive contents.
-4. Upload through the authorized Mochahost owner route; no purchase or paid service is required.
-5. Verify the live homepage, all new pages, and signup/welcome behavior.
-6. Record timestamps, response codes, release/commit identity and file hashes.
+Reconstruire et vérifier (depuis la racine du dépôt) :
 
-## GitHub Pages
-`.github/workflows/pages.yml` is manual-only (`workflow_dispatch`). It does not deploy on push. Do not enable a second production host without an explicit architecture decision.
+```bash
+python3 scripts/validate_site.py
+python3 scripts/build_package.py
+sha256sum -c dist/c4sino-mochahost.zip.sha256   # depuis dist/
+```
 
-## Production requirements not yet met
-- No commercial operator destinations have been approved or activated.
-- Legal entity details and final counsel-reviewed Terms/Privacy are missing.
-- Province-specific operator authorization and marketing permissions must be verified before any affiliate promotion.
-- The current registration system is disabled. Do not configure legacy Supabase/localStorage code.
-- If future lead capture is authorized, implement an API using self-hosted PostgreSQL on Coolify only. MongoDB is prohibited. SMTP only for email.
+Le paquet est reproductible : le même code source donne le même SHA-256.
 
-— Taktak
+## Étapes (propriétaire)
 
+1. Dans le gestionnaire de fichiers cPanel, ouvrir la racine du site
+   (`public_html` de c4sino.ca) et y extraire le ZIP en écrasant.
+2. **Supprimer les fichiers de l'ancien entonnoir** encore sur le serveur :
+   dossiers `js/`, `assets/games/`, `assets/winners/`, `assets/video/`, et
+   images `assets/hero-room.jpg`, `assets/winners-gold.jpg`. Le nouveau site
+   ne les utilise pas ; les laisser en ligne expose du contenu non validé.
+3. Purger le cache HTML (LiteSpeed Cache Manager s'il est présent ; sinon
+   ajouter un paramètre de version ou attendre l'expiration).
+4. Demander la vérification live.
 
-## Verified safety package — 2026-12-06
-- GitHub Actions run: `47673358149` — SUCCESS.
-- Source commit used by the package build: `5beb70b3ff2b06d2d72c6a2e7d6e7bf0c9c8c33b` (main).
-- Artifact: `c4sino-mochahost-safety`, artifact ID `15997598462`, expires 2026-12-13.
-- Deployment ZIP: `c4sino-mochahost-safety-deploy.zip`, 1,683,636 bytes, 49 archive entries.
-- SHA-256: `872ca7a2bf8cb1857ea1139eb1097a9a0493dad24adba42ad87c6e48f6e94204`.
-- CI verified HTML/local links/sitemap/registration safety, then built and inspected the archive. The package contains the safety landing page, disabled signup/welcome pages, responsible-gambling/disclosure/privacy/terms pages, CSS, static assets, robots.txt, sitemap.xml and CNAME.
-- This ZIP is prepared, not deployed. Owner must upload it to Mochahost and purge/refresh the HTML cache; after that, perform live URL verification and record the served release/hash.
+## Vérification live attendue après le téléversement
 
+- `https://c4sino.ca/` : titre « C4SINO — Information et jeu responsable »,
+  aucune roue, aucun « jackpot » ni « free spins ».
+- `https://c4sino.ca/en/` et `…/responsible-gambling.html` : 200 (404 avant).
+- `https://c4sino.ca/signup.html` : « Inscription indisponible », pas de formulaire.
+- `https://c4sino.ca/js/signup.js` et `…/assets/winners/floor1.jpg` : 404 après nettoyage.
 
-## Bilingual safety release — 2026-12-06
-- French remains the default homepage; complete English equivalents are under `/en/`.
-- GitHub Actions run `47684394578` completed SUCCESS for source `f59426c08c97632a7f18d9d3d41b476d20dbe7a8`: HTML/local links/anchors, both language homepages, registration safety, sitemap, package build and package-content checks passed.
-- Artifact ID `16002062396`, name `c4sino-mochahost-safety`, expires 2026-12-13.
-- Inner Mochahost ZIP: `c4sino-mochahost-safety-bilingual-inner.zip`; 55 entries; 1,689,832 bytes; ZIP integrity PASS.
-- Inner ZIP SHA-256: `0d2efeb42fe3f3a628608a83df59452ce118e94b20491ea31efc95669010bd9b`.
-- The artifact download is a wrapper ZIP containing the actual deployment ZIP; use the inner file linked in the handoff, not the wrapper.
-- This is a prepared package, **not a live deployment**. The C4SINO domain could not be resolved by the available live-check route during this pass; do not claim the new version is online. Owner-side Mochahost upload and a subsequent independent live verification remain mandatory.
+## GitHub Pages (miroir optionnel)
+
+`.github/workflows/pages.yml` est manuel (`workflow_dispatch`) : un push ne
+publie rien. `.github/workflows/validate-site.yml` valide le site et produit
+un artifact de paquet à chaque push/PR sur `main` (rétention 7 jours).
+
+## Interdits
+
+- Pas de collecte de données tant qu'il n'existe pas d'API PostgreSQL
+  auto-hébergée sur Coolify (MongoDB interdit ; pas de Supabase).
+- Pas de lien vers un opérateur (Megabucks, Casino Plus, Seneca Allegany)
+  sans preuve d'autorisation territoriale et approbation écrite.
+- Aucun courriel ou message externe sans approbation de Matt pour chaque item.
