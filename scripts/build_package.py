@@ -7,7 +7,7 @@ Usage (from the repository root):
 Writes dist/c4sino-mochahost.zip and dist/c4sino-mochahost.zip.sha256.
 
 The package is deliberately minimal: only the information-only pages
-(French at the root, English under /en/), the two stylesheets, the icons /
+(French at the root, English under /en/, Spanish under /es/), the stylesheet, the icons /
 logo they reference, and the site metadata. It does NOT ship the legacy
 funnel (js/, wheel, sign-up scripts, game art, slot video, winners photos,
 supabase/). Uploading to Mochahost stays an owner action.
@@ -28,7 +28,7 @@ FILES = [
     "en/index.html", "en/responsible-gambling.html",
     "en/affiliate-disclosure.html", "en/privacy.html", "en/terms.html",
     "es/index.html", "es/privacy.html",
-    "css/safety.css", "css/styles.css",
+    "css/safety.css",
     "assets/apple-touch-icon.png", "assets/favicon-32.png",
     "assets/favicon-64.png", "assets/favicon.ico", "assets/logo-mark.png",
 ]
@@ -47,10 +47,11 @@ def build():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     if os.path.exists(OUT):
         os.remove(OUT)
-    with zipfile.ZipFile(OUT, "w", zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(OUT, "w") as z:
         for f in sorted(FILES):
             info = zipfile.ZipInfo(f, date_time=(2026, 1, 1, 0, 0, 0))  # reproducible
-            info.compress_type = zipfile.ZIP_DEFLATED
+            # Stored entries keep bytes identical across zlib implementations.
+            info.create_system = 3
             info.external_attr = 0o644 << 16
             with open(os.path.join(ROOT, f), "rb") as fh:
                 z.writestr(info, fh.read())

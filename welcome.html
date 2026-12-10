@@ -7,36 +7,32 @@
   <meta name="description" content="Registration is currently unavailable. No personal information is requested." />
   <meta name="theme-color" content="#0b1324" />
   <link rel="canonical" href="https://c4sino.ca/welcome.html" />
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/safety.css" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
   <link rel="icon" href="assets/favicon.ico" sizes="any" />
 </head>
 <body>
-  <div class="sky"></div><div class="stars"></div><div class="stars2"></div><div class="stars3"></div>
-
-  <header class="nav">
-    <div class="wrap nav-inner">
-      <a href="index.html" class="logo">
-        <span class="mark">C4</span>
-        <span class="word">C4<b>SINO</b></span>
-      </a>
-      <div class="nav-cta">
-        <a href="index.html" class="btn btn-ghost">Home</a>
-      </div>
-    </div>
+  <header class="site-header">
+    <a class="brand" href="index.html"><span class="brand-mark">C4</span><span>SINO</span></a>
+    <nav class="lang-switch" aria-label="Français · English · Español">
+      <a href="#fr" lang="fr">FR</a><a href="#en" lang="en">EN</a><a href="#es" lang="es">ES</a>
+    </nav>
   </header>
-
-  <main class="auth-wrap">
-    <div class="auth-card">
-      <h1>Registration unavailable / Inscription indisponible</h1>
-      <p role="status">No account has been created. No personal information is requested.</p>
-      <p>Aucun compte n'a été créé. Aucun renseignement personnel n'est demandé.</p>
-      <p><a href="https://bienjouer.lotoquebec.com/fr/">Responsible gambling resources / Ressources de jeu responsable</a></p>
-      <a href="index.html" class="btn btn-ghost">Back / Retour</a>
-    </div>
+  <main class="page-main">
+    <h1>Registration unavailable / Inscription indisponible</h1>
+    <p lang="fr" id="fr">Aucun compte n’a été créé. Aucun renseignement personnel n’est demandé.</p>
+    <p lang="en" id="en">No account has been created. No personal information is requested.</p>
+    <p lang="es" id="es">El registro no está disponible. No se ha creado ninguna cuenta ni se solicitan datos personales.</p>
   </main>
-
+  <footer class="site-footer">
+    <nav aria-label="Confidentialité · Privacy · Privacidad">
+      <a lang="fr" href="privacy.html">Confidentialité</a>
+      <a lang="en" href="en/privacy.html">Privacy</a>
+      <a lang="es" href="es/privacy.html">Privacidad</a>
+    </nav>
+  </footer>
+  <a class="help-bubble" href="responsible-gambling.html" aria-label="Aide · Help · Ayuda">?</a>
 </body>
 </html>

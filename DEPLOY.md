@@ -1,55 +1,55 @@
-# Déployer C4SINO
+# C4SINO sur Mochahost
 
-Production : Mochahost (LiteSpeed), `https://c4sino.ca`. Le téléversement est
-**un geste du propriétaire** (Taktak/Matt). Aucune publication automatique ;
-aucun achat, abonnement ni jeton WHM requis.
+Le domaine c4sino.ca sert la version originale restaurée par Matt. Pour cette
+version, préparer uniquement des ajouts ou correctifs à partir de sa source
+confirmée. Matt contrôle le téléversement sur Mochahost. L’extraction du ZIP
+d’information à la racine, le nettoyage de fichiers et la purge du cache
+décrits dans l’ancien guide sont annulés.
 
-## Paquet à téléverser
+## Vérifier le paquet d’information hors production
 
-`dist/c4sino-mochahost.zip` — 24 entrées, site d'information bilingue
-seulement. Empreinte dans `dist/c4sino-mochahost.zip.sha256`.
-
-Reconstruire et vérifier (depuis la racine du dépôt) :
+Depuis la racine du dépôt, exécuter les commandes suivantes.
 
 ```bash
 python3 scripts/validate_site.py
 python3 scripts/build_package.py
-sha256sum -c dist/c4sino-mochahost.zip.sha256   # depuis dist/
+(cd dist && sha256sum -c c4sino-mochahost.zip.sha256)
 ```
 
-Le paquet est reproductible : le même code source donne le même SHA-256.
+L’archive contient les pages françaises, anglaises et espagnoles, les icônes,
+la feuille de style et les métadonnées figurant dans le manifeste du script.
+La CI reconstruit l’archive, vérifie son identité avec la copie versionnée et
+conserve le ZIP et son empreinte pendant sept jours. Le miroir GitHub Pages
+utilise le même manifeste et son déclenchement est manuel.
 
-## Étapes (propriétaire)
+## Vérifier les correctifs publics après un téléversement autorisé
 
-1. Dans le gestionnaire de fichiers cPanel, ouvrir la racine du site
-   (`public_html` de c4sino.ca) et y extraire le ZIP en écrasant.
-2. **Supprimer les fichiers de l'ancien entonnoir** encore sur le serveur :
-   dossiers `js/`, `assets/games/`, `assets/winners/`, `assets/video/`, et
-   images `assets/hero-room.jpg`, `assets/winners-gold.jpg`. Le nouveau site
-   ne les utilise pas ; les laisser en ligne expose du contenu non validé.
-3. Purger le cache HTML (LiteSpeed Cache Manager s'il est présent ; sinon
-   ajouter un paramètre de version ou attendre l'expiration).
-4. Demander la vérification live.
+Comparer les fichiers et les routes concernés avec la source restaurée et le
+correctif approuvé. Vérifier les trois langues, les liens de confidentialité
+et d’aide sur mobile, et l’état réel de l’inscription. Un HTTP 200 seul ne
+confirme ni la version ni la conformité de la page.
 
-## Vérification live attendue après le téléversement
+Les notes du projet conditionnent la collecte à la mise en service de l’API
+PostgreSQL sur Coolify, à la revue de confidentialité et à la validation de
+l’identité et de la juridiction. Les courriels applicatifs utilisent SMTP.
 
-- `https://c4sino.ca/` : titre « C4SINO — Information et jeu responsable »,
-  aucune roue, aucun « jackpot » ni « free spins ».
-- `https://c4sino.ca/en/` et `…/responsible-gambling.html` : 200 (404 avant).
-- `https://c4sino.ca/signup.html` : « Inscription indisponible », pas de formulaire.
-- `https://c4sino.ca/js/signup.js` et `…/assets/winners/floor1.jpg` : 404 après nettoyage.
+## Correctif ciblé pour la copie restaurée du 10 décembre
 
-## GitHub Pages (miroir optionnel)
+`patches/restored-registration.patch` porte sur trois fichiers HTML servis le
+10 décembre. Il retire le formulaire, ses scripts et la confirmation de compte,
+et raccorde trois liens du pied de page anglais. Le décor et la navigation
+existants sont conservés. Les chemins cibles des liens ont répondu HTTP 200.
 
-`.github/workflows/pages.yml` est manuel (`workflow_dispatch`) : un push ne
-publie rien. `.github/workflows/validate-site.yml` valide le site et produit
-un artifact de paquet à chaque push/PR sur `main` (rétention 7 jours).
+Pour tester dans une **copie hors production** de la racine Mochahost, comparer
+les SHA-256 de ses fichiers avec les empreintes ci-dessous, puis exécuter
+`git apply --check /chemin/vers/restored-registration.patch` dans cette copie.
+Si les trois empreintes correspondent, `git apply` avec le même chemin prépare
+les fichiers de revue. Si une empreinte diffère, réconcilier la source actuelle
+avant toute application. Le répertoire dist/ et la branche main du site
+d’information ne sont pas les entrées de ce correctif.
 
-## Interdits
-
-- Pas de collecte de données tant qu'il n'existe pas d'API PostgreSQL
-  auto-hébergée sur Coolify (MongoDB interdit ; pas de Supabase).
-- Les trois destinations envisagées (Megabucks, Casino Plus, Seneca Allegany)
-  ont été **retirées par décision de Matt (2026-12-07)** : aucun lien vers
-  ces opérateurs, aucune approbation, aucune redirection.
-- Aucun courriel ou message externe sans approbation de Matt pour chaque item.
+| Fichier source | SHA-256 avant correction |
+| --- | --- |
+| index.html | ab5cdd761bad00ba4a88ebd4dff9da7ddc10e0f8c20236a067fcf356a90a993f |
+| signup.html | e1a25b7a73fcdca97aa9a4a37a7dd452598b567fdd0df8db7d81117772bfe13c |
+| welcome.html | bba9c29aab6efebf208f92142a31c804f87d47c267f48df176ec546130df5a51 |

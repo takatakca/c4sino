@@ -19,41 +19,16 @@ jobs:
           python-version: "3.12"
       - name: Validate HTML links, registration safety and sitemap
         run: python scripts/validate_site.py
-      - name: Build Mochahost safety package
+      - name: Rebuild and check the versioned package
         run: |
-          zip -r c4sino-mochahost-safety.zip \
-            index.html signup.html welcome.html leads.html \
-            responsible-gambling.html affiliate-disclosure.html privacy.html terms.html \
-            css assets en robots.txt sitemap.xml CNAME .nojekyll
-      - name: Verify package contents
-        run: |
-          python - <<'PY'
-          import zipfile
-          required = {
-              "index.html", "signup.html", "welcome.html", "leads.html",
-              "responsible-gambling.html", "affiliate-disclosure.html",
-              "privacy.html", "terms.html", "en/index.html",
-              "en/responsible-gambling.html", "en/affiliate-disclosure.html",
-              "en/privacy.html", "en/terms.html", "css/safety.css",
-              "robots.txt", "sitemap.xml", "CNAME"
-          }
-          with zipfile.ZipFile("c4sino-mochahost-safety.zip") as archive:
-              names = set(archive.namelist())
-              missing = required - names
-              assert not missing, f"Missing files: {sorted(missing)}"
-              for home_path in ("index.html", "en/index.html"):
-                  homepage = archive.read(home_path).decode("utf-8").lower()
-                  assert "spinbtn" not in homepage, home_path
-                  assert "free spins" not in homepage, home_path
-                  assert "jackpot" not in homepage, home_path
-                  assert "million" not in homepage, home_path
-                  assert "responsible-gambling.html" in homepage, home_path
-          print(f"PASS: {len(names)} package entries; French and English pages verified.")
-          PY
-      - name: Upload owner deployment package
+          python scripts/build_package.py
+          git diff --exit-code -- dist/
+      - name: Upload verified information site
         uses: actions/upload-artifact@v4
         with:
           name: c4sino-mochahost-safety
-          path: c4sino-mochahost-safety.zip
+          path: |
+            dist/c4sino-mochahost.zip
+            dist/c4sino-mochahost.zip.sha256
           if-no-files-found: error
           retention-days: 7
