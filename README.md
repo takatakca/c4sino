@@ -58,7 +58,7 @@ rien collecter. `leads.html` est exclue de l'indexation (`robots.txt`).
 index.html, *.html      Pages françaises
 en/                     Pages anglaises
 css/safety.css          Feuille de style des pages d'information
-css/styles.css          Ancienne feuille (utilisée seulement par signup/welcome)
+css/styles.css          Ancienne feuille conservée dans le dépôt, hors paquet
 assets/                 Icônes, logo ; le reste est hérité de l'ancien site, non livré
 scripts/validate_site.py   Validation : HTML, liens, ancres, sécurité, sitemap
 scripts/build_package.py   Construit et vérifie dist/c4sino-mochahost.zip

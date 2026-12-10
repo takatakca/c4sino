@@ -1,13 +1,3 @@
-# C4SINO — GitHub Pages deploy
-# NOTE: This is MANUAL ONLY (workflow_dispatch). It does NOT run on push,
-# so nothing is published until someone deliberately runs it from the
-# Actions tab (or an org owner enables Pages). Nothing goes live on its own.
-#
-# To publish when Matt gives the word, either:
-#   A) Actions tab -> "Deploy C4SINO to GitHub Pages" -> Run workflow, OR
-#   B) add `push: { branches: [main] }` under `on:` below to auto-deploy.
-# First, in repo Settings -> Pages, set Source = "GitHub Actions".
-
 name: Deploy C4SINO to GitHub Pages
 
 on:
@@ -33,10 +23,15 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
-      - name: Upload site (repo root)
+      - name: Stage the verified information site
+        run: |
+          python3 scripts/validate_site.py
+          python3 scripts/build_package.py
+          unzip -q dist/c4sino-mochahost.zip -d "$RUNNER_TEMP/site"
+      - name: Upload the information site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "."
+          path: ${{ runner.temp }}/site
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
