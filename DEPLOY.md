@@ -75,8 +75,10 @@ Contenu :
   `responsible-gambling.html`, `en/responsible-gambling.html`,
   `affiliate-disclosure.html`, `en/affiliate-disclosure.html` (sélecteur,
   bulle, 18+, eCOGRA en exigence future), `css/safety.css`, `leads.html`
-  (tableau désactivé), `en/index.html` (redirection immédiate vers l'accueil,
-  remplace la page « One moment, please… » qui se rechargeait en boucle).
+  (tableau désactivé), `en/index.html` (redirection immédiate vers l'accueil : l'accueil EN est
+  la racine ; remplace l'ancien accueil EN d'information 6ecec21 qui
+  contredisait la page racine — le « One moment, please… » vu le 11 au
+  matin était un interstitiel anti-robot transitoire, pas le fichier).
 - Ajouts : `css/overlay.css`, `fr/index.html`, `es/index.html`,
   `es/privacy.html`.
 
