@@ -53,3 +53,56 @@ d’information ne sont pas les entrées de ce correctif.
 | index.html | ab5cdd761bad00ba4a88ebd4dff9da7ddc10e0f8c20236a067fcf356a90a993f |
 | signup.html | e1a25b7a73fcdca97aa9a4a37a7dd452598b567fdd0df8db7d81117772bfe13c |
 | welcome.html | bba9c29aab6efebf208f92142a31c804f87d47c267f48df176ec546130df5a51 |
+
+## Surcouche prête à téléverser pour la version restaurée (2026-12-11)
+
+`dist/c4sino-restored-overlay.zip` (18 fichiers; empreinte dans
+`c4sino-restored-overlay.zip.sha256`, détail par fichier dans
+`c4sino-restored-overlay.sha256sums.txt`) contient **uniquement des ajouts et
+correctifs** à extraire par-dessus la racine Mochahost de la version
+restaurée. Ce n'est PAS le paquet d'information : rien n'est supprimé et tout
+fichier du serveur non listé reste intact.
+
+Contenu :
+
+- `index.html`, `signup.html`, `welcome.html` — les deux correctifs appliqués
+  (`restored-registration.patch` approuvé, puis
+  `restored-l25-languages.patch`) : retrait du faux parcours d'inscription,
+  liens du pied de page raccordés, sélecteur FR/EN/ES dans la ubar, bulle
+  d'aide, `css/overlay.css`.
+- Remplacements : `privacy.html`, `en/privacy.html` (Loi 25, responsable
+  Pierre Lévesque nom seul), `terms.html`, `en/terms.html`,
+  `responsible-gambling.html`, `en/responsible-gambling.html`,
+  `affiliate-disclosure.html`, `en/affiliate-disclosure.html` (sélecteur,
+  bulle, 18+, eCOGRA en exigence future), `css/safety.css`, `leads.html`
+  (tableau désactivé), `en/index.html` (redirection immédiate vers l'accueil,
+  remplace la page « One moment, please… » qui se rechargeait en boucle).
+- Ajouts : `css/overlay.css`, `fr/index.html`, `es/index.html`,
+  `es/privacy.html`.
+
+Procédure (geste du propriétaire) :
+
+1. Vérifier que `index.html`, `signup.html`, `welcome.html` du serveur
+   correspondent encore aux empreintes de la table « Correctif ciblé »
+   ci-dessus. En cas d'écart, STOP : reconstruire avec
+   `python3 scripts/build_restored_overlay.py --restored <copie-du-serveur>`
+   (le script refuse toute copie divergente).
+2. Extraire `c4sino-restored-overlay.zip` à la racine (écrase uniquement les
+   fichiers listés).
+3. Vérifier : `/` (sélecteur FR·EN·ES dans la barre du haut, bulle « ? » en
+   bas à droite), `/fr/`, `/es/`, `/es/privacy.html`, `/privacy.html`
+   (Pierre Lévesque), `/signup.html` → « Registration unavailable » sans
+   formulaire, `/welcome.html` → « No account has been created »,
+   `/en/index.html` → redirige vers l'accueil, `/leads.html` → tableau
+   désactivé. Mobile : la bulle ne chevauche aucun bouton.
+
+Optionnel — décision de Matt : `patches/restored-footer-honesty.patch`
+(non inclus dans la surcouche) remplace la rangée de sceaux du pied de page
+(logos Visa/Mastercard, image-sceau eCOGRA, « Fair Play Certified »,
+« payouts reviewed by independent auditors », « SSL Secured ») par
+18+ / Responsible Gaming / « Required standard for any future referenced
+operator: eCOGRA — C4SINO is not an operator and holds no eCOGRA
+certification », et remplace « nous redirigeons les joueurs vers le site du
+casino concerné » par la réalité (aucune redirection active). Appliquer après
+les deux autres correctifs : `git apply patches/restored-footer-honesty.patch`
+dans la copie, puis reconstruire la surcouche.

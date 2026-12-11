@@ -1,0 +1,82 @@
+diff --git a/index.html b/index.html
+index bc363ca..7463e5e 100644
+--- a/index.html
++++ b/index.html
+@@ -7,6 +7,7 @@
+   <meta name="description" content="C4SINO offers 80 chances to become an instant millionaire for just $1. Official website. Claim your welcome bonus today." />
+   <link rel="preload" as="image" href="assets/hero-room.jpg" fetchpriority="high" />
+   <link rel="stylesheet" href="css/styles.css?v=20261204f" />
++  <link rel="stylesheet" href="css/overlay.css" />
+   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png" />
+   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+@@ -56,7 +57,7 @@
+   <div class="ubar">
+     <div class="ubar-inner">
+       <a href="signup.html">Forgot your account/password?</a>
+-      <span class="lang">🌐 English ▾</span>
++      <nav class="c4-lang" aria-label="Language selection"><a href="fr/" lang="fr">FR</a><a href="index.html" lang="en" aria-current="true">EN</a><a href="es/" lang="es">ES</a></nav>
+       <a href="signup.html" class="btn-login-sm">Login</a>
+     </div>
+   </div>
+@@ -370,5 +371,6 @@
+   <script src="js/wheel.js?v=20261204f" defer></script>
+   <script src="js/celebrate.js?v=20261204d" defer></script>
+   <script src="js/main.js?v=20261207a" defer></script>
++<a class="c4-help" href="en/responsible-gambling.html" aria-label="Help and responsible-gambling resources">?</a>
+ </body>
+ </html>
+diff --git a/signup.html b/signup.html
+index e18e88e..f7ee47e 100644
+--- a/signup.html
++++ b/signup.html
+@@ -6,6 +6,7 @@
+   <title>Registration unavailable — C4SINO</title>
+   <meta name="description" content="Registration is currently unavailable." />
+   <link rel="stylesheet" href="css/styles.css" />
++  <link rel="stylesheet" href="css/overlay.css" />
+   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png" />
+   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+@@ -21,6 +22,7 @@
+         <span class="word">C4<b>SINO</b></span>
+       </a>
+       <div class="nav-cta">
++        <nav class="c4-lang" aria-label="Language selection"><a href="fr/" lang="fr">FR</a><a href="index.html" lang="en" aria-current="true">EN</a><a href="es/" lang="es">ES</a></nav>
+         <a href="index.html" class="btn btn-ghost">← Back</a>
+       </div>
+     </div>
+@@ -37,5 +39,6 @@
+     </div>
+   </main>
+ 
++<a class="c4-help" href="en/responsible-gambling.html" aria-label="Help and responsible-gambling resources">?</a>
+ </body>
+ </html>
+diff --git a/welcome.html b/welcome.html
+index 0c79d29..49c9389 100644
+--- a/welcome.html
++++ b/welcome.html
+@@ -6,6 +6,7 @@
+   <title>Registration unavailable — C4SINO</title>
+   <meta name="description" content="Registration is currently unavailable." />
+   <link rel="stylesheet" href="css/styles.css?v=20261204b" />
++  <link rel="stylesheet" href="css/overlay.css" />
+   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png" />
+   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+@@ -21,6 +22,7 @@
+         <span class="word">C4<b>SINO</b></span>
+       </a>
+       <div class="nav-cta">
++        <nav class="c4-lang" aria-label="Language selection"><a href="fr/" lang="fr">FR</a><a href="index.html" lang="en" aria-current="true">EN</a><a href="es/" lang="es">ES</a></nav>
+         <a href="index.html" class="btn btn-ghost">Home</a>
+       </div>
+     </div>
+@@ -37,5 +39,6 @@
+     </div>
+   </main>
+ 
++<a class="c4-help" href="en/responsible-gambling.html" aria-label="Help and responsible-gambling resources">?</a>
+ </body>
+ </html>

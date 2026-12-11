@@ -1,0 +1,8 @@
+/* C4SINO - surcouche langue + aide (ajouts seulement, aucun style global) */
+.c4-lang{display:inline-flex;gap:6px;align-items:center;vertical-align:middle}
+.c4-lang a{color:#cfd8ea;text-decoration:none;font-weight:800;font-size:.78rem;letter-spacing:.06em;padding:3px 8px;border:1px solid rgba(207,216,234,.28);border-radius:999px}
+.c4-lang a:hover{color:#ffd76a;border-color:#ffd76a}
+.c4-lang a[aria-current="true"]{color:#ffd76a;border-color:#ffd76a}
+.c4-help{position:fixed;right:16px;bottom:16px;z-index:60;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:rgba(10,18,34,.92);border:1px solid #ffd76a;color:#ffd76a;font-weight:900;font-size:1.1rem;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.c4-help:hover{background:#15233d}
+@media(max-width:760px){.c4-help{width:42px;height:42px;right:12px;bottom:12px}}

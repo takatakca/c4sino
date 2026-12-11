@@ -7,7 +7,11 @@ import sys
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
-EXCLUDED = {".git", "node_modules", "dist"}
+# restored-additions/ est exclu : ces fichiers sont écrits pour la disposition
+# DU SERVEUR restauré (liens vers des pages qui n'existent que là) et sont
+# validés par scripts/build_restored_overlay.py + contrôle navigateur de
+# l'arbre fusionné, pas dans la disposition du dépôt.
+EXCLUDED = {".git", "node_modules", "dist", "restored-additions"}
 
 class PageParser(HTMLParser):
     def __init__(self):
