@@ -1,0 +1,21 @@
+PREUVE LIVE c4sino — 2026-12-11 15:28:09 UTC — base https://c4sino.ca
+FAIL /index.html  — marqueur absent: 'c4-lang'; marqueur absent: 'c4-help'; marqueur absent: 'css/overlay.css'; sha256 ab5cdd761bad… ≠ surcouche e839af1e4656…
+FAIL /signup.html  — marqueur absent: 'Registration unavailable'; marqueur absent: 'c4-lang'; marqueur absent: 'c4-help'; contenu interdit présent: '<form'; contenu interdit présent: '<input'; contenu interdit présent: '<script'; sha256 e1a25b7a73fc… ≠ surcouche 92aafed70617…
+FAIL /welcome.html  — marqueur absent: 'No account has been created'; marqueur absent: 'c4-help'; contenu interdit présent: '<script'; sha256 bba9c29aab6e… ≠ surcouche 666d592e6180…
+FAIL /fr/index.html  — HTTP 404
+FAIL /es/index.html  — HTTP 404
+FAIL /es/privacy.html  — HTTP 404
+FAIL /privacy.html  — marqueur absent: 'Pierre Lévesque'; marqueur absent: 'Loi 25'
+FAIL /en/privacy.html  — marqueur absent: 'Pierre Lévesque'; marqueur absent: 'Law 25'
+FAIL /responsible-gambling.html  — marqueur absent: 'lang-switch'; marqueur absent: 'help-bubble'
+FAIL /en/responsible-gambling.html  — marqueur absent: 'lang-switch'; marqueur absent: 'help-bubble'
+FAIL /terms.html  — marqueur absent: 'lang-switch'
+FAIL /en/terms.html  — marqueur absent: 'lang-switch'
+FAIL /affiliate-disclosure.html  — marqueur absent: 'lang-switch'
+FAIL /en/affiliate-disclosure.html  — marqueur absent: 'lang-switch'
+FAIL /en/index.html  — marqueur absent: 'url=../index.html'
+FAIL /leads.html  — marqueur absent: 'désactiv'; contenu interdit présent: '<script'
+FAIL /css/overlay.css  — HTTP 404
+FAIL /css/safety.css  — marqueur absent: '.lang-switch'; marqueur absent: '.help-bubble'
+INFO  pied de page : sceaux encore présents (Mastercard, Visa, ecogra, Fair Play, SSL Secured) — patches/restored-footer-honesty.patch non appliqué (décision Matt).
+RÉSULTAT : FAIL (18 routes) — la surcouche n'est PAS déployée (téléversement Mochahost = geste du propriétaire, DEPLOY.md).

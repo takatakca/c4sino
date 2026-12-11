@@ -106,3 +106,12 @@ certification », et remplace « nous redirigeons les joueurs vers le site du
 casino concerné » par la réalité (aucune redirection active). Appliquer après
 les deux autres correctifs : `git apply patches/restored-footer-honesty.patch`
 dans la copie, puis reconstruire la surcouche.
+
+### Preuve LIVE (après le téléversement)
+
+`python3 scripts/verify_live_overlay.py` — lecture seule : PASS = surcouche
+déployée et vérifiée LIVE (routes, marqueurs, SHA-256 des 3 pages corrigées) ;
+FAIL = liste exacte des manques. État pré-téléversement du 11 déc. consigné
+dans `dist/live-check-2026-12-11-pre-televersement.txt` (FAIL 18 routes,
+attendu). La ligne INFO indique si la rangée de sceaux du pied de page est
+encore présente (patch optionnel `restored-footer-honesty.patch`).
