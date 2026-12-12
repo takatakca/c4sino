@@ -27,56 +27,164 @@ index bc363ca..7463e5e 100644
  </body>
  </html>
 diff --git a/signup.html b/signup.html
-index e18e88e..f7ee47e 100644
+index e18e88e..c4f41df 100644
 --- a/signup.html
 +++ b/signup.html
-@@ -6,6 +6,7 @@
+@@ -5,37 +5,53 @@
+   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
    <title>Registration unavailable — C4SINO</title>
    <meta name="description" content="Registration is currently unavailable." />
-   <link rel="stylesheet" href="css/styles.css" />
+-  <link rel="stylesheet" href="css/styles.css" />
++  <link rel="stylesheet" href="css/safety.css" />
 +  <link rel="stylesheet" href="css/overlay.css" />
    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
    <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png" />
    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
-@@ -21,6 +22,7 @@
-         <span class="word">C4<b>SINO</b></span>
-       </a>
-       <div class="nav-cta">
-+        <nav class="c4-lang" aria-label="Language selection"><a href="fr/" lang="fr">FR</a><a href="index.html" lang="en" aria-current="true">EN</a><a href="es/" lang="es">ES</a></nav>
-         <a href="index.html" class="btn btn-ghost">← Back</a>
-       </div>
-     </div>
-@@ -37,5 +39,6 @@
-     </div>
+   <link rel="icon" href="assets/favicon.ico" sizes="any" />
+ </head>
+-<body>
+-  <div class="sky"></div><div class="stars"></div><div class="stars2"></div><div class="stars3"></div>
+-
+-  <header class="nav">
+-    <div class="wrap nav-inner">
+-      <a href="index.html" class="logo">
+-        <span class="mark">C4</span>
+-        <span class="word">C4<b>SINO</b></span>
+-      </a>
+-      <div class="nav-cta">
+-        <a href="index.html" class="btn btn-ghost">← Back</a>
+-      </div>
+-    </div>
++<body class="c4-closed">
++  <header class="site-header">
++    <a href="index.html" class="brand" aria-label="C4SINO home">
++      <img src="assets/logo-mark.png" width="44" height="44" alt=""> C4SINO
++    </a>
++    <nav class="c4-lang" aria-label="Language selection">
++      <a href="#fr" lang="fr">FR</a>
++      <a href="#en" lang="en">EN</a>
++      <a href="#es" lang="es">ES</a>
++    </nav>
+   </header>
+-
+-  <main class="auth-wrap">
+-    <div class="auth-card">
++  <main class="page-main">
++    <section id="en">
+       <h1>Registration unavailable</h1>
+       <p>No account has been created. We are not accepting registrations.</p>
+-      <p lang="fr">Les inscriptions sont fermées. Aucun compte n’a été créé.</p>
+-      <p lang="es">El registro está cerrado. No se ha creado ninguna cuenta.</p>
+-      <p><a href="en/privacy.html">Privacy</a> · <a href="en/responsible-gambling.html">Help</a></p>
+-      <a class="btn btn-ghost" href="index.html">Home / Accueil / Inicio</a>
+-    </div>
++      <nav aria-label="English resources">
++        <a href="en/privacy.html">Privacy</a>
++        <a href="en/responsible-gambling.html">Help</a>
++        <a href="index.html">Home</a>
++      </nav>
++    </section>
++    <section id="fr" lang="fr">
++      <h2>Inscription indisponible</h2>
++      <p>Les inscriptions sont fermées. Aucun compte n’a été créé.</p>
++      <nav aria-label="Ressources en français">
++        <a href="privacy.html">Confidentialité</a>
++        <a href="responsible-gambling.html">Aide</a>
++        <a href="fr/">Accueil</a>
++      </nav>
++    </section>
++    <section id="es" lang="es">
++      <h2>Registro no disponible</h2>
++      <p>El registro está cerrado. No se ha creado ninguna cuenta.</p>
++      <nav aria-label="Recursos en español">
++        <a href="es/privacy.html">Privacidad</a>
++        <a href="es/#recursos">Ayuda</a>
++        <a href="es/">Inicio</a>
++      </nav>
++    </section>
    </main>
- 
-+<a class="c4-help" href="en/responsible-gambling.html" aria-label="Help and responsible-gambling resources">?</a>
+-
++  <a class="c4-help" href="en/responsible-gambling.html" aria-label="Help · Aide · Ayuda">?</a>
  </body>
  </html>
 diff --git a/welcome.html b/welcome.html
-index 0c79d29..49c9389 100644
+index 0c79d29..c4f41df 100644
 --- a/welcome.html
 +++ b/welcome.html
-@@ -6,6 +6,7 @@
+@@ -5,37 +5,53 @@
+   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
    <title>Registration unavailable — C4SINO</title>
    <meta name="description" content="Registration is currently unavailable." />
-   <link rel="stylesheet" href="css/styles.css?v=20261204b" />
+-  <link rel="stylesheet" href="css/styles.css?v=20261204b" />
++  <link rel="stylesheet" href="css/safety.css" />
 +  <link rel="stylesheet" href="css/overlay.css" />
    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
    <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png" />
    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
-@@ -21,6 +22,7 @@
-         <span class="word">C4<b>SINO</b></span>
-       </a>
-       <div class="nav-cta">
-+        <nav class="c4-lang" aria-label="Language selection"><a href="fr/" lang="fr">FR</a><a href="index.html" lang="en" aria-current="true">EN</a><a href="es/" lang="es">ES</a></nav>
-         <a href="index.html" class="btn btn-ghost">Home</a>
-       </div>
-     </div>
-@@ -37,5 +39,6 @@
-     </div>
+   <link rel="icon" href="assets/favicon.ico" sizes="any" />
+ </head>
+-<body>
+-  <div class="sky"></div><div class="stars"></div><div class="stars2"></div><div class="stars3"></div>
+-
+-  <header class="nav">
+-    <div class="wrap nav-inner">
+-      <a href="index.html" class="logo">
+-        <span class="mark">C4</span>
+-        <span class="word">C4<b>SINO</b></span>
+-      </a>
+-      <div class="nav-cta">
+-        <a href="index.html" class="btn btn-ghost">Home</a>
+-      </div>
+-    </div>
++<body class="c4-closed">
++  <header class="site-header">
++    <a href="index.html" class="brand" aria-label="C4SINO home">
++      <img src="assets/logo-mark.png" width="44" height="44" alt=""> C4SINO
++    </a>
++    <nav class="c4-lang" aria-label="Language selection">
++      <a href="#fr" lang="fr">FR</a>
++      <a href="#en" lang="en">EN</a>
++      <a href="#es" lang="es">ES</a>
++    </nav>
+   </header>
+-
+-  <main class="welcome-wrap">
+-    <div class="welcome-card">
++  <main class="page-main">
++    <section id="en">
+       <h1>Registration unavailable</h1>
+       <p>No account has been created. We are not accepting registrations.</p>
+-      <p lang="fr">Les inscriptions sont fermées. Aucun compte n’a été créé.</p>
+-      <p lang="es">El registro está cerrado. No se ha creado ninguna cuenta.</p>
+-      <p><a href="en/privacy.html">Privacy</a> · <a href="en/responsible-gambling.html">Help</a></p>
+-      <a class="btn btn-ghost" href="index.html">Home / Accueil / Inicio</a>
+-    </div>
++      <nav aria-label="English resources">
++        <a href="en/privacy.html">Privacy</a>
++        <a href="en/responsible-gambling.html">Help</a>
++        <a href="index.html">Home</a>
++      </nav>
++    </section>
++    <section id="fr" lang="fr">
++      <h2>Inscription indisponible</h2>
++      <p>Les inscriptions sont fermées. Aucun compte n’a été créé.</p>
++      <nav aria-label="Ressources en français">
++        <a href="privacy.html">Confidentialité</a>
++        <a href="responsible-gambling.html">Aide</a>
++        <a href="fr/">Accueil</a>
++      </nav>
++    </section>
++    <section id="es" lang="es">
++      <h2>Registro no disponible</h2>
++      <p>El registro está cerrado. No se ha creado ninguna cuenta.</p>
++      <nav aria-label="Recursos en español">
++        <a href="es/privacy.html">Privacidad</a>
++        <a href="es/#recursos">Ayuda</a>
++        <a href="es/">Inicio</a>
++      </nav>
++    </section>
    </main>
- 
-+<a class="c4-help" href="en/responsible-gambling.html" aria-label="Help and responsible-gambling resources">?</a>
+-
++  <a class="c4-help" href="en/responsible-gambling.html" aria-label="Help · Aide · Ayuda">?</a>
  </body>
  </html>
