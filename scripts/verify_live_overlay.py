@@ -2,7 +2,7 @@
 """Preuve LIVE de la surcouche sur https://c4sino.ca — une commande.
 
 Vérifie en production, en lecture seule :
-- que les 3 pages corrigées servies correspondent EXACTEMENT aux fichiers de
+- que les 18 fichiers servis correspondent EXACTEMENT aux fichiers de
   dist/c4sino-restored-overlay.sha256sums.txt (SHA-256) ;
 - que chaque route de la surcouche répond 200 avec ses marqueurs attendus
   (sélecteur FR/EN/ES, bulle d'aide, « Registration unavailable », « No
@@ -26,7 +26,6 @@ import datetime
 import hashlib
 import pathlib
 import re
-import sys
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -54,13 +53,27 @@ CHECKS: dict[str, tuple[list[str], list[str]]] = {
     "css/safety.css": ([".lang-switch", ".help-bubble"], []),
 }
 
-HASHED = ("index.html", "signup.html", "welcome.html")
+def load_manifest(path: pathlib.Path) -> dict[str, str]:
+    expected = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        match = re.fullmatch(r"([0-9a-f]{64})  (.+)", line)
+        if not match:
+            raise ValueError("malformed manifest entry")
+        digest, route = match.groups()
+        if route not in CHECKS or route in expected:
+            raise ValueError(f"unexpected or duplicate route: {route}")
+        expected[route] = digest
+    if set(expected) != set(CHECKS) or len(expected) != 18:
+        raise ValueError("manifest must contain exactly the 18 expected routes")
+    return expected
 
 
 def fetch(url: str) -> tuple[int, bytes]:
     req = urllib.request.Request(url, headers={"User-Agent": "c4sino-live-proof/1.0"})
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
+            if r.geturl() != url:
+                return 0, b"redirect: origin route not verified"
             return r.getcode(), r.read()
     except urllib.error.HTTPError as e:
         return e.code, e.read() if e.fp else b""
@@ -75,12 +88,14 @@ def main() -> int:
     args = ap.parse_args()
     base = args.base.rstrip("/")
 
-    expected: dict[str, str] = {}
-    if SUMS.is_file():
-        for line in SUMS.read_text(encoding="utf-8").splitlines():
-            m = re.match(r"([0-9a-f]{64})\s+(.+)", line.strip())
-            if m:
-                expected[m.group(2)] = m.group(1)
+    try:
+        expected = load_manifest(SUMS)
+    except (OSError, ValueError) as exc:
+        report = f"FAIL manifest: {exc}\n"
+        print(report, end="")
+        if args.out:
+            pathlib.Path(args.out).write_text(report, encoding="utf-8")
+        return 1
 
     lines: list[str] = []
     now = datetime.datetime.now(datetime.timezone.utc)
@@ -101,9 +116,9 @@ def main() -> int:
                 if n not in text:
                     problems.append(f"marqueur absent: {n!r}")
             for f in forbid:
-                if f in text:
+                if f.lower() in text.lower():
                     problems.append(f"contenu interdit présent: {f!r}")
-            if route in HASHED and expected.get(route):
+            if route in expected:
                 got = hashlib.sha256(body).hexdigest()
                 if got != expected[route]:
                     problems.append(f"sha256 {got[:12]}… ≠ surcouche {expected[route][:12]}…")
@@ -125,10 +140,10 @@ def main() -> int:
             lines.append("INFO  pied de page : sceaux retirés (restored-footer-honesty.patch appliqué).")
 
     if failures == 0:
-        lines.append("RÉSULTAT : PASS — surcouche déployée et vérifiée LIVE.")
+        lines.append("RÉSULTAT : PASS — 18 empreintes vérifiées " + ("LIVE." if base == "https://c4sino.ca" else "sur la cible de test uniquement."))
     elif missing_overlay >= 3:
-        lines.append(f"RÉSULTAT : FAIL ({failures} routes) — la surcouche n'est PAS déployée "
-                     "(téléversement Mochahost = geste du propriétaire, DEPLOY.md).")
+        lines.append(f"RÉSULTAT : FAIL ({failures} routes) — preuve de surcouche non acquise; "
+                     "état de l’origine non certifié.")
     else:
         lines.append(f"RÉSULTAT : FAIL ({failures} routes) — déploiement partiel ou divergent : "
                      "STOP, reconstruire avec build_restored_overlay.py sur une copie fraîche du serveur.")
