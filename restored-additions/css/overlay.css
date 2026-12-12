@@ -6,3 +6,45 @@
 .c4-help{position:fixed;right:16px;bottom:16px;z-index:60;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:rgba(10,18,34,.92);border:1px solid #ffd76a;color:#ffd76a;font-weight:900;font-size:1.1rem;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.5)}
 .c4-help:hover{background:#15233d}
 @media(max-width:760px){.c4-help{width:42px;height:42px;right:12px;bottom:12px}}
+
+/* Inscription fermée et confirmation, sans dépendance aux styles du formulaire. */
+.c4-closed .site-header {
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+}
+.c4-closed .brand {
+  gap: 6px;
+  font-size: 1rem;
+  letter-spacing: .04em;
+}
+.c4-closed .page-main {
+  max-width: 720px;
+  padding: 16px 20px 84px;
+}
+.c4-closed section {
+  padding: 18px 0;
+  scroll-margin-top: 12px;
+}
+.c4-closed section + section {
+  border-top: 1px solid var(--line);
+}
+.c4-closed section:target {
+  border-left: 3px solid var(--gold);
+  padding-left: 14px;
+}
+.c4-closed h1, .c4-closed h2 {
+  font-size: clamp(1.25rem, 4vw, 1.65rem);
+  line-height: 1.25;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.c4-closed p { color: var(--muted); margin: 8px 0; }
+.c4-closed nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.c4-closed .c4-lang a { min-width: 44px; justify-content: center; }
+.c4-closed section nav { margin-right: 48px; gap: 0 16px; }
