@@ -21,6 +21,8 @@ jobs:
         run: python scripts/validate_site.py
       - name: Test fail-closed LIVE manifest validation
         run: python -m unittest discover -s tests -v
+      - name: Verify restored overlay archive without network
+        run: python scripts/verify_live_overlay.py --archive-only
       - name: Rebuild and check the versioned package
         run: |
           python scripts/build_package.py
