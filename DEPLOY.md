@@ -98,6 +98,24 @@ python3 scripts/verify_live_overlay.py --archive-only
 
 Toute erreur impose STOP. Le propriétaire vérifie la racine, les empreintes de la copie restaurée, les fichiers existants et absents, ainsi que la sauvegarde et le retour arrière avant toute écriture. Ne jamais remplacer la racine restaurée par le ZIP informationnel.
 
+### Comparaison facultative avec la copie de départ du 12 décembre
+
+Pour la surcouche `35ddbee3`, utiliser le manifeste CSV du suivi C4SINO du
+12 décembre et une copie locale complète de la racine restaurée. Avec Python
+3.11 ou plus récent, depuis la racine du dépôt, exécuter en lecture seule
+
+```bash
+python3 -B scripts/check_overlay_copy.py --copy /chemin/copie-locale --csv /chemin/C4SINO-35ddbee3-manifeste-cible.csv
+```
+
+Le contrôle vérifie le CSV et l’archive, compare les 14 fichiers attendus et
+vérifie que les quatre chemins d’ajout sont absents de la copie. Il signale les
+écarts et les liens symboliques dans les chemins ciblés. Une copie partielle
+pourrait masquer un fichier existant. Vérifier aussi l’inventaire de la racine
+réelle et la sauvegarde privée avant une publication autorisée.
+Le résultat concerne la copie de départ. Après publication, utiliser la preuve
+publique ci-dessous.
+
 ### Preuve publique après publication autorisée
 
 ```bash
