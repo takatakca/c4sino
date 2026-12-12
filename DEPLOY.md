@@ -82,38 +82,26 @@ Contenu :
 - Ajouts : `css/overlay.css`, `fr/index.html`, `es/index.html`,
   `es/privacy.html`.
 
-Procédure (geste du propriétaire) :
+## Protocole de publication — décision propriétaire obligatoire
 
-1. Vérifier que `index.html`, `signup.html`, `welcome.html` du serveur
-   correspondent encore aux empreintes de la table « Correctif ciblé »
-   ci-dessus. En cas d'écart, STOP : reconstruire avec
-   `python3 scripts/build_restored_overlay.py --restored <copie-du-serveur>`
-   (le script refuse toute copie divergente).
-2. Extraire `c4sino-restored-overlay.zip` à la racine (écrase uniquement les
-   fichiers listés).
-3. Vérifier : `/` (sélecteur FR·EN·ES dans la barre du haut, bulle « ? » en
-   bas à droite), `/fr/`, `/es/`, `/es/privacy.html`, `/privacy.html`
-   (Pierre Lévesque), `/signup.html` → « Registration unavailable » sans
-   formulaire, `/welcome.html` → « No account has been created »,
-   `/en/index.html` → redirige vers l'accueil, `/leads.html` → tableau
-   désactivé. Mobile : la bulle ne chevauche aucun bouton.
+Le dossier [décisions et protocole](docs/overlay-proof-2026-12-12.md) fait foi pour les gates D1-D5, les sauvegardes privées, la procédure de retour arrière, les preuves et les critères STOP. Aucun téléversement, merge ou changement d'hébergement sans autorisation explicite. Le ZIP historique est validé techniquement, pas juridiquement. Le constructeur actuel n'applique pas le patch facultatif du pied de page; un candidat modifié nécessite reconstruction, manifestes et CI propres. Ne pas modifier les empreintes pour accepter une divergence.
 
-Optionnel — décision de Matt : `patches/restored-footer-honesty.patch`
-(non inclus dans la surcouche) remplace la rangée de sceaux du pied de page
-(logos Visa/Mastercard, image-sceau eCOGRA, « Fair Play Certified »,
-« payouts reviewed by independent auditors », « SSL Secured ») par
-18+ / Responsible Gaming / « Required standard for any future referenced
-operator: eCOGRA — C4SINO is not an operator and holds no eCOGRA
-certification », et remplace « nous redirigeons les joueurs vers le site du
-casino concerné » par la réalité (aucune redirection active). Appliquer après
-les deux autres correctifs : `git apply patches/restored-footer-honesty.patch`
-dans la copie, puis reconstruire la surcouche.
+### Précontrôle hors production
 
-### Preuve LIVE (après le téléversement)
+Depuis le checkout exact du candidat approuvé :
 
-`python3 scripts/verify_live_overlay.py` — lecture seule : PASS = surcouche
-déployée et vérifiée LIVE (routes, marqueurs, SHA-256 des 3 pages corrigées) ;
-FAIL = liste exacte des manques. État pré-téléversement du 11 déc. consigné
-dans `dist/live-check-2026-12-11-pre-televersement.txt` (FAIL 18 routes,
-attendu). La ligne INFO indique si la rangée de sceaux du pied de page est
-encore présente (patch optionnel `restored-footer-honesty.patch`).
+```bash
+python3 -m unittest discover -s tests -v
+python3 scripts/verify_live_overlay.py --archive-only
+(cd dist && sha256sum -c c4sino-restored-overlay.zip.sha256)
+```
+
+Toute erreur impose STOP. Le propriétaire vérifie la racine, les empreintes de la copie restaurée, les fichiers existants et absents, ainsi que la sauvegarde et le retour arrière avant toute écriture. Ne jamais remplacer la racine restaurée par le ZIP informationnel.
+
+### Preuve publique après publication autorisée
+
+```bash
+python3 scripts/verify_live_overlay.py --base https://c4sino.ca --out live-proof.txt
+```
+
+Pour le candidat actuel : 22/22 chemins publics (18 fichiers + quatre alias), HTTP 200, SHA-256 exact, marqueurs attendus, aucun défi anti-robot ni redirection HTTP, retour 0. La page EN utilise un meta refresh, distinct d'une redirection HTTP. PASS démontre l'identité publique des octets seulement, pas la conformité ni tous les comportements runtime. Toute divergence, interstitiel ou erreur réseau interdit la certification; aucune exception silencieuse. Vérifier ensuite les parcours non transactionnels et les gates de conformité, sans données réelles. Conserver rapport, SHA, date UTC et CI dans GitHub et Drive. Le contrôle historique du 11 décembre reste dans dist/live-check-2026-12-11-pre-televersement.txt.

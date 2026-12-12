@@ -1,24 +1,5 @@
 #!/usr/bin/env python3
-"""Preuve LIVE de la surcouche sur https://c4sino.ca — une commande.
-
-Vérifie en production, en lecture seule :
-- que les 3 pages corrigées servies correspondent EXACTEMENT aux fichiers de
-  dist/c4sino-restored-overlay.sha256sums.txt (SHA-256) ;
-- que chaque route de la surcouche répond 200 avec ses marqueurs attendus
-  (sélecteur FR/EN/ES, bulle d'aide, « Registration unavailable », « No
-  account has been created », « Pierre Lévesque », redirection en/, etc.) ;
-- que l'accueil reste celui du propriétaire (« C4SINO™ ») : surcouche
-  PAR-DESSUS, jamais remplacement.
-
-AVANT téléversement, le rapport dit précisément ce qui manque (état FAIL
-attendu). APRÈS téléversement par le propriétaire, PASS = preuve LIVE.
-Signale aussi, à titre informatif, si la rangée de sceaux du pied de page
-(Visa/Mastercard/eCOGRA…) est encore présente (patch optionnel
-restored-footer-honesty.patch, décision Matt).
-
-Usage : python3 scripts/verify_live_overlay.py [--base https://c4sino.ca] [--out fichier.txt]
-Code retour 0 = PASS, 1 = FAIL. Aucune écriture distante, aucun envoi.
-"""
+"""Read-only overlay byte proof. Offline archive validation is mandatory before any HTTP checks."""
 from __future__ import annotations
 
 import argparse
@@ -26,11 +7,17 @@ import datetime
 import hashlib
 import pathlib
 import re
-import sys
 import urllib.request
+import urllib.error
+import zipfile
+import stat
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SUMS = ROOT / "dist" / "c4sino-restored-overlay.sha256sums.txt"
+ARCHIVE = ROOT / "dist" / "c4sino-restored-overlay.zip"
+ARCHIVE_SUM = ROOT / "dist" / "c4sino-restored-overlay.zip.sha256"
+PRODUCTION = "https://c4sino.ca"
+ALIASES = {"/": "index.html", "/fr/": "fr/index.html", "/es/": "es/index.html", "/en/": "en/index.html"}
 
 # route -> (marqueurs attendus [tous requis], interdits [aucun toléré])
 CHECKS: dict[str, tuple[list[str], list[str]]] = {
@@ -54,90 +41,133 @@ CHECKS: dict[str, tuple[list[str], list[str]]] = {
     "css/safety.css": ([".lang-switch", ".help-bubble"], []),
 }
 
-HASHED = ("index.html", "signup.html", "welcome.html")
+def load_manifest(path: pathlib.Path) -> dict[str, str]:
+    expected = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        match = re.fullmatch(r"([0-9a-f]{64})  (.+)", line)
+        if not match:
+            raise ValueError("malformed manifest entry")
+        digest, route = match.groups()
+        if route not in CHECKS or route in expected:
+            raise ValueError(f"unexpected or duplicate route: {route}")
+        expected[route] = digest
+    if set(expected) != set(CHECKS) or len(expected) != 18:
+        raise ValueError("manifest must contain exactly the 18 expected routes")
+    return expected
+
+
+def check_body(route: str, body: bytes, expected: dict[str, str]) -> list[str]:
+    need, forbid = CHECKS[route]
+    text = body.decode("utf-8", errors="replace")
+    errors = []
+    if hashlib.sha256(body).hexdigest() != expected[route]:
+        errors.append("SHA-256 mismatch")
+    errors.extend(f"missing marker {n!r}" for n in need if n not in text)
+    errors.extend(f"forbidden marker {n!r}" for n in forbid if n.lower() in text.lower())
+    if "one moment, please" in text.lower() or "checking your browser" in text.lower():
+        errors.append("possible anti-bot challenge")
+    return errors
+
+
+def verify_archive(archive: pathlib.Path, checksum: pathlib.Path,
+                   manifest: pathlib.Path, source_root: pathlib.Path | None = None) -> dict[str, str]:
+    """Verify the exact archive, inventory, bytes, and optionally the 15 source additions."""
+    expected = load_manifest(manifest)
+    match = re.fullmatch(r"([0-9a-f]{64})  c4sino-restored-overlay\.zip\n?", checksum.read_text(encoding="utf-8"))
+    if not match or hashlib.sha256(archive.read_bytes()).hexdigest() != match.group(1):
+        raise ValueError("archive SHA-256 mismatch or invalid checksum file")
+    with zipfile.ZipFile(archive) as z:
+        entries = z.infolist()
+        names = [i.filename for i in entries]
+        if len(names) != 18 or set(names) != set(CHECKS):
+            raise ValueError("ZIP must contain exactly the 18 distinct allowed paths")
+        for info in entries:
+            mode = stat.S_IFMT(info.external_attr >> 16)
+            if info.is_dir() or mode not in (0, stat.S_IFREG) or info.flag_bits & 1:
+                raise ValueError(f"invalid ZIP member: {info.filename}")
+            if info.file_size > 2_000_000:
+                raise ValueError(f"oversized ZIP member: {info.filename}")
+            body = z.read(info)
+            errors = check_body(info.filename, body, expected)
+            if errors:
+                raise ValueError(f"{info.filename}: {', '.join(errors)}")
+            if source_root is not None and info.filename not in ("index.html", "signup.html", "welcome.html"):
+                source = source_root / "restored-additions" / info.filename
+                if source.read_bytes() != body:
+                    raise ValueError(f"source differs from ZIP: {info.filename}")
+    return expected
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
 
 
 def fetch(url: str) -> tuple[int, bytes]:
-    req = urllib.request.Request(url, headers={"User-Agent": "c4sino-live-proof/1.0"})
+    req = urllib.request.Request(url, headers={
+        "User-Agent": "c4sino-live-proof/2.0",
+        "Accept-Encoding": "identity",
+        "Cache-Control": "no-cache",
+    })
     try:
-        with urllib.request.urlopen(req, timeout=30) as r:
-            return r.getcode(), r.read()
-    except urllib.error.HTTPError as e:
-        return e.code, e.read() if e.fp else b""
-    except Exception as e:  # réseau
-        return 0, str(e).encode()
+        with urllib.request.build_opener(NoRedirect()).open(req, timeout=20) as r:
+            if r.geturl() != url or r.headers.get("Content-Encoding", "identity").lower() != "identity":
+                return 0, b"unverified response"
+            return r.getcode(), r.read(2_000_001)
+    except urllib.error.HTTPError as exc:
+        return exc.code, b""
+    except Exception:
+        return 0, b""
+
+
+def verify_routes(base: str, expected: dict[str, str], getter=fetch) -> tuple[list[str], int]:
+    if len(expected) != 18 or set(expected) != set(CHECKS):
+        raise ValueError("incomplete route inventory")
+    lines = []
+    failures = 0
+    routes = {"/" + route: route for route in CHECKS}
+    routes.update(ALIASES)
+    for path, route in routes.items():
+        status, body = getter(base + path)
+        errors = [f"HTTP {status} (origin not verified)"] if status != 200 else check_body(route, body, expected)
+        if len(body) > 2_000_000:
+            errors.append("response too large")
+        failures += bool(errors)
+        lines.append(("FAIL " if errors else "OK   ") + path + (" — " + "; ".join(errors) if errors else ""))
+    return lines, failures
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--base", default="https://c4sino.ca")
+    ap.add_argument("--base", default=PRODUCTION)
     ap.add_argument("--out")
+    ap.add_argument("--archive-only", action="store_true")
     args = ap.parse_args()
     base = args.base.rstrip("/")
-
-    expected: dict[str, str] = {}
-    if SUMS.is_file():
-        for line in SUMS.read_text(encoding="utf-8").splitlines():
-            m = re.match(r"([0-9a-f]{64})\s+(.+)", line.strip())
-            if m:
-                expected[m.group(2)] = m.group(1)
-
-    lines: list[str] = []
-    now = datetime.datetime.now(datetime.timezone.utc)
-    lines.append(f"PREUVE LIVE c4sino — {now:%Y-%m-%d %H:%M:%S} UTC — base {base}")
-    failures = 0
-    missing_overlay = 0
-
-    for route, (need, forbid) in CHECKS.items():
-        code, body = fetch(f"{base}/{route}")
-        text = body.decode("utf-8", errors="replace")
-        problems: list[str] = []
-        if code != 200:
-            problems.append(f"HTTP {code}")
-            if code == 404:
-                missing_overlay += 1
+    lines = [f"Overlay proof — {datetime.datetime.now(datetime.timezone.utc).isoformat()} — {base}"]
+    failures = 1
+    try:
+        expected = verify_archive(ARCHIVE, ARCHIVE_SUM, SUMS, ROOT)
+        lines.append("PASS archive: exact 18 paths, 18 SHA-256, 15 source additions.")
+        if args.archive_only:
+            failures = 0
+            lines.append("OFFLINE ONLY — no production proof.")
         else:
-            for n in need:
-                if n not in text:
-                    problems.append(f"marqueur absent: {n!r}")
-            for f in forbid:
-                if f in text:
-                    problems.append(f"contenu interdit présent: {f!r}")
-            if route in HASHED and expected.get(route):
-                got = hashlib.sha256(body).hexdigest()
-                if got != expected[route]:
-                    problems.append(f"sha256 {got[:12]}… ≠ surcouche {expected[route][:12]}…")
-                    missing_overlay += 1
-        status = "OK " if not problems else "FAIL"
-        if problems:
-            failures += 1
-        lines.append(f"{status} /{route}" + ("" if not problems else "  — " + "; ".join(problems)))
-
-    # informatif : sceaux du pied de page (patch optionnel non appliqué ?)
-    code, body = fetch(f"{base}/index.html")
-    if code == 200:
-        t = body.decode("utf-8", errors="replace")
-        seals = [s for s in ("Mastercard", "Visa", "ecogra", "Fair Play", "SSL Secured") if s.lower() in t.lower()]
-        if seals:
-            lines.append(f"INFO  pied de page : sceaux encore présents ({', '.join(seals)}) — "
-                         "patches/restored-footer-honesty.patch non appliqué (décision Matt).")
-        else:
-            lines.append("INFO  pied de page : sceaux retirés (restored-footer-honesty.patch appliqué).")
-
-    if failures == 0:
-        lines.append("RÉSULTAT : PASS — surcouche déployée et vérifiée LIVE.")
-    elif missing_overlay >= 3:
-        lines.append(f"RÉSULTAT : FAIL ({failures} routes) — la surcouche n'est PAS déployée "
-                     "(téléversement Mochahost = geste du propriétaire, DEPLOY.md).")
-    else:
-        lines.append(f"RÉSULTAT : FAIL ({failures} routes) — déploiement partiel ou divergent : "
-                     "STOP, reconstruire avec build_restored_overlay.py sur une copie fraîche du serveur.")
-
+            routes, failures = verify_routes(base, expected)
+            lines.extend(routes)
+            if failures:
+                lines.append(f"FAIL {failures}/22 HTTP paths; origin not certified.")
+            else:
+                scope = "production public byte identity" if base == PRODUCTION else "test target only"
+                lines.append(f"PASS 22/22 paths (18 files + 4 aliases): {scope}.")
+                lines.append("Not a legal, privacy, commercial or full runtime certification.")
+    except (OSError, ValueError, RuntimeError, zipfile.BadZipFile, NotImplementedError) as exc:
+        lines.append(f"FAIL preflight: {exc}")
     report = "\n".join(lines) + "\n"
     print(report, end="")
     if args.out:
         pathlib.Path(args.out).write_text(report, encoding="utf-8")
-    return 0 if failures == 0 else 1
+    return int(bool(failures))
 
 
 if __name__ == "__main__":
