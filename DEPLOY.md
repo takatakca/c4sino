@@ -98,7 +98,7 @@ python3 scripts/verify_live_overlay.py --archive-only
 
 Toute erreur impose STOP. Le propriétaire vérifie la racine, les empreintes de la copie restaurée, les fichiers existants et absents, ainsi que la sauvegarde et le retour arrière avant toute écriture. Ne jamais remplacer la racine restaurée par le ZIP informationnel.
 
-### Comparaison facultative avec la copie de départ du 12 décembre
+### Vérifier une copie locale avant ou après correction
 
 Pour la surcouche `35ddbee3`, utiliser le manifeste CSV du suivi C4SINO du
 12 décembre et une copie locale complète de la racine restaurée. Avec Python
@@ -108,18 +108,38 @@ Pour la surcouche `35ddbee3`, utiliser le manifeste CSV du suivi C4SINO du
 python3 -B scripts/check_overlay_copy.py --copy /chemin/copie-locale --csv /chemin/C4SINO-35ddbee3-manifeste-cible.csv
 ```
 
-Le contrôle vérifie le CSV et l’archive, compare les 14 fichiers attendus et
-vérifie que les quatre chemins d’ajout sont absents de la copie. Il signale les
-écarts et les liens symboliques dans les chemins ciblés. Une copie partielle
-pourrait masquer un fichier existant. Vérifier aussi l’inventaire de la racine
-réelle et la sauvegarde privée avant une publication autorisée.
-Le résultat concerne la copie de départ. Après publication, utiliser la preuve
-publique ci-dessous.
+Par défaut, le contrôle attend les 14 originaux et l’absence des quatre
+ajouts (`--expect baseline`). Ce mode convient aussi après un essai de
+restauration hors production. Si la copie a déjà reçu la surcouche, vérifier
+les 18 fichiers corrigés avec la commande suivante.
+
+```bash
+python3 -B scripts/check_overlay_copy.py --copy /chemin/copie-locale --csv /chemin/C4SINO-35ddbee3-manifeste-cible.csv --expect candidate
+```
+
+Les deux modes vérifient le CSV, le ZIP et les empreintes avant de comparer
+la copie. Le code de sortie 0 confirme uniquement l’état demandé.
+
+| Départ | Candidat | Décision pour cette copie |
+| --- | --- | --- |
+| Réussi | Échec | Les 14 originaux sont présents et les quatre ajouts absents. L’autorisation reste nécessaire. |
+| Échec | Réussi | Les 18 fichiers sont déjà corrigés. Ne pas les écraser à nouveau. |
+| Échec | Échec | Arrêter et examiner les écarts signalés, les fichiers manquants et les erreurs de lecture. |
+
+Une copie partielle peut masquer un fichier existant. Les fichiers hors
+manifeste ne sont pas contrôlés. Vérifier l’inventaire de la racine réelle
+et la sauvegarde privée. Après publication autorisée, utiliser la preuve
+publique ci-dessous sur les deux domaines.
 
 ### Preuve publique après publication autorisée
 
 ```bash
 python3 scripts/verify_live_overlay.py --base https://c4sino.ca --out live-proof.txt
+python3 scripts/verify_live_overlay.py --base https://www.c4sino.ca --out live-proof-www.txt
 ```
+
+Le vérificateur réserve la mention `production public byte identity` au
+domaine sans www. Pour www, il affiche `test target only` même si les
+22 comparaisons réussissent. Conserver les deux rapports distincts.
 
 Pour le candidat actuel : 22/22 chemins publics (18 fichiers + quatre alias), HTTP 200, SHA-256 exact, marqueurs attendus, aucun défi anti-robot ni redirection HTTP, retour 0. La page EN utilise un meta refresh, distinct d'une redirection HTTP. PASS démontre l'identité publique des octets seulement, pas la conformité ni tous les comportements runtime. Toute divergence, interstitiel ou erreur réseau interdit la certification; aucune exception silencieuse. Vérifier ensuite les parcours non transactionnels et les gates de conformité, sans données réelles. Conserver rapport, SHA, date UTC et CI dans GitHub et Drive. Le contrôle historique du 11 décembre reste dans dist/live-check-2026-12-11-pre-televersement.txt.

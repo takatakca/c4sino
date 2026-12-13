@@ -1,9 +1,12 @@
+from contextlib import redirect_stdout
 import hashlib
+import io
 from pathlib import Path
 import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import check_overlay_copy as check
@@ -46,20 +49,119 @@ class CopyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Unexpected CSV"):
             check.read_baseline(self.original)
 
-    def test_manifest_binds_the_archive_with_either_line_ending(self):
+
+class ManifestTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.manifest = Path(directory.name) / "copy.csv"
+        self.root = Path(directory.name) / "site"
+        self.root.mkdir()
         overlay = check.overlay
         target = overlay.load_manifest(overlay.SUMS)
         checksum = hashlib.sha256(overlay.ARCHIVE.read_bytes()).hexdigest()
-        lines = ["Chemin relatif,SHA-256 cible,SHA-256 ZIP,HTTP avant,SHA-256 public avant"]
+        self.lines = ["Chemin relatif,SHA-256 cible,SHA-256 ZIP,HTTP avant,SHA-256 public avant"]
+        self.before = {}
+        additions = {"css/overlay.css", "fr/index.html", "es/index.html", "es/privacy.html"}
         for name, digest in target.items():
-            lines.append(f"{name},{digest},{checksum},404,")
-        text = "\n".join(lines) + "\n"
-        canonical = text.replace("\n", "\r\n").encode("utf-8-sig")
-        manifest = self.root / "copy.csv"
-        with patch.object(check, "MANIFEST_SHA256", hashlib.sha256(canonical).hexdigest()):
-            for data in (canonical, text.encode()):
-                manifest.write_bytes(data)
-                self.assertEqual(check.read_baseline(manifest), dict.fromkeys(target))
-            manifest.write_bytes(canonical.replace(b"404", b"200"))
-            with self.assertRaisesRegex(ValueError, "Unexpected CSV"):
-                check.read_baseline(manifest)
+            if name in additions:
+                self.before[name] = None
+                suffix = "404,"
+            else:
+                body = f"original {name}".encode()
+                self.write(name, body)
+                self.before[name] = hashlib.sha256(body).hexdigest()
+                suffix = f"200,{self.before[name]}"
+            self.lines.append(f"{name},{digest},{checksum},{suffix}")
+        self.pin_fixture(self.lines)
+
+    def write(self, name, body):
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(body)
+
+    def pin_fixture(self, lines):
+        # Synthetic originals only. The real Drive export stays outside the repository.
+        data = ("\r\n".join(lines) + "\r\n").encode("utf-8-sig")
+        self.manifest.write_bytes(data)
+        self.enterContext(patch.object(check, "MANIFEST_SHA256", hashlib.sha256(data).hexdigest()))
+
+    def invoke(self, *flags):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            result = check.main(["--copy", str(self.root), "--csv", str(self.manifest), *flags])
+        return result, out.getvalue()
+
+    def snapshot(self):
+        return {p: p.read_bytes() if p.is_file() else None for p in self.root.rglob("*")}
+
+    def test_manifest_binds_the_archive_with_either_line_ending(self):
+        self.assertEqual(check.read_baseline(self.manifest), self.before)
+        self.manifest.write_bytes(("\n".join(self.lines) + "\n").encode())
+        self.assertEqual(check.read_baseline(self.manifest), self.before)
+        self.manifest.write_bytes(self.manifest.read_bytes() + b"\n")
+        for mode in ("baseline", "candidate"):
+            self.assertEqual(self.invoke("--expect", mode)[0], 1)
+
+    def test_reject_inconsistent_inventory_even_if_digest_matches(self):
+        original = next(line for line in self.lines if line.startswith("signup.html,"))
+        addition = next(line for line in self.lines if line.startswith("es/index.html,"))
+        for old, new in [
+            (original, original.replace(",200,", ",503,")),
+            (original, original.split(",200,")[0] + ",404,"),
+            (original, original[:-1]),
+            (addition, addition + "0" * 64),
+            (addition, addition.replace(",404,", ",200,") + "0" * 64),
+            (original, original.replace("signup.html,", "signup.html,0")),
+        ]:
+            with self.subTest(row=new):
+                self.pin_fixture([new if line == old else line for line in self.lines])
+                with self.assertRaises(ValueError):
+                    check.read_manifest(self.manifest)
+        for rows in (self.lines + [original], self.lines[:-1]):
+            self.pin_fixture(rows)
+            with self.assertRaises(ValueError):
+                check.read_manifest(self.manifest)
+
+    def test_candidate_requires_matching_zip_even_on_complete_copy(self):
+        with zipfile.ZipFile(check.overlay.ARCHIVE) as archive:
+            for name in archive.namelist():
+                self.write(name, archive.read(name))
+        checksum = hashlib.sha256(check.overlay.ARCHIVE.read_bytes()).hexdigest()
+        self.pin_fixture([line.replace(checksum, "0" * 64) for line in self.lines])
+        rc, report = self.invoke("--expect", "candidate")
+        self.assertEqual(rc, 1)
+        self.assertIn("Candidate differs from CSV", report)
+
+    def test_only_complete_states_pass_and_copy_is_unchanged(self):
+        self.write("other.txt", b"outside manifest")
+        with zipfile.ZipFile(check.overlay.ARCHIVE) as archive:
+            names = archive.namelist()
+            for count in range(len(names) + 1):
+                with self.subTest(count=count):
+                    before = self.snapshot()
+                    rc, report = self.invoke()
+                    self.assertEqual(rc, int(count != 0))
+                    self.assertEqual(report.count("STOP:"), count)
+                    rc, report = self.invoke("--expect", "candidate")
+                    self.assertEqual(rc, int(count != 18))
+                    self.assertEqual(report.count("STOP:"), 18 - count)
+                    self.assertEqual(self.snapshot(), before)
+                    if count == len(names):
+                        self.assertIn("Do not overwrite", report)
+                if count < len(names):
+                    self.write(names[count], archive.read(names[count]))
+
+    def test_candidate_reports_each_missing_or_changed_file(self):
+        with zipfile.ZipFile(check.overlay.ARCHIVE) as archive:
+            for name in archive.namelist():
+                self.write(name, archive.read(name))
+            for name in archive.namelist():
+                with self.subTest(name=name):
+                    (self.root / name).unlink()
+                    self.assertEqual(self.invoke("--expect", "candidate"),
+                                     (1, f"STOP: {name}: missing candidate file\n"))
+                    self.write(name, archive.read(name) + b" ")
+                    self.assertEqual(self.invoke("--expect", "candidate"),
+                                     (1, f"STOP: {name}: different candidate file\n"))
+                    self.write(name, archive.read(name))
