@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Fail-closed manifest tests for the C4SINO 18-route overlay."""
+from contextlib import redirect_stderr, redirect_stdout
+import io
 import pathlib
 import tempfile
 import unittest
+from unittest.mock import patch
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scripts"))
@@ -109,6 +112,89 @@ class ProofTests(unittest.TestCase):
             manifest.write_text(manifest.read_text().replace(next(iter(self.expected.values())), "0" * 64))
             with self.assertRaises(ValueError):
                 live.verify_archive(archive, checksum, manifest)
+
+
+class TwoDomainTests(unittest.TestCase):
+    def setUp(self):
+        self.urls = {}
+        with live.zipfile.ZipFile(live.ARCHIVE) as archive:
+            for base in ("https://c4sino.ca", "https://www.c4sino.ca"):
+                for name in archive.namelist():
+                    self.urls[base + "/" + name] = (200, archive.read(name))
+                for prefix in ("/", "/fr/", "/es/", "/en/"):
+                    self.urls[base + prefix] = (200, archive.read(prefix[1:] + "index.html"))
+        self.calls = []
+        self.enterContext(patch.object(live, "fetch", self.get))
+
+    def get(self, url):
+        self.calls.append(url)
+        return self.urls[url]
+
+    def invoke(self, *flags):
+        output = io.StringIO()
+        with redirect_stdout(output):
+            result = live.main(list(flags))
+        return result, output.getvalue()
+
+    def test_two_complete_hosts_and_saved_report(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = pathlib.Path(td) / "report.txt"
+            code, report = self.invoke("--both-domains", "--out", str(path))
+            self.assertEqual(path.read_text(encoding="utf-8"), report)
+        self.assertEqual(code, 0)
+        self.assertCountEqual(self.calls, self.urls.keys())
+        self.assertEqual(len(self.calls), 44)
+        self.assertIn("PASS total: 44/44", report)
+        self.assertIn(live.hashlib.sha256(live.ARCHIVE.read_bytes()).hexdigest(), report)
+
+    def test_failure_on_either_host_still_checks_both(self):
+        for url, failure in [
+            ("https://c4sino.ca/es/", (404, b"")),
+            ("https://www.c4sino.ca/welcome.html", (200, b"different")),
+            ("https://c4sino.ca/", (0, b"")),
+            ("https://www.c4sino.ca/en/", (301, b"")),
+        ]:
+            with self.subTest(url=url), patch.dict(self.urls, {url: failure}):
+                self.calls.clear()
+                code, report = self.invoke("--both-domains")
+                self.assertEqual(code, 1)
+                self.assertCountEqual(self.calls, self.urls.keys())
+                self.assertIn("FAIL total: 43/44", report)
+                origin = "/".join(url.split("/", 3)[:3])
+                self.assertIn(f"FAIL {origin}:", report)
+
+    def test_no_fetch_if_alias_is_missing_or_points_to_wrong_index(self):
+        for path in ("/", "/fr/", "/es/", "/en/"):
+            for replacement in (None, "signup.html"):
+                with self.subTest(path=path, replacement=replacement), patch.dict(live.ALIASES):
+                    if replacement is None:
+                        del live.ALIASES[path]
+                    else:
+                        live.ALIASES[path] = replacement
+                    self.assertEqual(self.invoke("--both-domains")[0], 1)
+                    self.assertEqual(self.calls, [])
+
+    def test_no_fetch_when_offline_or_archive_invalid(self):
+        self.assertEqual(self.invoke("--archive-only")[0], 0)
+        with patch.object(live, "verify_archive", side_effect=ValueError("invalid ZIP")):
+            self.assertEqual(self.invoke("--both-domains")[0], 1)
+        self.assertEqual(self.calls, [])
+
+    def test_modes_are_exclusive(self):
+        for flags in (["--archive-only"], ["--base", "https://c4sino.ca"]):
+            with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as error:
+                self.invoke("--both-domains", *flags)
+            self.assertEqual(error.exception.code, 2)
+        self.assertEqual(self.calls, [])
+
+    def test_single_domain_stays_scoped(self):
+        for base in ("https://www.c4sino.ca", "https://c4sino.ca"):
+            self.calls.clear()
+            code, report = self.invoke("--base", base + "/")
+            self.assertEqual(code, 0)
+            self.assertIn(f"PASS {base}: 22/22", report)
+            self.assertEqual(len(self.calls), 22)
+            self.assertTrue(all(url.startswith(base + "/") for url in self.calls))
 
 
 if __name__ == "__main__":

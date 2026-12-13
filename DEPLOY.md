@@ -54,7 +54,7 @@ d’information ne sont pas les entrées de ce correctif.
 | signup.html | e1a25b7a73fcdca97aa9a4a37a7dd452598b567fdd0df8db7d81117772bfe13c |
 | welcome.html | bba9c29aab6efebf208f92142a31c804f87d47c267f48df176ec546130df5a51 |
 
-## Surcouche prête à téléverser pour la version restaurée (2026-12-11)
+## Surcouche de la version restaurée, en attente de décision
 
 `dist/c4sino-restored-overlay.zip` (18 fichiers; empreinte dans
 `c4sino-restored-overlay.zip.sha256`, détail par fichier dans
@@ -131,15 +131,43 @@ manifeste ne sont pas contrôlés. Vérifier l’inventaire de la racine réelle
 et la sauvegarde privée. Après publication autorisée, utiliser la preuve
 publique ci-dessous sur les deux domaines.
 
-### Preuve publique après publication autorisée
+### Diagnostic avant un retour arrière
+
+Comparer deux dossiers privés distincts. Utiliser une copie fraîche de la
+racine après l’incident et une sauvegarde antérieure à l’opération. Les deux
+dossiers doivent être séparés, sans imbrication ni partage de fichiers.
 
 ```bash
-python3 scripts/verify_live_overlay.py --base https://c4sino.ca --out live-proof.txt
-python3 scripts/verify_live_overlay.py --base https://www.c4sino.ca --out live-proof-www.txt
+python3 -B scripts/check_overlay_copy.py --copy /chemin/apres-incident --csv /chemin/C4SINO-35ddbee3-manifeste-cible.csv --rollback-backup /chemin/sauvegarde-avant
 ```
 
-Le vérificateur réserve la mention `production public byte identity` au
-domaine sans www. Pour www, il affiche `test target only` même si les
-22 comparaisons réussissent. Conserver les deux rapports distincts.
+Le code 0 indique que les 18 chemins de la sauvegarde correspondent au départ
+et que chaque chemin actuel correspond soit au départ, soit au candidat.
+Les lignes `REVIEW` identifient les fichiers du candidat. Une erreur ou un
+contenu inconnu impose l’arrêt. Ce contrôle ne vérifie ni les autres fichiers
+ni l’origine des écritures. Il ne modifie rien.
 
-Pour le candidat actuel : 22/22 chemins publics (18 fichiers + quatre alias), HTTP 200, SHA-256 exact, marqueurs attendus, aucun défi anti-robot ni redirection HTTP, retour 0. La page EN utilise un meta refresh, distinct d'une redirection HTTP. PASS démontre l'identité publique des octets seulement, pas la conformité ni tous les comportements runtime. Toute divergence, interstitiel ou erreur réseau interdit la certification; aucune exception silencieuse. Vérifier ensuite les parcours non transactionnels et les gates de conformité, sans données réelles. Conserver rapport, SHA, date UTC et CI dans GitHub et Drive. Le contrôle historique du 11 décembre reste dans dist/live-check-2026-12-11-pre-televersement.txt.
+Comparer les lignes avec le journal des écritures. Ne revenir que sur les
+modifications du lot autorisé, encore identiques au candidat. Le retour aux
+originaux peut rétablir le formulaire, la confirmation trompeuse et le tableau
+des prospects. Obtenir une décision de repli qui traite ce risque. Après un
+retour intégral, contrôler une nouvelle copie avec `--expect baseline`.
+
+### Preuve publique après publication autorisée
+
+Depuis la révision approuvée, choisir un nouveau fichier de rapport hors
+racine Web. Exécuter la commande suivante seulement après le téléversement.
+
+```bash
+python3 -B scripts/verify_live_overlay.py --both-domains --out /chemin/prive/rapport-apres-publication.txt
+```
+
+Exiger le code 0 et 22/22 chemins sur chacun des deux domaines, soit 44/44.
+Les 18 fichiers et les quatre alias doivent répondre HTTP 200 avec les
+empreintes et marqueurs attendus. Toute divergence, redirection HTTP,
+page intermédiaire ou erreur réseau empêche la certification. La page EN
+utilise un meta refresh. Le rapport documente les octets reçus. Vérifier
+séparément la navigation, les ressources hors ZIP, l’absence de collecte et
+les décisions D1 à D5. Conserver rapport, SHA, date UTC et CI dans GitHub
+et Drive. Le [dossier de suivi](https://github.com/takatakca/c4sino/issues/2#issuecomment-7664193004)
+regroupe les options et la procédure de publication conditionnelle.

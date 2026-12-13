@@ -17,6 +17,7 @@ SUMS = ROOT / "dist" / "c4sino-restored-overlay.sha256sums.txt"
 ARCHIVE = ROOT / "dist" / "c4sino-restored-overlay.zip"
 ARCHIVE_SUM = ROOT / "dist" / "c4sino-restored-overlay.zip.sha256"
 PRODUCTION = "https://c4sino.ca"
+PUBLIC_ORIGINS = (PRODUCTION, "https://www.c4sino.ca")
 ALIASES = {"/": "index.html", "/fr/": "fr/index.html", "/es/": "es/index.html", "/en/": "en/index.html"}
 
 # route -> (marqueurs attendus [tous requis], interdits [aucun toléré])
@@ -120,9 +121,14 @@ def fetch(url: str) -> tuple[int, bytes]:
         return 0, b""
 
 
-def verify_routes(base: str, expected: dict[str, str], getter=fetch) -> tuple[list[str], int]:
+def verify_routes(base: str, expected: dict[str, str], getter=None) -> tuple[list[str], int]:
     if len(expected) != 18 or set(expected) != set(CHECKS):
         raise ValueError("incomplete route inventory")
+    required = {prefix: prefix[1:] + "index.html" for prefix in ("/", "/fr/", "/es/", "/en/")}
+    if ALIASES != required or not set(required.values()) <= expected.keys():
+        raise ValueError("expected the four directory aliases and their exact index files")
+    if getter is None:
+        getter = fetch
     lines = []
     failures = 0
     routes = {"/" + route: route for route in CHECKS}
@@ -137,32 +143,42 @@ def verify_routes(base: str, expected: dict[str, str], getter=fetch) -> tuple[li
     return lines, failures
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--base", default=PRODUCTION)
+    target = ap.add_mutually_exclusive_group()
+    target.add_argument("--base", default=PRODUCTION)
+    target.add_argument("--both-domains", action="store_true",
+                        help="Require 22 exact responses on each of c4sino.ca and www.c4sino.ca.")
+    target.add_argument("--archive-only", action="store_true")
     ap.add_argument("--out")
-    ap.add_argument("--archive-only", action="store_true")
-    args = ap.parse_args()
-    base = args.base.rstrip("/")
-    lines = [f"Overlay proof — {datetime.datetime.now(datetime.timezone.utc).isoformat()} — {base}"]
-    failures = 1
+    args = ap.parse_args(argv)
+    origins = PUBLIC_ORIGINS if args.both_domains else (args.base.rstrip("/"),)
+    lines = [f"Overlay proof — {datetime.datetime.now(datetime.timezone.utc).isoformat()}"]
+    failures = 0
     try:
         expected = verify_archive(ARCHIVE, ARCHIVE_SUM, SUMS, ROOT)
         lines.append("PASS archive: exact 18 paths, 18 SHA-256, 15 source additions.")
+        lines.append(f"ZIP SHA-256 {hashlib.sha256(ARCHIVE.read_bytes()).hexdigest()}")
         if args.archive_only:
-            failures = 0
             lines.append("OFFLINE ONLY — no production proof.")
         else:
-            routes, failures = verify_routes(base, expected)
-            lines.extend(routes)
-            if failures:
-                lines.append(f"FAIL {failures}/22 HTTP paths; origin not certified.")
-            else:
-                scope = "production public byte identity" if base == PRODUCTION else "test target only"
-                lines.append(f"PASS 22/22 paths (18 files + 4 aliases): {scope}.")
-                lines.append("Not a legal, privacy, commercial or full runtime certification.")
+            for base in origins:
+                lines.append(f"Origin {base}")
+                routes, failed = verify_routes(base, expected)
+                lines.extend(routes)
+                failures += failed
+                if failed:
+                    lines.append(f"FAIL {base}: {failed}/22 HTTP paths failed.")
+                else:
+                    scope = "public byte identity" if base in PUBLIC_ORIGINS else "test target only"
+                    lines.append(f"PASS {base}: 22/22 paths ({scope}).")
+            if args.both_domains:
+                lines.append(f"{'FAIL' if failures else 'PASS'} total: {44 - failures}/44 paths.")
+            lines.append("Byte comparison only. No legal or full runtime certification.")
     except (OSError, ValueError, RuntimeError, zipfile.BadZipFile, NotImplementedError) as exc:
+        failures = 1
         lines.append(f"FAIL preflight: {exc}")
+    lines.append(f"Finished UTC {datetime.datetime.now(datetime.timezone.utc).isoformat()}")
     report = "\n".join(lines) + "\n"
     print(report, end="")
     if args.out:

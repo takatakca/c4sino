@@ -1,7 +1,8 @@
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 import hashlib
 import io
 from pathlib import Path
+import shutil
 import sys
 import tempfile
 import unittest
@@ -92,8 +93,8 @@ class ManifestTests(unittest.TestCase):
             result = check.main(["--copy", str(self.root), "--csv", str(self.manifest), *flags])
         return result, out.getvalue()
 
-    def snapshot(self):
-        return {p: p.read_bytes() if p.is_file() else None for p in self.root.rglob("*")}
+    def snapshot(self, root=None):
+        return {p: p.read_bytes() if p.is_file() else None for p in (root or self.root).rglob("*")}
 
     def test_manifest_binds_the_archive_with_either_line_ending(self):
         self.assertEqual(check.read_baseline(self.manifest), self.before)
@@ -165,3 +166,62 @@ class ManifestTests(unittest.TestCase):
                     self.assertEqual(self.invoke("--expect", "candidate"),
                                      (1, f"STOP: {name}: different candidate file\n"))
                     self.write(name, archive.read(name))
+
+    def test_rollback_review_at_every_stage_never_writes(self):
+        backup = shutil.copytree(self.root, self.root.parent / "backup")
+        saved = self.snapshot(backup)
+        self.write("unlisted", b"unrelated")
+        with zipfile.ZipFile(check.overlay.ARCHIVE) as archive:
+            names = archive.namelist()
+            for count in range(19):
+                before = self.snapshot()
+                rc, report = self.invoke("--rollback-backup", str(backup))
+                self.assertEqual(rc, 0)
+                self.assertEqual(report.count("REVIEW "), count)
+                for name in names[:count]:
+                    kind = "replacement" if self.before[name] else "addition"
+                    self.assertIn(f"REVIEW {kind}: {name}\n", report)
+                self.assertEqual(self.snapshot(), before)
+                self.assertEqual(self.snapshot(backup), saved)
+                if count < len(names):
+                    self.write(names[count], archive.read(names[count]))
+
+    def test_rollback_unknown_bytes_or_missing_original_block_all_suggestions(self):
+        backup = shutil.copytree(self.root, self.root.parent / "backup")
+        with zipfile.ZipFile(check.overlay.ARCHIVE) as archive:
+            self.write("welcome.html", archive.read("welcome.html"))
+        for name in ("signup.html", "es/privacy.html"):
+            self.write(name, b"third state")
+            rc, report = self.invoke("--rollback-backup", str(backup))
+            self.assertEqual(rc, 1)
+            self.assertIn(f"STOP: {name}", report)
+            self.assertNotIn("REVIEW", report)
+            (self.root / name).unlink()
+            if self.before[name]:
+                self.assertEqual(self.invoke("--rollback-backup", str(backup))[0], 1)
+                shutil.copyfile(backup / name, self.root / name)
+
+    def test_rollback_rejects_bad_backup(self):
+        backup = shutil.copytree(self.root, self.root.parent / "backup")
+        (backup / "welcome.html").write_bytes(b"not original")
+        (backup / "css/overlay.css").touch()
+        rc, report = self.invoke("--rollback-backup", str(backup))
+        self.assertEqual(rc, 1)
+        self.assertIn("STOP backup: welcome.html", report)
+        self.assertIn("STOP backup: css/overlay.css", report)
+        self.assertNotIn("REVIEW", report)
+
+    def test_rollback_requires_distinct_locations_and_files(self):
+        for backup in (self.root, self.root.parent, self.root / "css"):
+            self.assertEqual(self.invoke("--rollback-backup", str(backup))[0], 1)
+        backup = shutil.copytree(self.root, self.root.parent / "backup")
+        (backup / "index.html").unlink()
+        (backup / "index.html").hardlink_to(self.root / "index.html")
+        rc, report = self.invoke("--rollback-backup", str(backup))
+        self.assertEqual(rc, 1)
+        self.assertIn("share a file", report)
+
+    def test_rollback_cannot_replace_a_candidate_check(self):
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as error:
+            self.invoke("--expect", "candidate", "--rollback-backup", str(self.root))
+        self.assertEqual(error.exception.code, 2)

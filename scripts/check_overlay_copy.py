@@ -64,9 +64,20 @@ def local_file(root: Path, name: str) -> Path | None:
     return path
 
 
-def differences(root: Path, inventory: dict[str, str | None], label: str = "original") -> list[str]:
+def check_root(root: Path) -> None:
     if root.is_symlink() or not root.is_dir():
         raise ValueError("Expected a local directory containing the restored site")
+
+
+def file_digest(path: Path | None) -> str | None:
+    if path is None:
+        return None
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def differences(root: Path, inventory: dict[str, str | None], label: str = "original") -> list[str]:
+    check_root(root)
     problems = []
     for name, expected in inventory.items():
         path = local_file(root, name)
@@ -75,22 +86,65 @@ def differences(root: Path, inventory: dict[str, str | None], label: str = "orig
                 problems.append(f"{name}: planned addition already exists")
         elif path is None:
             problems.append(f"{name}: missing {label}")
-        else:
-            with path.open("rb") as stream:
-                if hashlib.file_digest(stream, "sha256").hexdigest() != expected:
-                    problems.append(f"{name}: different {label}")
+        elif file_digest(path) != expected:
+            problems.append(f"{name}: different {label}")
     return problems
+
+
+def review_rollback(root: Path, backup: Path, baseline: dict[str, str | None],
+                    candidate: dict[str, str]) -> int:
+    """Classify bytes without authorizing a restore or assuming who wrote a file."""
+    check_root(root)
+    check_root(backup)
+    current, saved = root.resolve(), backup.resolve()
+    if current.is_relative_to(saved) or saved.is_relative_to(current):
+        raise ValueError("Use two separate, non-nested directories")
+    bad_backup = differences(backup, baseline)
+    if bad_backup:
+        for problem in bad_backup:
+            print(f"STOP backup: {problem}")
+        return 1
+
+    changed = []
+    problems = []
+    for name, original in baseline.items():
+        path = local_file(root, name)
+        if path is not None and original is not None and path.samefile(backup / name):
+            problems.append(f"{name}: copy and backup share a file")
+            continue
+        digest = file_digest(path)
+        if digest == original:
+            continue
+        if digest != candidate[name]:
+            problems.append(f"{name}: unexpected bytes or missing original")
+            continue
+        kind = "addition" if original is None else "replacement"
+        changed.append(f"REVIEW {kind}: {name}")
+    if problems:
+        for problem in problems:
+            print(f"STOP: {problem}")
+        return 1
+    for line in changed:
+        print(line)
+    print(f"Offline comparison: {len(changed)} candidate files, {len(baseline) - len(changed)} baseline paths.")
+    print("No changes made. Check the write log and rollback approval before any action.")
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--copy", type=Path, required=True)
     parser.add_argument("--csv", type=Path, required=True)
-    parser.add_argument("--expect", choices=("baseline", "candidate"), default="baseline",
-                        help="Check the original copy (default) or all 18 corrected files.")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--expect", choices=("baseline", "candidate"), default="baseline",
+                      help="Check the original copy (default) or all 18 corrected files.")
+    mode.add_argument("--rollback-backup", type=Path, metavar="DIRECTORY",
+                      help="Compare a fresh copy with a separate original backup. Never writes.")
     args = parser.parse_args(argv)
     try:
         baseline, candidate = read_manifest(args.csv)
+        if args.rollback_backup is not None:
+            return review_rollback(args.copy, args.rollback_backup, baseline, candidate)
         if args.expect == "candidate":
             problems = differences(args.copy, candidate, "candidate file")
         else:
