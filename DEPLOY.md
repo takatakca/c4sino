@@ -88,6 +88,13 @@ Le dossier [décisions et protocole](docs/overlay-proof-2026-12-12.md) fait foi 
 
 ### Précontrôle hors production
 
+Le constructeur de la surcouche prépare les trois sorties dans un dossier
+temporaire. Il remplace chaque fichier différent uniquement après la fin
+de la génération. Les trois remplacements ne forment pas une transaction.
+Après une interruption, vérifier ensemble le ZIP, son empreinte et les
+empreintes individuelles avant de poursuivre. Exécuter les vérifications
+de référence depuis une copie propre, séparée de toute construction.
+
 Depuis le checkout exact du candidat approuvé :
 
 ```bash
@@ -136,6 +143,10 @@ publique ci-dessous sur les deux domaines.
 Comparer deux dossiers privés distincts. Utiliser une copie fraîche de la
 racine après l’incident et une sauvegarde antérieure à l’opération. Les deux
 dossiers doivent être séparés, sans imbrication ni partage de fichiers.
+Exporter les fichiers ciblés sans lien physique. Même si l’autre nom du
+fichier est différent ou hors manifeste, un lien physique suspend le
+diagnostic. Reconstituer alors deux copies indépendantes, sans modifier
+les originaux, puis refaire la comparaison.
 
 ```bash
 python3 -B scripts/check_overlay_copy.py --copy /chemin/apres-incident --csv /chemin/C4SINO-35ddbee3-manifeste-cible.csv --rollback-backup /chemin/sauvegarde-avant
@@ -156,13 +167,18 @@ retour intégral, contrôler une nouvelle copie avec `--expect baseline`.
 ### Preuve publique après publication autorisée
 
 Depuis la révision approuvée, choisir un nouveau fichier de rapport hors
-racine Web. Exécuter la commande suivante seulement après le téléversement.
+racine Web, dans un dossier privé existant. Le vérificateur réserve ce nom
+avant la première requête et refuse de remplacer un rapport existant.
+Exécuter la commande suivante seulement après le téléversement.
 
 ```bash
 python3 -B scripts/verify_live_overlay.py --both-domains --out /chemin/prive/rapport-apres-publication.txt
 ```
 
-Exiger le code 0 et 22/22 chemins sur chacun des deux domaines, soit 44/44.
+Exiger le code 0, un rapport complet avec heure de fin et 22/22 chemins
+sur chacun des deux domaines distincts, soit 44/44. Un fichier vide ou
+incomplet après interruption ne prouve rien. Conserver le rapport et
+choisir un nouveau nom à la reprise.
 Les 18 fichiers et les quatre alias doivent répondre HTTP 200 avec les
 empreintes et marqueurs attendus. Toute divergence, redirection HTTP,
 page intermédiaire ou erreur réseau empêche la certification. La page EN

@@ -147,6 +147,61 @@ class TwoDomainTests(unittest.TestCase):
         self.assertIn("PASS total: 44/44", report)
         self.assertIn(live.hashlib.sha256(live.ARCHIVE.read_bytes()).hexdigest(), report)
 
+    def test_two_origins_must_be_distinct_and_exact_before_fetch(self):
+        apex, www = "https://c4sino.ca", "https://www.c4sino.ca"
+        for hosts in ((), (www,), (apex, apex), (www, www), (apex, www, apex),
+                      (apex, "https://other.invalid")):
+            with self.subTest(hosts=hosts), patch.object(live, "PUBLIC_ORIGINS", hosts):
+                self.calls.clear()
+                rc, report = self.invoke("--both-domains")
+                self.assertEqual(rc, 1)
+                self.assertNotIn("PASS total", report)
+                self.assertEqual(self.calls, [])
+
+    def test_short_or_duplicate_results_cannot_certify_a_domain(self):
+        original = live.verify_routes
+        for duplicate in (False, True):
+            def incomplete(base, expected, getter=None):
+                lines, failed = original(base, expected, getter)
+                if base == "https://www.c4sino.ca":
+                    lines.pop()
+                    if duplicate:
+                        lines.append(lines[0])
+                return lines, failed
+            with self.subTest(duplicate=duplicate), patch.object(live, "verify_routes", incomplete):
+                rc, report = self.invoke("--both-domains")
+                self.assertEqual(rc, 1)
+                self.assertNotIn("PASS total", report)
+
+    def test_existing_report_is_preserved_before_any_request(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = pathlib.Path(td) / "report.txt"
+            path.write_bytes(b"previous evidence")
+            for flag in ("--both-domains", "--archive-only"):
+                with self.subTest(flag=flag):
+                    rc, report = self.invoke(flag, "--out", str(path))
+                    self.assertEqual(path.read_bytes(), b"previous evidence")
+                    self.assertEqual(self.calls, [])
+                    self.assertEqual(rc, 1)
+                    self.assertIn("FAIL", report)
+
+    def test_missing_output_directory_stops_before_fetch(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = pathlib.Path(td) / "missing" / "new-report.txt"
+            rc, report = self.invoke("--both-domains", "--out", str(path))
+            self.assertEqual(rc, 1)
+            self.assertEqual(self.calls, [])
+            self.assertNotIn("PASS", report)
+
+    def test_new_report_records_failure_for_either_domain(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = pathlib.Path(td) / "failed.txt"
+            self.urls["https://www.c4sino.ca/es/"] = (404, b"")
+            rc, report = self.invoke("--both-domains", "--out", str(path))
+            self.assertEqual(rc, 1)
+            self.assertIn("FAIL total: 43/44", report)
+            self.assertEqual(path.read_text(encoding="utf-8"), report)
+
     def test_failure_on_either_host_still_checks_both(self):
         for url, failure in [
             ("https://c4sino.ca/es/", (404, b"")),

@@ -225,3 +225,28 @@ class ManifestTests(unittest.TestCase):
         with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as error:
             self.invoke("--expect", "candidate", "--rollback-backup", str(self.root))
         self.assertEqual(error.exception.code, 2)
+
+    def test_rollback_refuses_original_shared_under_another_name(self):
+        backup = shutil.copytree(self.root, self.root.parent / "backup")
+        old = self.root / "signup.previous"
+        (self.root / "signup.html").rename(old)
+        (backup / "signup.html").unlink()
+        (backup / "signup.html").hardlink_to(old)
+        with zipfile.ZipFile(check.overlay.ARCHIVE) as archive:
+            self.write("signup.html", archive.read("signup.html"))
+        rc, report = self.invoke("--rollback-backup", str(backup))
+        self.assertEqual(rc, 1)
+        self.assertIn("STOP", report)
+        self.assertIn("signup.html", report)
+        self.assertNotIn("REVIEW", report)
+
+    def test_rollback_refuses_shared_addition_with_no_backup_counterpart(self):
+        backup = shutil.copytree(self.root, self.root.parent / "backup")
+        with zipfile.ZipFile(check.overlay.ARCHIVE) as archive:
+            self.write("es/index.html", archive.read("es/index.html"))
+        (backup / "other").hardlink_to(self.root / "es/index.html")
+        rc, report = self.invoke("--rollback-backup", str(backup))
+        self.assertEqual(rc, 1)
+        self.assertIn("STOP", report)
+        self.assertIn("es/index.html", report)
+        self.assertNotIn("REVIEW", report)

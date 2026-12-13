@@ -109,7 +109,13 @@ def review_rollback(root: Path, backup: Path, baseline: dict[str, str | None],
     problems = []
     for name, original in baseline.items():
         path = local_file(root, name)
-        if path is not None and original is not None and path.samefile(backup / name):
+        # A renamed original or an addition can share bytes under a different path.
+        # Require independent exports without traversing anything outside the manifest.
+        saved_path = backup / name if original is not None else None
+        if any(p is not None and p.stat().st_nlink > 1 for p in (path, saved_path)):
+            problems.append(f"{name}: paths share a file (hard link). Use independent copies")
+            continue
+        if path is not None and saved_path is not None and path.samefile(saved_path):
             problems.append(f"{name}: copy and backup share a file")
             continue
         digest = file_digest(path)

@@ -1,13 +1,16 @@
 """Check the restored candidate itself, independently of the information site."""
 import hashlib
+import shutil
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch as mock_patch
 import zipfile
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
+from scripts import build_restored_overlay as builder
 from scripts.build_restored_overlay import DIST, ROOT, SOURCE_SHA
 
 
@@ -39,18 +42,66 @@ class RestoredRegistration(unittest.TestCase):
         with zipfile.ZipFile(DIST / "c4sino-restored-overlay.zip") as archive:
             cls.files = {name: archive.read(name) for name in archive.namelist()}
 
-    def test_patch_chain_matches_original_pages(self):
+    def original_pages(self, root):
         # Reverse both patches on the shipped HTML, never on a live web root.
+        for name in SOURCE_SHA:
+            (root / name).write_bytes(self.files[name])
+        for patch in ("restored-l25-languages.patch", "restored-registration.patch"):
+            subprocess.run(["git", "apply", "--reverse", str(ROOT / "patches" / patch)],
+                           cwd=root, check=True)
+
+    def isolated_outputs(self, root):
+        dist = root / "dist"
+        dist.mkdir()
+        for suffix in ("zip", "zip.sha256", "sha256sums.txt"):
+            shutil.copyfile(DIST / f"c4sino-restored-overlay.{suffix}",
+                            dist / f"c4sino-restored-overlay.{suffix}")
+        return dist
+
+    def test_patch_chain_matches_original_pages(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            for name in SOURCE_SHA:
-                (root / name).write_bytes(self.files[name])
-            for patch in ("restored-l25-languages.patch", "restored-registration.patch"):
-                subprocess.run(["git", "apply", "--reverse", str(ROOT / "patches" / patch)],
-                               cwd=root, check=True)
+            self.original_pages(root)
             for name, expected in SOURCE_SHA.items():
                 self.assertEqual(hashlib.sha256((root / name).read_bytes()).hexdigest(),
                                  expected, name)
+
+    def test_existing_overlay_remains_readable_during_rebuild(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.original_pages(root)
+            dist = self.isolated_outputs(root)
+            target = dist / "c4sino-restored-overlay.zip"
+            digest = hashlib.sha256(target.read_bytes()).digest()
+            write = zipfile.ZipFile.writestr
+            observations = []
+
+            def observe(archive, *args, **kwargs):
+                observations.append(hashlib.sha256(target.read_bytes()).digest() == digest)
+                return write(archive, *args, **kwargs)
+
+            with mock_patch.object(builder, "DIST", dist), mock_patch.object(
+                builder.sys, "argv", ["build", "--restored", str(root)]
+            ), mock_patch.object(zipfile.ZipFile, "writestr", observe):
+                self.assertEqual(builder.main(), 0)
+            self.assertEqual(observations, [True] * 18)
+            self.assertEqual(hashlib.sha256(target.read_bytes()).digest(), digest)
+
+    def test_interrupted_build_preserves_previous_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.original_pages(root)
+            dist = self.isolated_outputs(root)
+            (dist / "c4sino-restored-overlay.sha256sums.txt").write_bytes(b"earlier manifest")
+            before = {p.name: p.read_bytes() for p in dist.iterdir()}
+            with mock_patch.object(builder, "DIST", dist), mock_patch.object(
+                builder.sys, "argv", ["build", "--restored", str(root)]
+            ), mock_patch.object(zipfile.ZipFile, "writestr", side_effect=OSError("interrupted")):
+                with self.assertRaisesRegex(OSError, "interrupted"):
+                    builder.main()
+            self.assertEqual(set(before), {p.name for p in dist.iterdir()})
+            for path in dist.iterdir():
+                self.assertTrue(path.read_bytes() == before[path.name], path.name)
 
     def test_closed_pages_in_three_languages(self):
         for name in ("signup.html", "welcome.html"):

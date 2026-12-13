@@ -150,40 +150,58 @@ def main(argv: list[str] | None = None) -> int:
     target.add_argument("--both-domains", action="store_true",
                         help="Require 22 exact responses on each of c4sino.ca and www.c4sino.ca.")
     target.add_argument("--archive-only", action="store_true")
-    ap.add_argument("--out")
+    ap.add_argument("--out", type=pathlib.Path, help="Create a new report file without replacing existing evidence.")
     args = ap.parse_args(argv)
+    if args.out is None:
+        code, report = build_report(args)
+    else:
+        try:
+            # Reserve the destination before making a request. Never truncate an earlier report.
+            with args.out.open("x", encoding="utf-8") as output:
+                code, report = build_report(args)
+                output.write(report)
+        except OSError as exc:
+            print(f"FAIL report: {exc}")
+            return 1
+    print(report, end="")
+    return code
+
+
+def build_report(args: argparse.Namespace) -> tuple[int, str]:
     origins = PUBLIC_ORIGINS if args.both_domains else (args.base.rstrip("/"),)
     lines = [f"Overlay proof — {datetime.datetime.now(datetime.timezone.utc).isoformat()}"]
     failures = 0
     try:
+        if args.both_domains and (len(origins) != 2 or set(origins) != {"https://c4sino.ca", "https://www.c4sino.ca"}):
+            raise ValueError("both distinct C4SINO HTTPS origins are required")
         expected = verify_archive(ARCHIVE, ARCHIVE_SUM, SUMS, ROOT)
         lines.append("PASS archive: exact 18 paths, 18 SHA-256, 15 source additions.")
         lines.append(f"ZIP SHA-256 {hashlib.sha256(ARCHIVE.read_bytes()).hexdigest()}")
         if args.archive_only:
             lines.append("OFFLINE ONLY — no production proof.")
         else:
+            passed = 0
             for base in origins:
                 lines.append(f"Origin {base}")
                 routes, failed = verify_routes(base, expected)
+                if len(routes) != 22 or len(set(routes)) != 22 or not 0 <= failed <= len(routes):
+                    raise ValueError(f"incomplete or duplicate results for {base}")
                 lines.extend(routes)
                 failures += failed
+                passed += len(routes) - failed
                 if failed:
                     lines.append(f"FAIL {base}: {failed}/22 HTTP paths failed.")
                 else:
                     scope = "public byte identity" if base in PUBLIC_ORIGINS else "test target only"
                     lines.append(f"PASS {base}: 22/22 paths ({scope}).")
             if args.both_domains:
-                lines.append(f"{'FAIL' if failures else 'PASS'} total: {44 - failures}/44 paths.")
+                lines.append(f"{'FAIL' if failures else 'PASS'} total: {passed}/44 paths.")
             lines.append("Byte comparison only. No legal or full runtime certification.")
     except (OSError, ValueError, RuntimeError, zipfile.BadZipFile, NotImplementedError) as exc:
         failures = 1
         lines.append(f"FAIL preflight: {exc}")
     lines.append(f"Finished UTC {datetime.datetime.now(datetime.timezone.utc).isoformat()}")
-    report = "\n".join(lines) + "\n"
-    print(report, end="")
-    if args.out:
-        pathlib.Path(args.out).write_text(report, encoding="utf-8")
-    return int(bool(failures))
+    return int(bool(failures)), "\n".join(lines) + "\n"
 
 
 if __name__ == "__main__":
