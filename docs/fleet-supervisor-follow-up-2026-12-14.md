@@ -141,3 +141,35 @@ Le commentaire d'issue #2 7701895215 rapporte qu'une autre session a déposé da
 ### Disposition
 
 Pas de téléversement, extraction, changement DNS/cache, soumission de formulaire, jeu, collecte, achat, paiement, courriel, envoi externe, reset, déconnexion, débranchement, fusion ou déploiement. Préserver la racine Mochahost restaurée. Le candidat courant est plus propre hors production, mais la publication n'est pas certifiée : NO-GO LIVE, 0/44 preuve publique sur le SHA courant, D1–D5 incomplets, sauvegarde/racine non attestées.
+
+
+## Passe Fleet Supervisor — 14 décembre 2026, 17 h 47 HNE (22:47 UTC)
+
+### Relecture des notes et état actuel
+
+- GitHub relu avant toute action : main, STATUS-2026-12-05.md, le présent journal, PR #7, issue #2, commentaires et exécutions Actions.
+- Main au relevé : 9c5c7b0d5bb4237870a6722422030bbb3bf2e1ab, quatre commits après 326dfcd9.
+- Candidat courant : 36fcaac72df15a9bd16db37bb6965cc9b51bdd8bd69b54142881caefdae98d5b, 85 756 octets, 18 entrées. SHA du ZIP confirmé dans dist/c4sino-restored-overlay.zip.sha256. Manifeste courant docs/manifeste/C4SINO-503ded6c-manifeste-cible.csv, SHA-256 270e323b3bf29b81037f49072651a8e4ec691c53ef12c16f1be42147c747fe5b, 18 lignes. Les candidats précédents 3760cebe et 9620cdfe ne sont plus le candidat actif.
+- Audit accessibilité/SEO du nouveau candidat : contraste du sélecteur d'accueil amélioré de 1,2:1 à 14:1; 14/15 pages sans violation axe; 60/60 contrôles clavier avec focus visible; pas de débordement à 320/390/1280 px; hreflang réciproques 12/12. Restes homepage : contraste du logotype (annoté exempt WCAG 1.4.3), libellé de roue lié à D3a/D3b, carrousel des gagnants lié à D3a. Correctifs sémantiques/SEO du commit 503ded6.
+- CI #74 run 49385261949 (HEAD 503ded6…), #75 run 49385790540 (HEAD 6daaf99…) et #76 run 49386085962 (HEAD 9c5c7b0…) : SUCCESS; job statique validate-static-site et toutes ses étapes terminés avec succès. #75 a vérifié le clone frais, 27/27 tests, validation, archive et reconstruction déterministe; #76 valide les notes. Ces exécutions ne comportent pas de job de vérification publique 44 routes.
+- Le relevé de production le plus récent consigné dans le manifeste est du 20:29:27–30 UTC : 14 des 18 chemins de fichiers répondent HTTP 200 mais divergent du candidat; quatre chemins étaient HTTP 404; certification publique 0/22 par domaine (0/44 total). Accueil observé avec SHA ab5cdd76…, inchangé par rapport à la référence.
+
+### PR #7 et issue #2
+
+- PR #7 reste OPEN, DRAFT, non fusionnée, HEAD 01f041974b6d4d7dc6e02f506098ea20c3b0c80b, base historique 2c78a4c3a2b841103024de60a667abfdb4621c47. Comparaison fraîche avec main 9c5c7b0d… : diverged, 9 commits ahead / 11 behind, merge base 2c78a4c3…, mergeable=false. La description antérieure 9 ahead / 0 behind est périmée. La fusion locale simulée dans la note de statut n'est pas une fusion GitHub. Aucun rebase, merge ou push de branche PR.
+- Issue #2 reste OPEN, dernier updated_at 2026-12-14T14:15:56Z; dernier commentaire 7701906312 à 14:15:55Z. Aucun commentaire plus récent n'a été trouvé.
+- Matrice D1a–D5b relue depuis le commentaire 7664193004 : texte exact « Publication en attente. Aucun choix enregistré pour Matt. » Les options A restent des recommandations et ne constituent pas une autorisation. D1a/D1b, D2a/D2b, D3a/D3b/D3c, D4a/D4b et D5a/D5b restent sans réponses.
+
+### Tentative publique unique de cette passe — sans contournement
+
+- 44 URL ouvertes une fois (22 chemins sur c4sino.ca, 22 sur www.c4sino.ca) par lecture Web standard. Toutes ont retourné le message d'outil « URL … is not accessible via this tool. »; aucun statut HTTP ni corps de page n'a été fourni.
+- Tentative GET directe ordinaire via cURL, sans cookie, sans session navigateur, sans en-têtes anti-bot, sans suivi de redirection et sans contournement : la commande a dépassé le délai de 90 secondes. Au moment de l'arrêt, 42/44 invocations avaient commencé; les 42 fichiers d'en-têtes étaient vides (0 octet) et aucun corps n'a été reçu. Les deux dernières invocations ne sont pas confirmées comme lancées. Aucun code HTTP n'est donc connu pour cette tentative.
+- Ne pas interpréter « inaccessible via cet outil » ou le délai d'exécution comme HTTP 404/503 ou comme preuve que le site est hors ligne. Aucun 44/44 n'est établi. Aucune deuxième tentative ni boucle n'a été lancée.
+
+### Drive et hébergement — blocages exacts
+
+- Nouvelle recherche de l'intégration Google Drive : status=DISABLED_BY_ADMIN, installation_policy=NOT_AVAILABLE, installed=false. Le nom d'état exact est DISABLED_BY_ADMIN / NOT_AVAILABLE. Aucun outil Google Drive utilisable n'est exposé dans cette session. Les documents Drive existants, notamment la note datée sur le candidat 36fcaac7, n'ont pas pu être relus; aucune mise à jour Drive n'est revendiquée.
+- Aucun accès à cPanel/FTP/WHM, aucun inventaire vérifié de la vraie racine Mochahost et aucune sauvegarde privée restaurable n'ont été fournis dans cette session. Le blocage documentaire exact reste : « Aucun accès hébergement n'est disponible dans cette session. »
+- Aucun changement de D1a–D5b, aucun merge/rebase/push PR, aucun upload, déploiement, DNS/cache, courriel, envoi externe, achat, paiement, reset, logout ou déconnexion.
+
+**Verdict : NO-GO LIVE.** La validation hors production du candidat 36fcaac7… est verte; la lecture publique de cette passe n'a obtenu aucun statut exploitable et le précédent relevé complet reste 0/44. Décisions propriétaire, inventaire/sauvegarde Mochahost, 44/44 et recette navigateur complète restent ouverts.
