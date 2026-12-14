@@ -48,6 +48,15 @@ pour le responsable** (décision du propriétaire, 2026-12-07) : seul son nom
 figure sur les politiques. **Âge : 18+** (décision de Matt, 2026-12-07).
 Référence certification : **eCOGRA** pour tout futur opérateur référencé.
 
+> ⚠️ 2026-12-14 : ce paragraphe vaut pour la **version d'information**. Pour la
+> **surcouche de la version restaurée**, l'accueil du propriétaire écrit
+> `sessionStorage.c4sino_welcomed` sans action du visiteur et charge Google
+> Fonts : la phrase « rien n'est déposé dans votre navigateur » des politiques
+> du candidat y est inexacte (décision D2a). La Loi 25 exige en outre le
+> **titre et les coordonnées** du responsable — un canal professionnel suffit,
+> sans coordonnée personnelle (décision D2b). Détails et annexe de décision :
+> `docs/c4sino-inventaire-runtime-et-annexe-decisions-2026-12-14.md`.
+
 `signup.html`, `welcome.html` et `leads.html` ne sont que des pages
 « inscription indisponible » : elles gardent les anciens liens valides sans
 rien collecter. `leads.html` est exclue de l'indexation (`robots.txt`).

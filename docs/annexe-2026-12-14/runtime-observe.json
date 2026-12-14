@@ -1,0 +1,212 @@
+{
+ "production (copie exacte)": {
+  "/": {
+   "session": {
+    "c4sino_welcomed": "1"
+   },
+   "local": {},
+   "cookie": "",
+   "forms": 0,
+   "inputs": 1,
+   "scripts": 3,
+   "open_modals": [],
+   "third_party": [
+    [
+     "fonts.googleapis.com",
+     "stylesheet"
+    ],
+    [
+     "fonts.gstatic.com",
+     "font"
+    ]
+   ],
+   "third_party_urls": [
+    "https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap",
+    "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBA.woff2",
+    "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMawCUBGEe.woff2",
+    "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMaxKUBGEe.woff2"
+   ],
+   "failed_external": []
+  },
+  "signup.html": {
+   "session": {},
+   "local": {},
+   "cookie": "",
+   "forms": 1,
+   "inputs": 5,
+   "scripts": 2,
+   "open_modals": [],
+   "third_party": [
+    [
+     "fonts.googleapis.com",
+     "stylesheet"
+    ],
+    [
+     "fonts.gstatic.com",
+     "font"
+    ]
+   ],
+   "third_party_urls": [
+    "https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap",
+    "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBA.woff2",
+    "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMawCUBGEe.woff2",
+    "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMaxKUBGEe.woff2"
+   ],
+   "failed_external": []
+  },
+  "welcome.html": {
+   "session": {},
+   "local": {},
+   "cookie": "",
+   "forms": 0,
+   "inputs": 0,
+   "scripts": 1,
+   "open_modals": [],
+   "third_party": [
+    [
+     "fonts.googleapis.com",
+     "stylesheet"
+    ],
+    [
+     "fonts.gstatic.com",
+     "font"
+    ]
+   ],
+   "third_party_urls": [
+    "https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap",
+    "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBA.woff2",
+    "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMawCUBGEe.woff2",
+    "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMaxKUBGEe.woff2"
+   ],
+   "failed_external": []
+  },
+  "leads.html": {
+   "session": {},
+   "local": {},
+   "cookie": "",
+   "forms": 0,
+   "inputs": 0,
+   "scripts": 1,
+   "open_modals": [],
+   "third_party": [
+    [
+     "fonts.googleapis.com",
+     "stylesheet"
+    ],
+    [
+     "fonts.gstatic.com",
+     "font"
+    ]
+   ],
+   "third_party_urls": [
+    "https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap",
+    "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBA.woff2",
+    "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMawCUBGEe.woff2",
+    "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMaxKUBGEe.woff2"
+   ],
+   "failed_external": []
+  }
+ },
+ "candidat 9620cdfe": {
+  "/": {
+   "session": {
+    "c4sino_welcomed": "1"
+   },
+   "local": {},
+   "cookie": "",
+   "forms": 0,
+   "inputs": 1,
+   "scripts": 3,
+   "open_modals": [],
+   "third_party": [
+    [
+     "fonts.googleapis.com",
+     "stylesheet"
+    ],
+    [
+     "fonts.gstatic.com",
+     "font"
+    ]
+   ],
+   "third_party_urls": [
+    "https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap",
+    "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBA.woff2",
+    "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMawCUBGEe.woff2",
+    "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMaxKUBGEe.woff2"
+   ],
+   "failed_external": []
+  },
+  "signup.html": {
+   "session": {},
+   "local": {},
+   "cookie": "",
+   "forms": 0,
+   "inputs": 0,
+   "scripts": 0,
+   "open_modals": [],
+   "third_party": [],
+   "third_party_urls": [],
+   "failed_external": []
+  },
+  "welcome.html": {
+   "session": {},
+   "local": {},
+   "cookie": "",
+   "forms": 0,
+   "inputs": 0,
+   "scripts": 0,
+   "open_modals": [],
+   "third_party": [],
+   "third_party_urls": [],
+   "failed_external": []
+  },
+  "leads.html": {
+   "session": {},
+   "local": {},
+   "cookie": "",
+   "forms": 0,
+   "inputs": 0,
+   "scripts": 0,
+   "open_modals": [],
+   "third_party": [],
+   "third_party_urls": [],
+   "failed_external": []
+  },
+  "privacy.html": {
+   "session": {},
+   "local": {},
+   "cookie": "",
+   "forms": 0,
+   "inputs": 0,
+   "scripts": 0,
+   "open_modals": [],
+   "third_party": [],
+   "third_party_urls": [],
+   "failed_external": []
+  },
+  "fr/": {
+   "session": {},
+   "local": {},
+   "cookie": "",
+   "forms": 0,
+   "inputs": 0,
+   "scripts": 0,
+   "open_modals": [],
+   "third_party": [],
+   "third_party_urls": [],
+   "failed_external": []
+  },
+  "es/": {
+   "session": {},
+   "local": {},
+   "cookie": "",
+   "forms": 0,
+   "inputs": 0,
+   "scripts": 0,
+   "open_modals": [],
+   "third_party": [],
+   "third_party_urls": [],
+   "failed_external": []
+  }
+ }
+}
