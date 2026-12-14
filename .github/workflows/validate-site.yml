@@ -42,7 +42,9 @@ jobs:
   verify-public-live-readonly:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # 44 sequential requests can each consume the 20-second socket timeout.
+    # Reserve time for setup and artifact upload rather than stopping at 10 minutes.
+    timeout-minutes: 25
     permissions:
       contents: read
     steps:
@@ -54,6 +56,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Verify both public C4SINO origins (read-only, 44 paths)
+        timeout-minutes: 20
         run: python -B scripts/verify_live_overlay.py --both-domains --out live-proof.txt
       - name: Preserve public proof report, including failures
         if: always()

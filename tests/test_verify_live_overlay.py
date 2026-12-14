@@ -69,6 +69,29 @@ class ProofTests(unittest.TestCase):
         lines, failures = live.verify_routes("http://test", self.expected, getter)
         self.assertEqual((len(lines), failures), (22, 0))
 
+    def test_report_records_exact_observed_and_expected_hash_without_body(self):
+        route = "index.html"
+        body = self.bodies[route] + b" private-body-marker"
+        lines, failures = live.verify_routes("http://test", self.expected, lambda _: (200, body))
+        line = next(line for line in lines if line.startswith("FAIL /index.html "))
+        self.assertEqual(failures, 22)
+        self.assertIn(f"HTTP 200; bytes={len(body)}", line)
+        self.assertIn(f"sha256={live.hashlib.sha256(body).hexdigest()}", line)
+        self.assertIn(f"expected-sha256={self.expected[route]}", line)
+        self.assertIn("SHA-256 mismatch", line)
+        self.assertNotIn("private-body-marker", line)
+
+    def test_report_does_not_hash_unavailable_or_oversized_responses(self):
+        for status, body, label in [
+            (0, b"", "HTTP unavailable"),
+            (404, b"", "HTTP 404"),
+            (200, b"x" * 2_000_001, "HTTP 200"),
+        ]:
+            with self.subTest(status=status, size=len(body)):
+                lines, failures = live.verify_routes("http://test", self.expected, lambda _: (status, body))
+                self.assertEqual(failures, 22)
+                self.assertTrue(all(label in line and "; sha256=unavailable;" in line for line in lines))
+
     def test_divergent_body(self):
         self.assertTrue(live.check_body("css/overlay.css", self.bodies["css/overlay.css"] + b" ", self.expected))
 

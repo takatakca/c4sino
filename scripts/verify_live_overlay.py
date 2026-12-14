@@ -139,7 +139,15 @@ def verify_routes(base: str, expected: dict[str, str], getter=None) -> tuple[lis
         if len(body) > 2_000_000:
             errors.append("response too large")
         failures += bool(errors)
-        lines.append(("FAIL " if errors else "OK   ") + path + (" — " + "; ".join(errors) if errors else ""))
+        # Log metadata only. A non-200 or truncated response cannot establish a
+        # complete origin body hash; never report a hash of an empty placeholder.
+        status_label = f"HTTP {status}" if status else "HTTP unavailable"
+        observed = (hashlib.sha256(body).hexdigest()
+                    if status == 200 and len(body) <= 2_000_000 else "unavailable")
+        evidence = (f"{status_label}; bytes={len(body)}; "
+                    f"sha256={observed}; expected-sha256={expected[route]}")
+        lines.append(("FAIL " if errors else "OK   ") + path + " — " + evidence
+                     + ("; " + "; ".join(errors) if errors else ""))
     return lines, failures
 
 
