@@ -1,6 +1,6 @@
 {
- "observed_utc": "2026-12-14T13:45:52Z",
- "candidate_zip_sha256": "9c7574e5a14d694a4c40dfb7d0d9269c1249d3aa6408105a83e1090e9501d765",
+ "observed_utc": "2026-12-14T13:55:54Z",
+ "candidate_zip_sha256": "3760cebe06c6f51c1852b3532df9042a4edbaeb293c493ab668d9e05834bb9e8",
  "method": "Chromium, profil neuf par page, chargement + 6 s, aucun clic ni saisie ; storage_writes_in_loaded_code = lecture statique des scripts chargés par la page",
  "pages": {
   "/": {
