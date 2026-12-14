@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 import datetime
 import hashlib
+import json
+from html.parser import HTMLParser
 import pathlib
 import re
 import urllib.request
@@ -17,6 +19,7 @@ SUMS = ROOT / "dist" / "c4sino-restored-overlay.sha256sums.txt"
 ARCHIVE = ROOT / "dist" / "c4sino-restored-overlay.zip"
 ARCHIVE_SUM = ROOT / "dist" / "c4sino-restored-overlay.zip.sha256"
 PRODUCTION = "https://c4sino.ca"
+PUBLIC_ORIGINS = (PRODUCTION, "https://www.c4sino.ca")
 ALIASES = {"/": "index.html", "/fr/": "fr/index.html", "/es/": "es/index.html", "/en/": "en/index.html"}
 
 # route -> (marqueurs attendus [tous requis], interdits [aucun toléré])
@@ -113,16 +116,68 @@ def fetch(url: str) -> tuple[int, bytes]:
         with urllib.request.build_opener(NoRedirect()).open(req, timeout=20) as r:
             if r.geturl() != url or r.headers.get("Content-Encoding", "identity").lower() != "identity":
                 return 0, b"unverified response"
-            return r.getcode(), r.read(2_000_001)
+            body = r.read(2_000_001)
+            # read(n) may return an early EOF without raising. Never label that
+            # prefix as a complete response or certify it against the manifest.
+            lengths = r.headers.get_all("Content-Length", [])
+            if lengths and (len(lengths) != 1 or not re.fullmatch(r"[0-9]+", lengths[0])
+                            or int(lengths[0]) != len(body)):
+                return 0, b""
+            return r.getcode(), body
     except urllib.error.HTTPError as exc:
         return exc.code, b""
     except Exception:
         return 0, b""
 
 
-def verify_routes(base: str, expected: dict[str, str], getter=fetch) -> tuple[list[str], int]:
+class HomeTitle(HTMLParser):
+    """Capture only a single public title in head, never arbitrary page content."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.in_head = False
+        self.in_title = False
+        self.titles = []
+        self.parts = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "head":
+            self.in_head = True
+        elif tag == "title" and self.in_head:
+            self.in_title = True
+            self.parts = []
+
+    def handle_endtag(self, tag):
+        if tag == "title" and self.in_title:
+            self.titles.append(" ".join("".join(self.parts).split()))
+            self.in_title = False
+        elif tag == "head":
+            self.in_head = False
+            self.in_title = False
+
+    def handle_data(self, data):
+        if self.in_title:
+            self.parts.append(data)
+
+
+def public_title(body: bytes) -> str:
+    parser = HomeTitle()
+    parser.feed(body.decode("utf-8", errors="replace"))
+    parser.close()
+    if len(parser.titles) != 1 or not parser.titles[0]:
+        return "unavailable"
+    # ASCII JSON escapes controls, line breaks and bidi characters; cap the
+    # title so it cannot turn arbitrary response data into a long CI log.
+    return json.dumps(parser.titles[0][:160], ensure_ascii=True)
+
+
+def verify_routes(base: str, expected: dict[str, str], getter=None) -> tuple[list[str], int]:
     if len(expected) != 18 or set(expected) != set(CHECKS):
         raise ValueError("incomplete route inventory")
+    required = {prefix: prefix[1:] + "index.html" for prefix in ("/", "/fr/", "/es/", "/en/")}
+    if ALIASES != required or not set(required.values()) <= expected.keys():
+        raise ValueError("expected the four directory aliases and their exact index files")
+    if getter is None:
+        getter = fetch
     lines = []
     failures = 0
     routes = {"/" + route: route for route in CHECKS}
@@ -133,41 +188,86 @@ def verify_routes(base: str, expected: dict[str, str], getter=fetch) -> tuple[li
         if len(body) > 2_000_000:
             errors.append("response too large")
         failures += bool(errors)
-        lines.append(("FAIL " if errors else "OK   ") + path + (" — " + "; ".join(errors) if errors else ""))
+        # Log metadata only. A non-200 or truncated response cannot establish a
+        # complete origin body hash; never report a hash of an empty placeholder.
+        status_label = f"HTTP {status}" if status else "HTTP unavailable"
+        observed = (hashlib.sha256(body).hexdigest()
+                    if status == 200 and len(body) <= 2_000_000 else "unavailable")
+        evidence = (f"{status_label}; bytes={len(body)}; "
+                    f"sha256={observed}; expected-sha256={expected[route]}")
+        if path == "/":
+            title = public_title(body) if status == 200 and len(body) <= 2_000_000 else "unavailable"
+            evidence += f"; title={title}"
+        lines.append(("FAIL " if errors else "OK   ") + path + " — " + evidence
+                     + ("; " + "; ".join(errors) if errors else ""))
     return lines, failures
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--base", default=PRODUCTION)
-    ap.add_argument("--out")
-    ap.add_argument("--archive-only", action="store_true")
-    args = ap.parse_args()
-    base = args.base.rstrip("/")
-    lines = [f"Overlay proof — {datetime.datetime.now(datetime.timezone.utc).isoformat()} — {base}"]
-    failures = 1
+    target = ap.add_mutually_exclusive_group()
+    target.add_argument("--base", default=PRODUCTION)
+    target.add_argument("--both-domains", action="store_true",
+                        help="Require 22 exact responses on each of c4sino.ca and www.c4sino.ca.")
+    target.add_argument("--archive-only", action="store_true")
+    ap.add_argument("--out", type=pathlib.Path, help="Create a new report file without replacing existing evidence.")
+    args = ap.parse_args(argv)
+    if args.out is None:
+        code, report = build_report(args)
+    else:
+        try:
+            # Reserve the destination before making a request. Never truncate an earlier report.
+            with args.out.open("x", encoding="utf-8") as output:
+                code, report = build_report(args)
+                output.write(report)
+        except OSError as exc:
+            print(f"FAIL report: {exc}")
+            return 1
+    print(report, end="")
+    return code
+
+
+def build_report(args: argparse.Namespace) -> tuple[int, str]:
+    origins = PUBLIC_ORIGINS if args.both_domains else (args.base.rstrip("/"),)
+    lines = [f"Overlay proof — {datetime.datetime.now(datetime.timezone.utc).isoformat()}"]
+    failures = 0
     try:
+        if args.both_domains and (len(origins) != 2 or set(origins) != {"https://c4sino.ca", "https://www.c4sino.ca"}):
+            raise ValueError("both distinct C4SINO HTTPS origins are required")
         expected = verify_archive(ARCHIVE, ARCHIVE_SUM, SUMS, ROOT)
         lines.append("PASS archive: exact 18 paths, 18 SHA-256, 15 source additions.")
+        lines.append(f"ZIP SHA-256 {hashlib.sha256(ARCHIVE.read_bytes()).hexdigest()}")
         if args.archive_only:
-            failures = 0
             lines.append("OFFLINE ONLY — no production proof.")
         else:
-            routes, failures = verify_routes(base, expected)
-            lines.extend(routes)
-            if failures:
-                lines.append(f"FAIL {failures}/22 HTTP paths; origin not certified.")
-            else:
-                scope = "production public byte identity" if base == PRODUCTION else "test target only"
-                lines.append(f"PASS 22/22 paths (18 files + 4 aliases): {scope}.")
-                lines.append("Not a legal, privacy, commercial or full runtime certification.")
+            passed = 0
+            for base in origins:
+                lines.append(f"Origin {base}")
+                routes, failed = verify_routes(base, expected)
+                expected_paths = {"/" + route for route in CHECKS} | set(ALIASES)
+                # Distinct log lines alone do not prove distinct routes:
+                # a duplicate path with different metadata must still fail.
+                reported = [re.match(r"^(FAIL |OK   )(/[^ ]*) — ", line) for line in routes]
+                if (len(reported) != 22 or any(match is None for match in reported)
+                        or {match.group(2) for match in reported} != expected_paths
+                        or failed != sum(match.group(1) == "FAIL " for match in reported)):
+                    raise ValueError(f"incomplete, duplicate or inconsistent results for {base}")
+                lines.extend(routes)
+                failures += failed
+                passed += len(routes) - failed
+                if failed:
+                    lines.append(f"FAIL {base}: {failed}/22 HTTP paths failed.")
+                else:
+                    scope = "public byte identity" if base in PUBLIC_ORIGINS else "test target only"
+                    lines.append(f"PASS {base}: 22/22 paths ({scope}).")
+            if args.both_domains:
+                lines.append(f"{'FAIL' if failures else 'PASS'} total: {passed}/44 paths.")
+            lines.append("Byte comparison only. No legal or full runtime certification.")
     except (OSError, ValueError, RuntimeError, zipfile.BadZipFile, NotImplementedError) as exc:
+        failures = 1
         lines.append(f"FAIL preflight: {exc}")
-    report = "\n".join(lines) + "\n"
-    print(report, end="")
-    if args.out:
-        pathlib.Path(args.out).write_text(report, encoding="utf-8")
-    return int(bool(failures))
+    lines.append(f"Finished UTC {datetime.datetime.now(datetime.timezone.utc).isoformat()}")
+    return int(bool(failures)), "\n".join(lines) + "\n"
 
 
 if __name__ == "__main__":

@@ -113,21 +113,29 @@ def main() -> int:
             files[arc] = out
 
         DIST.mkdir(exist_ok=True)
-        sums_path = DIST / "c4sino-restored-overlay.sha256sums.txt"
-        lines = [f"{sha256(p)}  {arc}" for arc, p in sorted(files.items())]
-        sums_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        # Finish all outputs before touching earlier evidence. Each replacement
+        # stays on one filesystem. The archive checksum is published last.
+        with tempfile.TemporaryDirectory(dir=DIST) as staging:
+            pending = pathlib.Path(staging)
+            sums_path = pending / "c4sino-restored-overlay.sha256sums.txt"
+            lines = [f"{sha256(p)}  {arc}" for arc, p in sorted(files.items())]
+            sums_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            zip_path = pending / "c4sino-restored-overlay.zip"
+            with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
+                for arc in sorted(files):
+                    info = zipfile.ZipInfo(arc, date_time=ZIP_DATE)
+                    info.external_attr = 0o644 << 16
+                    zf.writestr(info, files[arc].read_bytes())
 
-        zip_path = DIST / "c4sino-restored-overlay.zip"
-        with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
-            for arc in sorted(files):
-                info = zipfile.ZipInfo(arc, date_time=ZIP_DATE)
-                info.external_attr = 0o644 << 16
-                zf.writestr(info, files[arc].read_bytes())
-
-        digest = sha256(zip_path)
-        (DIST / "c4sino-restored-overlay.zip.sha256").write_text(
-            f"{digest}  c4sino-restored-overlay.zip\n", encoding="utf-8")
-        print(f"PASS: {len(files)} fichiers, {zip_path.stat().st_size} octets, sha256 {digest}")
+            digest = sha256(zip_path)
+            size = zip_path.stat().st_size
+            checksum = pending / "c4sino-restored-overlay.zip.sha256"
+            checksum.write_text(f"{digest}  {zip_path.name}\n", encoding="utf-8")
+            for output in (sums_path, zip_path, checksum):
+                destination = DIST / output.name
+                if not destination.exists() or sha256(destination) != sha256(output):
+                    output.replace(destination)
+        print(f"PASS: {len(files)} fichiers, {size} octets, sha256 {digest}")
     return 0
 
 
