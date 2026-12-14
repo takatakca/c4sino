@@ -40,12 +40,13 @@ class RestoredRegistration(unittest.TestCase):
             cls.files = {name: archive.read(name) for name in archive.namelist()}
 
     def test_patch_chain_matches_original_pages(self):
-        # Reverse both patches on the shipped HTML, never on a live web root.
+        # Reverse the three patches on the shipped HTML, never on a live web root.
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             for name in SOURCE_SHA:
                 (root / name).write_bytes(self.files[name])
-            for patch in ("restored-l25-languages.patch", "restored-registration.patch"):
+            for patch in ("restored-a11y-seo.patch", "restored-l25-languages.patch",
+                          "restored-registration.patch"):
                 subprocess.run(["git", "apply", "--reverse", str(ROOT / "patches" / patch)],
                                cwd=root, check=True)
             for name, expected in SOURCE_SHA.items():

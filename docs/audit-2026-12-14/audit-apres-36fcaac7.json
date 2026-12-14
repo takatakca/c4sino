@@ -1,0 +1,1006 @@
+{
+ "candidate_zip_sha256": "36fcaac72df15a9bd16db37bb6965cc9b51bdd8bd69b54142881caefdae98d5b",
+ "axe_core": "4.14.1",
+ "axe_tags": [
+  "wcag2a",
+  "wcag2aa",
+  "wcag21a",
+  "wcag21aa",
+  "best-practice"
+ ],
+ "pages": {
+  "/": {
+   "seo": {
+    "title": "C4SINO™ | Official Website",
+    "description": "C4SINO offers 80 chances to become an instant millionaire for just $1. Official website. Claim your welcome bonus today.",
+    "robots": null,
+    "lang": "en",
+    "canonical": "https://c4sino.ca/",
+    "hreflang": [
+     [
+      "en",
+      "https://c4sino.ca/"
+     ],
+     [
+      "fr-CA",
+      "https://c4sino.ca/fr/"
+     ],
+     [
+      "es",
+      "https://c4sino.ca/es/"
+     ],
+     [
+      "x-default",
+      "https://c4sino.ca/"
+     ]
+    ],
+    "h1": 1,
+    "main": 1,
+    "imgs_sans_alt": [],
+    "liens_internes_casses": [],
+    "liens_diese": [
+     "About Us",
+     "Fair Play",
+     "Casino Affiliate Program",
+     "Highest Win Rate"
+    ],
+    "liens_externes": [
+     "https://goldstream.c4sino.ca",
+     "https://war.c4sino.ca"
+    ],
+    "blank_sans_noopener": []
+   },
+   "axe_1280": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "aide": "Elements must meet minimum color contrast ratio thresholds",
+     "noeuds": [
+      {
+       "cible": ".word > b",
+       "resume": "  Element has insufficient color contrast of 2.5 (foreground color: #e3920f, background color: #ffffff, font size: 18.8pt (25px), font weight: bold). Expected contrast ratio of 3:1"
+      }
+     ]
+    },
+    {
+     "id": "label-content-name-mismatch",
+     "impact": "serious",
+     "aide": "Elements must have their visible text as part of their accessible name",
+     "noeuds": [
+      {
+       "cible": ".wheel-box",
+       "resume": "  Text inside the element is not included in the accessible name"
+      }
+     ]
+    },
+    {
+     "id": "scrollable-region-focusable",
+     "impact": "serious",
+     "aide": "Scrollable region must have keyboard access",
+     "noeuds": [
+      {
+       "cible": "#winnersCarousel",
+       "resume": "  Element should have focusable content   Element should be focusable"
+      }
+     ]
+    }
+   ],
+   "axe_390": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "aide": "Elements must meet minimum color contrast ratio thresholds",
+     "noeuds": [
+      {
+       "cible": ".word > b",
+       "resume": "  Element has insufficient color contrast of 2.5 (foreground color: #e3920f, background color: #ffffff, font size: 18.8pt (25px), font weight: bold). Expected contrast ratio of 3:1"
+      }
+     ]
+    },
+    {
+     "id": "label-content-name-mismatch",
+     "impact": "serious",
+     "aide": "Elements must have their visible text as part of their accessible name",
+     "noeuds": [
+      {
+       "cible": ".wheel-box",
+       "resume": "  Text inside the element is not included in the accessible name"
+      }
+     ]
+    },
+    {
+     "id": "scrollable-region-focusable",
+     "impact": "serious",
+     "aide": "Scrollable region must have keyboard access",
+     "noeuds": [
+      {
+       "cible": "#winnersCarousel",
+       "resume": "  Element should have focusable content   Element should be focusable"
+      }
+     ]
+    }
+   ],
+   "debordement_px": {
+    "320": 0,
+    "390": 0,
+    "1280": 0
+   },
+   "focus_ajouts": {
+    "cibles": 4,
+    "atteintes_au_clavier": 4,
+    "detail": [
+     {
+      "element": "|fr/|FR",
+      "focus_visible": true
+     },
+     {
+      "element": "|index.html|EN",
+      "focus_visible": true
+     },
+     {
+      "element": "|es/|ES",
+      "focus_visible": true
+     },
+     {
+      "element": "c4-help|en/responsible-gambling.html|?",
+      "focus_visible": true
+     }
+    ]
+   }
+  },
+  "/signup.html": {
+   "seo": {
+    "title": "Registration unavailable — C4SINO",
+    "description": "Registration is currently unavailable.",
+    "robots": "noindex",
+    "lang": "en",
+    "canonical": null,
+    "hreflang": [],
+    "h1": 1,
+    "main": 1,
+    "imgs_sans_alt": [],
+    "liens_internes_casses": [],
+    "liens_diese": [],
+    "liens_externes": [],
+    "blank_sans_noopener": []
+   },
+   "axe_1280": [],
+   "axe_390": [],
+   "debordement_px": {
+    "320": 0,
+    "390": 0,
+    "1280": 0
+   },
+   "focus_ajouts": {
+    "cibles": 4,
+    "atteintes_au_clavier": 4,
+    "detail": [
+     {
+      "element": "|#fr|FR",
+      "focus_visible": true
+     },
+     {
+      "element": "|#en|EN",
+      "focus_visible": true
+     },
+     {
+      "element": "|#es|ES",
+      "focus_visible": true
+     },
+     {
+      "element": "c4-help|en/responsible-gambling.html|?",
+      "focus_visible": true
+     }
+    ]
+   }
+  },
+  "/welcome.html": {
+   "seo": {
+    "title": "Registration unavailable — C4SINO",
+    "description": "Registration is currently unavailable.",
+    "robots": "noindex",
+    "lang": "en",
+    "canonical": null,
+    "hreflang": [],
+    "h1": 1,
+    "main": 1,
+    "imgs_sans_alt": [],
+    "liens_internes_casses": [],
+    "liens_diese": [],
+    "liens_externes": [],
+    "blank_sans_noopener": []
+   },
+   "axe_1280": [],
+   "axe_390": [],
+   "debordement_px": {
+    "320": 0,
+    "390": 0,
+    "1280": 0
+   },
+   "focus_ajouts": {
+    "cibles": 4,
+    "atteintes_au_clavier": 4,
+    "detail": [
+     {
+      "element": "|#fr|FR",
+      "focus_visible": true
+     },
+     {
+      "element": "|#en|EN",
+      "focus_visible": true
+     },
+     {
+      "element": "|#es|ES",
+      "focus_visible": true
+     },
+     {
+      "element": "c4-help|en/responsible-gambling.html|?",
+      "focus_visible": true
+     }
+    ]
+   }
+  },
+  "/leads.html": {
+   "seo": {
+    "title": "C4SINO — Tableau désactivé",
+    "description": "Tableau des inscriptions désactivé : aucune inscription n'est acceptée et aucune donnée de prospect n'est affichée.",
+    "robots": "noindex,nofollow",
+    "lang": "fr-CA",
+    "canonical": null,
+    "hreflang": [],
+    "h1": 1,
+    "main": 1,
+    "imgs_sans_alt": [],
+    "liens_internes_casses": [],
+    "liens_diese": [],
+    "liens_externes": [],
+    "blank_sans_noopener": []
+   },
+   "axe_1280": [],
+   "axe_390": [],
+   "debordement_px": {
+    "320": 0,
+    "390": 0,
+    "1280": 0
+   },
+   "focus_ajouts": {
+    "cibles": 4,
+    "atteintes_au_clavier": 4,
+    "detail": [
+     {
+      "element": "|#fr|FR",
+      "focus_visible": true
+     },
+     {
+      "element": "|#en|EN",
+      "focus_visible": true
+     },
+     {
+      "element": "|#es|ES",
+      "focus_visible": true
+     },
+     {
+      "element": "help-bubble|responsible-gambling.html|?",
+      "focus_visible": true
+     }
+    ]
+   }
+  },
+  "/privacy.html": {
+   "seo": {
+    "title": "Politique de confidentialité — C4SINO",
+    "description": "Politique de confidentialité de C4SINO (Loi 25, Québec) : responsable, renseignements traités, stockage du navigateur, service tiers et droits.",
+    "robots": null,
+    "lang": "fr-CA",
+    "canonical": "https://c4sino.ca/privacy.html",
+    "hreflang": [
+     [
+      "fr-CA",
+      "https://c4sino.ca/privacy.html"
+     ],
+     [
+      "en-CA",
+      "https://c4sino.ca/en/privacy.html"
+     ],
+     [
+      "es",
+      "https://c4sino.ca/es/privacy.html"
+     ],
+     [
+      "x-default",
+      "https://c4sino.ca/privacy.html"
+     ]
+    ],
+    "h1": 1,
+    "main": 1,
+    "imgs_sans_alt": [],
+    "liens_internes_casses": [],
+    "liens_diese": [],
+    "liens_externes": [
+     "https://www.cai.gouv.qc.ca/"
+    ],
+    "blank_sans_noopener": []
+   },
+   "axe_1280": [],
+   "axe_390": [],
+   "debordement_px": {
+    "320": 0,
+    "390": 0,
+    "1280": 0
+   },
+   "focus_ajouts": {
+    "cibles": 4,
+    "atteintes_au_clavier": 4,
+    "detail": [
+     {
+      "element": "|privacy.html|FR",
+      "focus_visible": true
+     },
+     {
+      "element": "|en/privacy.html|EN",
+      "focus_visible": true
+     },
+     {
+      "element": "|es/privacy.html|ES",
+      "focus_visible": true
+     },
+     {
+      "element": "help-bubble|responsible-gambling.html|?",
+      "focus_visible": true
+     }
+    ]
+   }
+  },
+  "/en/privacy.html": {
+   "seo": {
+    "title": "Privacy Policy — C4SINO",
+    "description": "C4SINO privacy policy (Quebec Law 25): person in charge, information processed, browser storage, third-party service and rights.",
+    "robots": null,
+    "lang": "en-CA",
+    "canonical": "https://c4sino.ca/en/privacy.html",
+    "hreflang": [
+     [
+      "fr-CA",
+      "https://c4sino.ca/privacy.html"
+     ],
+     [
+      "en-CA",
+      "https://c4sino.ca/en/privacy.html"
+     ],
+     [
+      "es",
+      "https://c4sino.ca/es/privacy.html"
+     ],
+     [
+      "x-default",
+      "https://c4sino.ca/privacy.html"
+     ]
+    ],
+    "h1": 1,
+    "main": 1,
+    "imgs_sans_alt": [],
+    "liens_internes_casses": [],
+    "liens_diese": [],
+    "liens_externes": [
+     "https://www.cai.gouv.qc.ca/"
+    ],
+    "blank_sans_noopener": []
+   },
+   "axe_1280": [],
+   "axe_390": [],
+   "debordement_px": {
+    "320": 0,
+    "390": 0,
+    "1280": 0
+   },
+   "focus_ajouts": {
+    "cibles": 4,
+    "atteintes_au_clavier": 4,
+    "detail": [
+     {
+      "element": "|../privacy.html|FR",
+      "focus_visible": true
+     },
+     {
+      "element": "|privacy.html|EN",
+      "focus_visible": true
+     },
+     {
+      "element": "|../es/privacy.html|ES",
+      "focus_visible": true
+     },
+     {
+      "element": "help-bubble|responsible-gambling.html|?",
+      "focus_visible": true
+     }
+    ]
+   }
+  },
+  "/es/privacy.html": {
+   "seo": {
+    "title": "Política de privacidad — C4SINO",
+    "description": "Política de privacidad de C4SINO (Ley 25 de Quebec): responsable, información tratada, almacenamiento del navegador, servicio de terceros y derechos.",
+    "robots": null,
+    "lang": "es",
+    "canonical": "https://c4sino.ca/es/privacy.html",
+    "hreflang": [
+     [
+      "fr-CA",
+      "https://c4sino.ca/privacy.html"
+     ],
+     [
+      "en-CA",
+      "https://c4sino.ca/en/privacy.html"
+     ],
+     [
+      "es",
+      "https://c4sino.ca/es/privacy.html"
+     ],
+     [
+      "x-default",
+      "https://c4sino.ca/privacy.html"
+     ]
+    ],
+    "h1": 1,
+    "main": 1,
+    "imgs_sans_alt": [],
+    "liens_internes_casses": [],
+    "liens_diese": [],
+    "liens_externes": [
+     "https://www.cai.gouv.qc.ca/"
+    ],
+    "blank_sans_noopener": []
+   },
+   "axe_1280": [],
+   "axe_390": [],
+   "debordement_px": {
+    "320": 0,
+    "390": 0,
+    "1280": 0
+   },
+   "focus_ajouts": {
+    "cibles": 4,
+    "atteintes_au_clavier": 4,
+    "detail": [
+     {
+      "element": "|../privacy.html|FR",
+      "focus_visible": true
+     },
+     {
+      "element": "|../en/privacy.html|EN",
+      "focus_visible": true
+     },
+     {
+      "element": "|privacy.html|ES",
+      "focus_visible": true
+     },
+     {
+      "element": "help-bubble|index.html#recursos|?",
+      "focus_visible": true
+     }
+    ]
+   }
+  },
+  "/fr/": {
+   "seo": {
+    "title": "C4SINO — L'essentiel en français",
+    "description": "L'essentiel de C4SINO en français : état de l'inscription, jeu responsable, confidentialité (Loi 25) et transparence.",
+    "robots": null,
+    "lang": "fr-CA",
+    "canonical": "https://c4sino.ca/fr/",
+    "hreflang": [
+     [
+      "en",
+      "https://c4sino.ca/"
+     ],
+     [
+      "fr-CA",
+      "https://c4sino.ca/fr/"
+     ],
+     [
+      "es",
+      "https://c4sino.ca/es/"
+     ],
+     [
+      "x-default",
+      "https://c4sino.ca/"
+     ]
+    ],
+    "h1": 1,
+    "main": 1,
+    "imgs_sans_alt": [],
+    "liens_internes_casses": [],
+    "liens_diese": [],
+    "liens_externes": [
+     "https://bienjouer.lotoquebec.com/fr/obtenir-de-l-aide/"
+    ],
+    "blank_sans_noopener": []
+   },
+   "axe_1280": [],
+   "axe_390": [],
+   "debordement_px": {
+    "320": 0,
+    "390": 0,
+    "1280": 0
+   },
+   "focus_ajouts": {
+    "cibles": 4,
+    "atteintes_au_clavier": 4,
+    "detail": [
+     {
+      "element": "|index.html|FR",
+      "focus_visible": true
+     },
+     {
+      "element": "|../index.html|EN",
+      "focus_visible": true
+     },
+     {
+      "element": "|../es/index.html|ES",
+      "focus_visible": true
+     },
+     {
+      "element": "help-bubble|../responsible-gambling.html|?",
+      "focus_visible": true
+     }
+    ]
+   }
+  },
+  "/es/": {
+   "seo": {
+    "title": "C4SINO — Lo esencial en español",
+    "description": "Lo esencial de C4SINO en español: estado de la inscripción, juego responsable, privacidad (Ley 25) y transparencia.",
+    "robots": null,
+    "lang": "es",
+    "canonical": "https://c4sino.ca/es/",
+    "hreflang": [
+     [
+      "en",
+      "https://c4sino.ca/"
+     ],
+     [
+      "fr-CA",
+      "https://c4sino.ca/fr/"
+     ],
+     [
+      "es",
+      "https://c4sino.ca/es/"
+     ],
+     [
+      "x-default",
+      "https://c4sino.ca/"
+     ]
+    ],
+    "h1": 1,
+    "main": 1,
+    "imgs_sans_alt": [],
+    "liens_internes_casses": [],
+    "liens_diese": [],
+    "liens_externes": [
+     "https://bienjouer.lotoquebec.com/fr/obtenir-de-l-aide/"
+    ],
+    "blank_sans_noopener": []
+   },
+   "axe_1280": [],
+   "axe_390": [],
+   "debordement_px": {
+    "320": 0,
+    "390": 0,
+    "1280": 0
+   },
+   "focus_ajouts": {
+    "cibles": 4,
+    "atteintes_au_clavier": 4,
+    "detail": [
+     {
+      "element": "|../fr/index.html|FR",
+      "focus_visible": true
+     },
+     {
+      "element": "|../index.html|EN",
+      "focus_visible": true
+     },
+     {
+      "element": "|index.html|ES",
+      "focus_visible": true
+     },
+     {
+      "element": "help-bubble|index.html#recursos|?",
+      "focus_visible": true
+     }
+    ]
+   }
+  },
+  "/responsible-gambling.html": {
+   "seo": {
+    "title": "Jeu responsable — C4SINO",
+    "description": "Ressources indépendantes de prévention et d'aide. C4SINO n'offre aucun jeu d'argent.",
+    "robots": null,
+    "lang": "fr-CA",
+    "canonical": "https://c4sino.ca/responsible-gambling.html",
+    "hreflang": [
+     [
+      "fr-CA",
+      "https://c4sino.ca/responsible-gambling.html"
+     ],
+     [
+      "en-CA",
+      "https://c4sino.ca/en/responsible-gambling.html"
+     ],
+     [
+      "x-default",
+      "https://c4sino.ca/responsible-gambling.html"
+     ]
+    ],
+    "h1": 1,
+    "main": 1,
+    "imgs_sans_alt": [],
+    "liens_internes_casses": [],
+    "liens_diese": [],
+    "liens_externes": [
+     "https://bienjouer.lotoquebec.com/fr/evaluer-ses-habitudes/",
+     "https://bienjouer.lotoquebec.com/fr/obtenir-de-l-aide/"
+    ],
+    "blank_sans_noopener": []
+   },
+   "axe_1280": [],
+   "axe_390": [],
+   "debordement_px": {
+    "320": 0,
+    "390": 0,
+    "1280": 0
+   },
+   "focus_ajouts": {
+    "cibles": 4,
+    "atteintes_au_clavier": 4,
+    "detail": [
+     {
+      "element": "|responsible-gambling.html|FR",
+      "focus_visible": true
+     },
+     {
+      "element": "|en/responsible-gambling.html|EN",
+      "focus_visible": true
+     },
+     {
+      "element": "|es/index.html|ES",
+      "focus_visible": true
+     },
+     {
+      "element": "help-bubble|https://bienjouer.lotoquebec.com/fr/obtenir-de-l-aide/|?",
+      "focus_visible": true
+     }
+    ]
+   }
+  },
+  "/en/responsible-gambling.html": {
+   "seo": {
+    "title": "Responsible Gambling — C4SINO",
+    "description": "Independent prevention and support resources. C4SINO does not offer gambling.",
+    "robots": null,
+    "lang": "en-CA",
+    "canonical": "https://c4sino.ca/en/responsible-gambling.html",
+    "hreflang": [
+     [
+      "fr-CA",
+      "https://c4sino.ca/responsible-gambling.html"
+     ],
+     [
+      "en-CA",
+      "https://c4sino.ca/en/responsible-gambling.html"
+     ],
+     [
+      "x-default",
+      "https://c4sino.ca/responsible-gambling.html"
+     ]
+    ],
+    "h1": 1,
+    "main": 1,
+    "imgs_sans_alt": [],
+    "liens_internes_casses": [],
+    "liens_diese": [],
+    "liens_externes": [
+     "https://bienjouer.lotoquebec.com/fr/evaluer-ses-habitudes/",
+     "https://bienjouer.lotoquebec.com/fr/obtenir-de-l-aide/"
+    ],
+    "blank_sans_noopener": []
+   },
+   "axe_1280": [],
+   "axe_390": [],
+   "debordement_px": {
+    "320": 0,
+    "390": 0,
+    "1280": 0
+   },
+   "focus_ajouts": {
+    "cibles": 4,
+    "atteintes_au_clavier": 4,
+    "detail": [
+     {
+      "element": "|../responsible-gambling.html|FR",
+      "focus_visible": true
+     },
+     {
+      "element": "|responsible-gambling.html|EN",
+      "focus_visible": true
+     },
+     {
+      "element": "|../es/index.html|ES",
+      "focus_visible": true
+     },
+     {
+      "element": "help-bubble|https://bienjouer.lotoquebec.com/fr/obtenir-de-l-aide/|?",
+      "focus_visible": true
+     }
+    ]
+   }
+  },
+  "/terms.html": {
+   "seo": {
+    "title": "Conditions d'utilisation — C4SINO",
+    "description": "Conditions provisoires d'utilisation du site d'information C4SINO : portée actuelle, territoires et opérateurs, public de 18 ans et plus, statut provisoire.",
+    "robots": null,
+    "lang": "fr-CA",
+    "canonical": "https://c4sino.ca/terms.html",
+    "hreflang": [
+     [
+      "fr-CA",
+      "https://c4sino.ca/terms.html"
+     ],
+     [
+      "en-CA",
+      "https://c4sino.ca/en/terms.html"
+     ],
+     [
+      "x-default",
+      "https://c4sino.ca/terms.html"
+     ]
+    ],
+    "h1": 1,
+    "main": 1,
+    "imgs_sans_alt": [],
+    "liens_internes_casses": [],
+    "liens_diese": [],
+    "liens_externes": [],
+    "blank_sans_noopener": []
+   },
+   "axe_1280": [],
+   "axe_390": [],
+   "debordement_px": {
+    "320": 0,
+    "390": 0,
+    "1280": 0
+   },
+   "focus_ajouts": {
+    "cibles": 4,
+    "atteintes_au_clavier": 4,
+    "detail": [
+     {
+      "element": "|terms.html|FR",
+      "focus_visible": true
+     },
+     {
+      "element": "|en/terms.html|EN",
+      "focus_visible": true
+     },
+     {
+      "element": "|es/index.html|ES",
+      "focus_visible": true
+     },
+     {
+      "element": "help-bubble|responsible-gambling.html|?",
+      "focus_visible": true
+     }
+    ]
+   }
+  },
+  "/en/terms.html": {
+   "seo": {
+    "title": "Terms of Use — C4SINO",
+    "description": "Interim terms of use for the C4SINO information website: current scope, territories and operators, 18+ audience and interim status.",
+    "robots": null,
+    "lang": "en-CA",
+    "canonical": "https://c4sino.ca/en/terms.html",
+    "hreflang": [
+     [
+      "fr-CA",
+      "https://c4sino.ca/terms.html"
+     ],
+     [
+      "en-CA",
+      "https://c4sino.ca/en/terms.html"
+     ],
+     [
+      "x-default",
+      "https://c4sino.ca/terms.html"
+     ]
+    ],
+    "h1": 1,
+    "main": 1,
+    "imgs_sans_alt": [],
+    "liens_internes_casses": [],
+    "liens_diese": [],
+    "liens_externes": [],
+    "blank_sans_noopener": []
+   },
+   "axe_1280": [],
+   "axe_390": [],
+   "debordement_px": {
+    "320": 0,
+    "390": 0,
+    "1280": 0
+   },
+   "focus_ajouts": {
+    "cibles": 4,
+    "atteintes_au_clavier": 4,
+    "detail": [
+     {
+      "element": "|../terms.html|FR",
+      "focus_visible": true
+     },
+     {
+      "element": "|terms.html|EN",
+      "focus_visible": true
+     },
+     {
+      "element": "|../es/index.html|ES",
+      "focus_visible": true
+     },
+     {
+      "element": "help-bubble|responsible-gambling.html|?",
+      "focus_visible": true
+     }
+    ]
+   }
+  },
+  "/affiliate-disclosure.html": {
+   "seo": {
+    "title": "Divulgation des affiliations — C4SINO",
+    "description": "Divulgation claire des liens commerciaux et affiliations de C4SINO.",
+    "robots": null,
+    "lang": "fr-CA",
+    "canonical": "https://c4sino.ca/affiliate-disclosure.html",
+    "hreflang": [
+     [
+      "fr-CA",
+      "https://c4sino.ca/affiliate-disclosure.html"
+     ],
+     [
+      "en-CA",
+      "https://c4sino.ca/en/affiliate-disclosure.html"
+     ],
+     [
+      "x-default",
+      "https://c4sino.ca/affiliate-disclosure.html"
+     ]
+    ],
+    "h1": 1,
+    "main": 1,
+    "imgs_sans_alt": [],
+    "liens_internes_casses": [],
+    "liens_diese": [],
+    "liens_externes": [],
+    "blank_sans_noopener": []
+   },
+   "axe_1280": [],
+   "axe_390": [],
+   "debordement_px": {
+    "320": 0,
+    "390": 0,
+    "1280": 0
+   },
+   "focus_ajouts": {
+    "cibles": 4,
+    "atteintes_au_clavier": 4,
+    "detail": [
+     {
+      "element": "|affiliate-disclosure.html|FR",
+      "focus_visible": true
+     },
+     {
+      "element": "|en/affiliate-disclosure.html|EN",
+      "focus_visible": true
+     },
+     {
+      "element": "|es/index.html|ES",
+      "focus_visible": true
+     },
+     {
+      "element": "help-bubble|responsible-gambling.html|?",
+      "focus_visible": true
+     }
+    ]
+   }
+  },
+  "/en/affiliate-disclosure.html": {
+   "seo": {
+    "title": "Affiliate Disclosure — C4SINO",
+    "description": "Clear disclosure of C4SINO commercial relationships and affiliate links.",
+    "robots": null,
+    "lang": "en-CA",
+    "canonical": "https://c4sino.ca/en/affiliate-disclosure.html",
+    "hreflang": [
+     [
+      "fr-CA",
+      "https://c4sino.ca/affiliate-disclosure.html"
+     ],
+     [
+      "en-CA",
+      "https://c4sino.ca/en/affiliate-disclosure.html"
+     ],
+     [
+      "x-default",
+      "https://c4sino.ca/affiliate-disclosure.html"
+     ]
+    ],
+    "h1": 1,
+    "main": 1,
+    "imgs_sans_alt": [],
+    "liens_internes_casses": [],
+    "liens_diese": [],
+    "liens_externes": [],
+    "blank_sans_noopener": []
+   },
+   "axe_1280": [],
+   "axe_390": [],
+   "debordement_px": {
+    "320": 0,
+    "390": 0,
+    "1280": 0
+   },
+   "focus_ajouts": {
+    "cibles": 4,
+    "atteintes_au_clavier": 4,
+    "detail": [
+     {
+      "element": "|../affiliate-disclosure.html|FR",
+      "focus_visible": true
+     },
+     {
+      "element": "|affiliate-disclosure.html|EN",
+      "focus_visible": true
+     },
+     {
+      "element": "|../es/index.html|ES",
+      "focus_visible": true
+     },
+     {
+      "element": "help-bubble|responsible-gambling.html|?",
+      "focus_visible": true
+     }
+    ]
+   }
+  }
+ },
+ "titres_en_double_indexables": {},
+ "hreflang_non_reciproques": [],
+ "redirections": {
+  "en/index.html": {
+   "refresh_immediat": true,
+   "canonique": "https://c4sino.ca/"
+  }
+ },
+ "synthese_axe": {
+  "color-contrast": {
+   "impact": "serious",
+   "pages": [
+    "/"
+   ],
+   "noeuds": 2
+  },
+  "label-content-name-mismatch": {
+   "impact": "serious",
+   "pages": [
+    "/"
+   ],
+   "noeuds": 2
+  },
+  "scrollable-region-focusable": {
+   "impact": "serious",
+   "pages": [
+    "/"
+   ],
+   "noeuds": 2
+  }
+ }
+}

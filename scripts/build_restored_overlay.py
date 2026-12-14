@@ -9,7 +9,11 @@ empreintes de DEPLOY.md (table « Correctif ciblé »). Le script refuse toute
 copie divergente. Les trois fichiers reçoivent patches/restored-registration.patch
 (retrait du faux parcours d'inscription — approuvé) puis
 patches/restored-l25-languages.patch (sélecteur FR/EN/ES, bulle d'aide,
-css/overlay.css). Le patch optionnel patches/restored-footer-honesty.patch
+css/overlay.css), puis patches/restored-a11y-seo.patch (sémantique seulement :
+canonique et hreflang de l'accueil, repères main/navigation/aside, titre de
+niveau 1 par rôle ARIA, groupe de filtres au lieu d'un faux tablist, noindex
+des pages d'inscription fermée — aucun texte ni élément visible du propriétaire
+modifié). Le patch optionnel patches/restored-footer-honesty.patch
 N'EST PAS appliqué ici : décision de Matt.
 
 Sortie : dist/c4sino-restored-overlay.zip (déterministe),
@@ -93,6 +97,7 @@ def main() -> int:
         run(["git", "init", "-q", "."], work)
         run(["git", "apply", str(ROOT / "patches/restored-registration.patch")], work)
         run(["git", "apply", str(ROOT / "patches/restored-l25-languages.patch")], work)
+        run(["git", "apply", str(ROOT / "patches/restored-a11y-seo.patch")], work)
 
         stage = work / "_stage"
         stage.mkdir()

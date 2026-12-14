@@ -65,11 +65,17 @@ fichier du serveur non listé reste intact.
 
 Contenu :
 
-- `index.html`, `signup.html`, `welcome.html` — les deux correctifs appliqués
+- `index.html`, `signup.html`, `welcome.html` — trois correctifs appliqués
   (`restored-registration.patch` approuvé, puis
-  `restored-l25-languages.patch`) : retrait du faux parcours d'inscription,
-  liens du pied de page raccordés, sélecteur FR/EN/ES dans la ubar, bulle
-  d'aide, `css/overlay.css`.
+  `restored-l25-languages.patch`, puis `restored-a11y-seo.patch`) : retrait du
+  faux parcours d'inscription, liens du pied de page raccordés, sélecteur
+  FR/EN/ES dans la ubar, bulle d'aide, `css/overlay.css` ; depuis le
+  2026-12-14, sémantique seulement (aucun texte du propriétaire modifié) :
+  canonique + hreflang de l'accueil, repères `main`/navigation/`aside` nommés,
+  titre de niveau 1 par rôle ARIA, `#gameTabs` en groupe de filtres (plus de
+  faux `tablist`), `noindex` sur les deux pages d'inscription fermée. Le
+  contraste du sélecteur sur la barre claire et des états actifs (teinte
+  `--teal-d` du propriétaire) est corrigé dans `css/overlay.css`.
 - Remplacements : `privacy.html`, `en/privacy.html` (Loi 25, responsable
   Pierre Lévesque nom seul), `terms.html`, `en/terms.html`,
   `responsible-gambling.html`, `en/responsible-gambling.html`,
@@ -115,5 +121,13 @@ service tiers non déclaré, une déclaration périmée et un marqueur D2b
 incohérent entre les langues. Le marqueur `c4sino:d2b:en-attente` doit avoir
 disparu des trois politiques dans toute version finale (titre + canal
 professionnel du responsable, Loi sur le privé art. 3.1).
+
+**Audit accessibilité/SEO (même règle)** : sur la même copie privée, lancer
+`python3 scripts/audit_candidate_a11y_seo.py --root <copie> --axe <axe.min.js>
+--zip dist/c4sino-restored-overlay.zip --out <rapport.json>` (axe-core, 1280 et
+390 px, débordement 320/390/1280 px, focus clavier des ajouts, hreflang,
+canoniques, titres, liens ; aucun appel hors du serveur local). Résultat de
+référence et preuves : `docs/audit-2026-12-14/`. Le test
+`test_candidate_seo_static` fige les correctifs dans la CI sans navigateur.
 
 Pour le candidat actuel : 22/22 chemins publics (18 fichiers + quatre alias), HTTP 200, SHA-256 exact, marqueurs attendus, aucun défi anti-robot ni redirection HTTP, retour 0. La page EN utilise un meta refresh, distinct d'une redirection HTTP. PASS démontre l'identité publique des octets seulement, pas la conformité ni tous les comportements runtime. Toute divergence, interstitiel ou erreur réseau interdit la certification; aucune exception silencieuse. Vérifier ensuite les parcours non transactionnels et les gates de conformité, sans données réelles. Conserver rapport, SHA, date UTC et CI dans GitHub et Drive. Le contrôle historique du 11 décembre reste dans dist/live-check-2026-12-11-pre-televersement.txt.

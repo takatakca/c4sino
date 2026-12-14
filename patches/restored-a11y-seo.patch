@@ -1,0 +1,114 @@
+diff --git a/index.html b/index.html
+index 7463e5e..0f6d537 100644
+--- a/index.html
++++ b/index.html
+@@ -5,6 +5,11 @@
+   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+   <title>C4SINO™ | Official Website</title>
+   <meta name="description" content="C4SINO offers 80 chances to become an instant millionaire for just $1. Official website. Claim your welcome bonus today." />
++  <link rel="canonical" href="https://c4sino.ca/" />
++  <link rel="alternate" hreflang="en" href="https://c4sino.ca/" />
++  <link rel="alternate" hreflang="fr-CA" href="https://c4sino.ca/fr/" />
++  <link rel="alternate" hreflang="es" href="https://c4sino.ca/es/" />
++  <link rel="alternate" hreflang="x-default" href="https://c4sino.ca/" />
+   <link rel="preload" as="image" href="assets/hero-room.jpg" fetchpriority="high" />
+   <link rel="stylesheet" href="css/styles.css?v=20261204f" />
+   <link rel="stylesheet" href="css/overlay.css" />
+@@ -54,7 +59,7 @@
+ <body>
+ 
+   <!-- Utility bar -->
+-  <div class="ubar">
++  <div class="ubar" role="navigation" aria-label="Account and language">
+     <div class="ubar-inner">
+       <a href="signup.html">Forgot your account/password?</a>
+       <nav class="c4-lang" aria-label="Language selection"><a href="fr/" lang="fr">FR</a><a href="index.html" lang="en" aria-current="true">EN</a><a href="es/" lang="es">ES</a></nav>
+@@ -69,7 +74,7 @@
+         <span class="mark">C4</span>
+         <span class="word">C4<b>SINO</b></span>
+       </a>
+-      <nav class="mainnav" id="mainnav">
++      <nav class="mainnav" id="mainnav" aria-label="Main navigation">
+         <a href="index.html" class="active">Home</a>
+         <a href="signup.html">Signup Bonus</a>
+         <a href="#games">Casino Games</a>
+@@ -83,10 +88,12 @@
+     </div>
+   </header>
+ 
++  <main id="main">
++
+   <!-- HERO: spinning gold money wheel -->
+   <section class="hero" id="top">
+     <div class="wrap">
+-      <div class="hero-title">C4SINO<sup>®</sup> OFFICIAL WEBSITE</div>
++      <div class="hero-title" role="heading" aria-level="1">C4SINO<sup>®</sup> OFFICIAL WEBSITE</div>
+       <div class="hero-sub">Welcome Bonus:</div>
+ 
+       <div class="wheel-wrap">
+@@ -135,7 +142,7 @@
+     <div class="wrap">
+       <h2 class="sec-title">The C4SINO Games Lobby</h2>
+       <p class="sec-sub">Slots, live tables, jackpots and the newest releases — all in one place.</p>
+-      <div class="game-tabs" id="gameTabs" role="tablist" aria-label="Game categories"></div>
++      <div class="game-tabs" id="gameTabs" role="group" aria-label="Game categories"></div>
+       <div class="lobby-bar">
+         <label class="lobby-search">
+           <span class="sr-only">Search games</span>
+@@ -321,6 +328,8 @@
+     </div>
+   </section>
+ 
++  </main>
++
+   <!-- Footer -->
+   <footer class="foot">
+     <div class="wrap">
+@@ -371,6 +380,6 @@
+   <script src="js/wheel.js?v=20261204f" defer></script>
+   <script src="js/celebrate.js?v=20261204d" defer></script>
+   <script src="js/main.js?v=20261207a" defer></script>
+-<a class="c4-help" href="en/responsible-gambling.html" aria-label="Help and responsible-gambling resources">?</a>
++<aside aria-label="Help"><a class="c4-help" href="en/responsible-gambling.html" aria-label="Help and responsible-gambling resources">?</a></aside>
+ </body>
+ </html>
+diff --git a/signup.html b/signup.html
+index c4f41df..d9383cb 100644
+--- a/signup.html
++++ b/signup.html
+@@ -5,6 +5,7 @@
+   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+   <title>Registration unavailable — C4SINO</title>
+   <meta name="description" content="Registration is currently unavailable." />
++  <meta name="robots" content="noindex" />
+   <link rel="stylesheet" href="css/safety.css" />
+   <link rel="stylesheet" href="css/overlay.css" />
+   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+@@ -52,6 +53,6 @@
+       </nav>
+     </section>
+   </main>
+-  <a class="c4-help" href="en/responsible-gambling.html" aria-label="Help · Aide · Ayuda">?</a>
++  <aside aria-label="Help · Aide · Ayuda"><a class="c4-help" href="en/responsible-gambling.html" aria-label="Help · Aide · Ayuda">?</a></aside>
+ </body>
+ </html>
+diff --git a/welcome.html b/welcome.html
+index c4f41df..d9383cb 100644
+--- a/welcome.html
++++ b/welcome.html
+@@ -5,6 +5,7 @@
+   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+   <title>Registration unavailable — C4SINO</title>
+   <meta name="description" content="Registration is currently unavailable." />
++  <meta name="robots" content="noindex" />
+   <link rel="stylesheet" href="css/safety.css" />
+   <link rel="stylesheet" href="css/overlay.css" />
+   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+@@ -52,6 +53,6 @@
+       </nav>
+     </section>
+   </main>
+-  <a class="c4-help" href="en/responsible-gambling.html" aria-label="Help · Aide · Ayuda">?</a>
++  <aside aria-label="Help · Aide · Ayuda"><a class="c4-help" href="en/responsible-gambling.html" aria-label="Help · Aide · Ayuda">?</a></aside>
+ </body>
+ </html>
