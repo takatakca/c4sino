@@ -51,10 +51,14 @@ Référence certification : **eCOGRA** pour tout futur opérateur référencé.
 > ⚠️ 2026-12-14 : ce paragraphe vaut pour la **version d'information**. Pour la
 > **surcouche de la version restaurée**, l'accueil du propriétaire écrit
 > `sessionStorage.c4sino_welcomed` sans action du visiteur et charge Google
-> Fonts : la phrase « rien n'est déposé dans votre navigateur » des politiques
-> du candidat y est inexacte (décision D2a). La Loi 25 exige en outre le
-> **titre et les coordonnées** du responsable — un canal professionnel suffit,
-> sans coordonnée personnelle (décision D2b). Détails et annexe de décision :
+> Fonts. Depuis le candidat `9c7574e5…`, les politiques FR/EN/ES du candidat
+> **décrivent ce comportement réel** (garde-fou :
+> `tests/test_candidate_privacy_runtime.py` contre l'observation
+> `docs/runtime/candidate-runtime.json`) ; garder ou retirer ce comportement
+> reste la décision D2a. La Loi 25 exige le **titre et les coordonnées** du
+> responsable — un canal professionnel suffit, sans coordonnée personnelle :
+> emplacement marqué `c4sino:d2b:en-attente` dans les trois langues, à remplir
+> après la décision D2b. Détails :
 > `docs/c4sino-inventaire-runtime-et-annexe-decisions-2026-12-14.md`.
 
 `signup.html`, `welcome.html` et `leads.html` ne sont que des pages

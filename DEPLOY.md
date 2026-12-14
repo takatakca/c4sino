@@ -104,4 +104,16 @@ Toute erreur impose STOP. Le propriétaire vérifie la racine, les empreintes de
 python3 scripts/verify_live_overlay.py --base https://c4sino.ca --out live-proof.txt
 ```
 
+**Avant toute reconstruction du candidat (règle du 2026-12-14)** : après
+`build_restored_overlay.py`, extraire le nouveau ZIP sur une copie privée de
+la racine restaurée, lancer `python3 scripts/observe_candidate_runtime.py
+--root <copie>` (lecture seule, aucun clic ni saisie), revoir les politiques
+FR/EN/ES si le comportement observé a changé, puis `python3 -m unittest
+discover -s tests` : `test_candidate_privacy_runtime` refuse une preuve
+d'observation qui ne porte pas sur le ZIP versionné, une clé de stockage ou un
+service tiers non déclaré, une déclaration périmée et un marqueur D2b
+incohérent entre les langues. Le marqueur `c4sino:d2b:en-attente` doit avoir
+disparu des trois politiques dans toute version finale (titre + canal
+professionnel du responsable, Loi sur le privé art. 3.1).
+
 Pour le candidat actuel : 22/22 chemins publics (18 fichiers + quatre alias), HTTP 200, SHA-256 exact, marqueurs attendus, aucun défi anti-robot ni redirection HTTP, retour 0. La page EN utilise un meta refresh, distinct d'une redirection HTTP. PASS démontre l'identité publique des octets seulement, pas la conformité ni tous les comportements runtime. Toute divergence, interstitiel ou erreur réseau interdit la certification; aucune exception silencieuse. Vérifier ensuite les parcours non transactionnels et les gates de conformité, sans données réelles. Conserver rapport, SHA, date UTC et CI dans GitHub et Drive. Le contrôle historique du 11 décembre reste dans dist/live-check-2026-12-11-pre-televersement.txt.

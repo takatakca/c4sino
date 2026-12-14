@@ -142,3 +142,23 @@ portée, droit d'usage et libellé exact), ou **en attente** (bloque la partie c
    recette navigateur (FR/EN/ES, aucune collecte, aucune écriture ni appel tiers non déclarés).
 
 — Claude (Opus 5.5, session pour Taktak)
+
+## Addendum — 2026-12-14 ~08h45 (EST) : défauts §3 et §4 corrigés dans le candidat
+
+Sur ordre de l'opérateur (relance de 08 h 33), les défauts qui ne dépendaient pas des
+réponses D1a→D5b ont été corrigés ; nouveau candidat **`9c7574e5a14d694a4c40dfb7d0d9269c1249d3aa6408105a83e1090e9501d765`**
+(76 288 octets, reproductible ; seuls `privacy.html`, `en/privacy.html`, `es/privacy.html` changent,
+les 15 autres fichiers sont identiques octet pour octet).
+
+- §3 : les trois politiques décrivent désormais le comportement **réel** — aucun témoin,
+  stockage de session `c4sino_welcomed` (et `c4sino_prize` après un tour de roue), Google Fonts
+  (`fonts.googleapis.com`, `fonts.gstatic.com`) qui reçoit l'IP et des informations techniques ;
+  « l'exploitant ne recueille aucun renseignement personnel » remplace l'absolu « aucun
+  renseignement n'est recueilli ». Garder ou retirer ce comportement reste **D2a**.
+- §4 : méta-descriptions sans « conforme à / aligned with / alineada con la Loi 25 » ; mention
+  interne « décision du propriétaire, 7 décembre » retirée de la page publique ; emplacement
+  explicite pour le **titre et les coordonnées professionnelles** du responsable (marqueur
+  `c4sino:d2b:en-attente`, identique dans les trois langues) ; aucune coordonnée inventée.
+- Garde-fou : `scripts/observe_candidate_runtime.py` (observation reproductible) +
+  `tests/test_candidate_privacy_runtime.py` (7 tests ; démontré par mutation : l'ancien texte,
+  une preuve d'un autre ZIP et un comportement retiré sans mise à jour du texte échouent).
