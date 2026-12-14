@@ -81,6 +81,9 @@ def differences(root: Path, inventory: dict[str, str | None], label: str = "orig
     problems = []
     for name, expected in inventory.items():
         path = local_file(root, name)
+        if path is not None and path.stat().st_nlink > 1:
+            problems.append(f"{name}: paths share a file (hard link). Use independent copies")
+            continue
         if expected is None:
             if path is not None:
                 problems.append(f"{name}: planned addition already exists")

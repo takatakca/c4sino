@@ -37,6 +37,12 @@ class CopyTests(unittest.TestCase):
             "es/index.html: planned addition already exists",
         ])
 
+    def test_baseline_rejects_hard_link_even_when_bytes_match(self):
+        (self.root / "other.html").hardlink_to(self.original)
+        problems = check.differences(self.root, self.baseline)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("share a file", problems[0])
+
     def test_missing_original(self):
         self.original.unlink()
         self.assertEqual(check.differences(self.root, self.baseline), ["signup.html: missing original"])
@@ -152,6 +158,15 @@ class ManifestTests(unittest.TestCase):
                         self.assertIn("Do not overwrite", report)
                 if count < len(names):
                     self.write(names[count], archive.read(names[count]))
+
+    def test_candidate_rejects_hard_link_even_when_all_bytes_match(self):
+        with zipfile.ZipFile(check.overlay.ARCHIVE) as archive:
+            for name in archive.namelist():
+                self.write(name, archive.read(name))
+        (self.root / "outside-manifest.html").hardlink_to(self.root / "signup.html")
+        rc, report = self.invoke("--expect", "candidate")
+        self.assertEqual(rc, 1)
+        self.assertIn("signup.html: paths share a file", report)
 
     def test_candidate_reports_each_missing_or_changed_file(self):
         with zipfile.ZipFile(check.overlay.ARCHIVE) as archive:

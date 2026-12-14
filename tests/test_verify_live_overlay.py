@@ -5,7 +5,8 @@ import io
 import pathlib
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
+from email.message import Message
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scripts"))
@@ -137,6 +138,31 @@ class ProofTests(unittest.TestCase):
                 live.verify_archive(archive, checksum, manifest)
 
 
+class TransportTests(unittest.TestCase):
+    def response(self, body, lengths=()):
+        response = MagicMock()
+        response.geturl.return_value = "https://c4sino.ca/"
+        response.getcode.return_value = 200
+        response.headers = Message()
+        for length in lengths:
+            response.headers.add_header("Content-Length", length)
+        response.read.return_value = body
+        opener = MagicMock()
+        opener.open.return_value.__enter__.return_value = response
+        with patch.object(live.urllib.request, "build_opener", return_value=opener):
+            return live.fetch("https://c4sino.ca/")
+
+    def test_complete_response_with_or_without_length(self):
+        for lengths in ((), ("3",)):
+            with self.subTest(lengths=lengths):
+                self.assertEqual(self.response(b"abc", lengths), (200, b"abc"))
+
+    def test_incomplete_or_ambiguous_declared_length_is_unverified(self):
+        for lengths in (("4",), ("2",), ("invalid",), ("3", "3"), ("-1",)):
+            with self.subTest(lengths=lengths):
+                self.assertEqual(self.response(b"abc", lengths), (0, b""))
+
+
 class TwoDomainTests(unittest.TestCase):
     def setUp(self):
         self.urls = {}
@@ -195,6 +221,23 @@ class TwoDomainTests(unittest.TestCase):
                 rc, report = self.invoke("--both-domains")
                 self.assertEqual(rc, 1)
                 self.assertNotIn("PASS total", report)
+
+    def test_duplicate_route_with_different_metadata_or_wrong_count_fails(self):
+        original = live.verify_routes
+        for fault in ("duplicate", "wrong-count"):
+            def inconsistent(base, expected, getter=None):
+                lines, failed = original(base, expected, getter)
+                if base == "https://www.c4sino.ca":
+                    if fault == "duplicate":
+                        lines[-1] = lines[0] + "; altered metadata"
+                    else:
+                        lines[0] = lines[0].replace("OK   ", "FAIL ", 1)
+                return lines, failed
+            with self.subTest(fault=fault), patch.object(live, "verify_routes", inconsistent):
+                rc, report = self.invoke("--both-domains")
+                self.assertEqual(rc, 1)
+                self.assertNotIn("PASS total", report)
+                self.assertIn("inconsistent results", report)
 
     def test_existing_report_is_preserved_before_any_request(self):
         with tempfile.TemporaryDirectory() as td:

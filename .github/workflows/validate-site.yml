@@ -32,7 +32,7 @@ jobs:
       - name: Upload verified information site
         uses: actions/upload-artifact@v4
         with:
-          name: c4sino-mochahost-safety
+          name: c4sino-mochahost-safety-${{ github.run_id }}-attempt-${{ github.run_attempt }}
           path: |
             dist/c4sino-mochahost.zip
             dist/c4sino-mochahost.zip.sha256
@@ -62,7 +62,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: c4sino-public-live-proof-${{ github.run_id }}
+          name: c4sino-public-live-proof-${{ github.run_id }}-attempt-${{ github.run_attempt }}
           path: live-proof.txt
           if-no-files-found: error
           retention-days: 7

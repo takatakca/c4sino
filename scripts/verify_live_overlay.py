@@ -114,7 +114,14 @@ def fetch(url: str) -> tuple[int, bytes]:
         with urllib.request.build_opener(NoRedirect()).open(req, timeout=20) as r:
             if r.geturl() != url or r.headers.get("Content-Encoding", "identity").lower() != "identity":
                 return 0, b"unverified response"
-            return r.getcode(), r.read(2_000_001)
+            body = r.read(2_000_001)
+            # read(n) may return an early EOF without raising. Never label that
+            # prefix as a complete response or certify it against the manifest.
+            lengths = r.headers.get_all("Content-Length", [])
+            if lengths and (len(lengths) != 1 or not re.fullmatch(r"[0-9]+", lengths[0])
+                            or int(lengths[0]) != len(body)):
+                return 0, b""
+            return r.getcode(), body
     except urllib.error.HTTPError as exc:
         return exc.code, b""
     except Exception:
@@ -192,8 +199,14 @@ def build_report(args: argparse.Namespace) -> tuple[int, str]:
             for base in origins:
                 lines.append(f"Origin {base}")
                 routes, failed = verify_routes(base, expected)
-                if len(routes) != 22 or len(set(routes)) != 22 or not 0 <= failed <= len(routes):
-                    raise ValueError(f"incomplete or duplicate results for {base}")
+                expected_paths = {"/" + route for route in CHECKS} | set(ALIASES)
+                # Distinct log lines alone do not prove distinct routes:
+                # a duplicate path with different metadata must still fail.
+                reported = [re.match(r"^(FAIL |OK   )(/[^ ]*) — ", line) for line in routes]
+                if (len(reported) != 22 or any(match is None for match in reported)
+                        or {match.group(2) for match in reported} != expected_paths
+                        or failed != sum(match.group(1) == "FAIL " for match in reported)):
+                    raise ValueError(f"incomplete, duplicate or inconsistent results for {base}")
                 lines.extend(routes)
                 failures += failed
                 passed += len(routes) - failed
