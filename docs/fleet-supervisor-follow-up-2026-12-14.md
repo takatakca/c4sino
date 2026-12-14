@@ -106,3 +106,38 @@ No cPanel, FTP or WHM tool, credential, verified root inventory or actual backup
 **Overall production release: NO-GO LIVE; 100% of overlay production acceptance remains.** This is not a claim that the site is down; it is an exact statement that the candidate release has not passed its publication gates.
 
 Next permissible step: continue read-only baseline and code/test work; once a legitimate non-interstitial vantage is available, obtain the 44/44 route proof. Before production publication, the decision/authorization, final-candidate and private-backup gates above must be satisfied.
+
+
+## Continuation — C4SINO Live Audit — 14 décembre 2026, après 13:56 UTC
+
+**Verdict toujours NO-GO LIVE.** Cette passe a vérifié l'état GitHub le plus récent et enregistré les limites de preuve. Elle n'a ni publié ni modifié l'hébergement.
+
+### Révision et candidat actuels
+
+- main : 35633cd9da35c4ca9294ed53c1a5716fec7e3692.
+- Candidat de surcouche versionné : 18 entrées, 79 969 octets, SHA-256 3760cebe06c6f51c1852b3532df9042a4edbaeb293c493ab668d9e05834bb9e8. Il remplace les candidats précédents 9c7574e5… et 9620cdfe…; leurs manifestes/ZIP ne doivent plus être utilisés comme candidat courant.
+- Le commit déclare les quatre références d'icônes sur les 13 pages qui en étaient dépourvues. Son message de commit rapporte 16/16 pages HTML avec icônes, Chromium avec 0 erreur console (contre 1 avant) sur 16 pages et aucun échec de réponse HTTP dans cet essai local. Ce n'est pas une mesure de l'origine publique.
+- docs/runtime/candidate-runtime.json est lié exactement au ZIP 3760cebe…, relevé à 2026-12-14T13:55:54Z. Les 12 pages décrites ne déposent aucun témoin. Sur l'accueil seulement, sessionStorage.c4sino_welcomed est écrit et Google Fonts (fonts.googleapis.com, fonts.gstatic.com) est appelé; l'accueil contient aussi un champ de recherche et trois scripts. Les pages fermées signup/welcome/leads ne contiennent ni formulaire ni script dans le candidat. Les chemins de code liés au stockage après interaction n'ont pas été exercés. D2a n'est donc pas une décision propriétaire close.
+
+### CI et preuve publique
+
+- CI push #70 : run 49302711816, HEAD exact 35633cd9…, conclusion SUCCESS. Job unique validate-static-site (151698941660) : toutes les étapes passent, dont les validations HTML, les routes d'inscription/espagnol, le manifeste LIVE, l'intégrité de la surcouche hors réseau et la reconstruction déterministe du paquet.
+- L'artefact CI nommé c4sino-mochahost-safety (149 761 octets, digest sha256:678d5793867c91314a17fb7b9787766eae158ebbfce4b6774df5ef308659799d) est le paquet informationnel, pas la surcouche à publier. Ne pas le téléverser sur Mochahost.
+- Le run #70 n'a exécuté aucun contrôle public des 44 chemins. Le dernier relevé public archivé reste le run #65, tentative 2, contre l'ancien HEAD de vérification : 44 réponses interstitielles One moment, please..., donc 0/44 chemins d'origine certifiés. L'essai antérieur (tentative 1) avait 32 réponses 200 non conformes et 12 réponses 404. Aucun 44/44 frais n'est établi pour le candidat courant 3760cebe…. Ne pas répéter les 44 requêtes pendant que l'interstitiel est actif et ne pas contourner sa protection.
+- Les 10/10 réponses image exactes citées précédemment sont une vérification d'octets du 14 décembre à 11:53 UTC, sur les cinq images héritées et les deux domaines. Ce résultat n'est pas une nouvelle vérification du candidat courant et ne contrôlait pas les en-têtes MIME.
+
+### État de la PR de vérification
+
+- PR #7 reste OPEN, DRAFT, non fusionnée, HEAD 01f041974b6d4d7dc6e02f506098ea20c3b0c80b.
+- Comparaison fraîche 35633cd9… → 01f04197… : état diverged, 9 commits d'avance et 5 de retard; base commune 2c78a4c3…. GitHub indique mergeable=false.
+- Ses changements restent limités au workflow, guides, constructeur et scripts/tests de vérification; aucun changement de pages/archives du site dans le diff de la PR. Sa description mentionnant 9 ahead / 0 behind main 2c78a4c3 est périmée par les cinq commits désormais présents sur main. PR laissée en brouillon; aucune fusion ni réécriture de branche.
+
+### Décisions et hébergement — toujours bloquants
+
+La matrice D1a–D5b de l'issue #2, commentaire 7664193004, précise que chaque choix A est une recommandation, jamais une autorisation. Aucun choix complété n'est inscrit : D1a/D1b (sceaux et allégations), D2a/D2b (stockage, services tiers et contact professionnel réel), D3a/D3b/D3c (gains simulés, offres et liens), D4a/D4b (identité de l'exploitant et juridictions), D5a/D5b (autorisation exacte par racine et retour arrière). Il manque toujours l'inventaire réel de la racine Mochahost et la preuve d'une sauvegarde privée restaurable. Aucun accès hébergement n'est disponible dans cette session.
+
+Le commentaire d'issue #2 7701895215 rapporte qu'une autre session a déposé dans Drive le ZIP c4sino-restored-overlay-35633cd9.zip et le manifeste C4SINO-35633cd9-manifeste-cible.csv (18 lignes). Cet historique GitHub n'a pas pu être revalidé dans Drive durant cette passe : le connecteur Google Drive indique DISABLED_BY_ADMIN / NOT_AVAILABLE, installation non autorisée. Aucune écriture Drive n'est revendiquée.
+
+### Disposition
+
+Pas de téléversement, extraction, changement DNS/cache, soumission de formulaire, jeu, collecte, achat, paiement, courriel, envoi externe, reset, déconnexion, débranchement, fusion ou déploiement. Préserver la racine Mochahost restaurée. Le candidat courant est plus propre hors production, mais la publication n'est pas certifiée : NO-GO LIVE, 0/44 preuve publique sur le SHA courant, D1–D5 incomplets, sauvegarde/racine non attestées.
