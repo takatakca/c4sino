@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 import datetime
 import hashlib
+import json
+from html.parser import HTMLParser
 import pathlib
 import re
 import urllib.request
@@ -128,6 +130,46 @@ def fetch(url: str) -> tuple[int, bytes]:
         return 0, b""
 
 
+class HomeTitle(HTMLParser):
+    """Capture only a single public title in head, never arbitrary page content."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.in_head = False
+        self.in_title = False
+        self.titles = []
+        self.parts = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "head":
+            self.in_head = True
+        elif tag == "title" and self.in_head:
+            self.in_title = True
+            self.parts = []
+
+    def handle_endtag(self, tag):
+        if tag == "title" and self.in_title:
+            self.titles.append(" ".join("".join(self.parts).split()))
+            self.in_title = False
+        elif tag == "head":
+            self.in_head = False
+            self.in_title = False
+
+    def handle_data(self, data):
+        if self.in_title:
+            self.parts.append(data)
+
+
+def public_title(body: bytes) -> str:
+    parser = HomeTitle()
+    parser.feed(body.decode("utf-8", errors="replace"))
+    parser.close()
+    if len(parser.titles) != 1 or not parser.titles[0]:
+        return "unavailable"
+    # ASCII JSON escapes controls, line breaks and bidi characters; cap the
+    # title so it cannot turn arbitrary response data into a long CI log.
+    return json.dumps(parser.titles[0][:160], ensure_ascii=True)
+
+
 def verify_routes(base: str, expected: dict[str, str], getter=None) -> tuple[list[str], int]:
     if len(expected) != 18 or set(expected) != set(CHECKS):
         raise ValueError("incomplete route inventory")
@@ -153,6 +195,9 @@ def verify_routes(base: str, expected: dict[str, str], getter=None) -> tuple[lis
                     if status == 200 and len(body) <= 2_000_000 else "unavailable")
         evidence = (f"{status_label}; bytes={len(body)}; "
                     f"sha256={observed}; expected-sha256={expected[route]}")
+        if path == "/":
+            title = public_title(body) if status == 200 and len(body) <= 2_000_000 else "unavailable"
+            evidence += f"; title={title}"
         lines.append(("FAIL " if errors else "OK   ") + path + " — " + evidence
                      + ("; " + "; ".join(errors) if errors else ""))
     return lines, failures

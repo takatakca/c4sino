@@ -93,6 +93,18 @@ class ProofTests(unittest.TestCase):
                 self.assertEqual(failures, 22)
                 self.assertTrue(all(label in line and "; sha256=unavailable;" in line for line in lines))
 
+    def test_public_home_title_is_bounded_and_single_line(self):
+        body = b"<html><head><title>C4SINO &amp; Help\nOfficial</title></head><body>not logged</body></html>"
+        self.assertEqual(live.public_title(body), '"C4SINO & Help Official"')
+        title = live.public_title(("<head><title>" + "a" * 200 + "</title></head>").encode())
+        self.assertEqual(len(title), 162)
+        self.assertEqual(live.public_title(b"<body><title>not head</title></body>"), "unavailable")
+        self.assertEqual(live.public_title(b"<head><title>a</title><title>b</title></head>"), "unavailable")
+        self.assertEqual(live.public_title(b"<head><title>unfinished"), "unavailable")
+        escaped = live.public_title("<head><title>Title\u202e\x1b</title></head>".encode())
+        self.assertNotIn("\u202e", escaped)
+        self.assertNotIn("\x1b", escaped)
+
     def test_divergent_body(self):
         self.assertTrue(live.check_body("css/overlay.css", self.bodies["css/overlay.css"] + b" ", self.expected))
 

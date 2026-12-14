@@ -36,6 +36,47 @@ class Page(HTMLParser):
             self.styles.add(attributes["href"])
 
 
+class ClosedSurface(HTMLParser):
+    """Conservative markup inventory for the three disabled entry pages."""
+    ALLOWED_TAGS = {
+        "html", "head", "meta", "title", "link", "body", "header", "nav",
+        "main", "section", "h1", "h2", "p", "a", "img", "span", "footer",
+    }
+    LOCAL_ASSETS = {
+        "assets/logo-mark.png", "assets/favicon-32.png", "assets/favicon-64.png",
+        "assets/apple-touch-icon.png", "assets/favicon.ico",
+    }
+
+    def __init__(self, html):
+        super().__init__()
+        self.problems = []
+        self.targets = []
+        self.feed(html)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        if tag not in self.ALLOWED_TAGS:
+            self.problems.append("unexpected tag: " + tag)
+        for name, value in attrs:
+            if (name.startswith("on") or name in {
+                "style", "srcset", "ping", "action", "formaction", "srcdoc",
+                "contenteditable", "http-equiv", "download", "autofocus",
+            }):
+                self.problems.append("unexpected attribute: " + name)
+            if name in ("href", "src"):
+                value = value or ""
+                if not value or any(ord(ch) < 32 for ch in value) or "\\" in value:
+                    self.problems.append("invalid URL")
+                    continue
+                target = urlsplit(value)
+                if target.scheme or target.netloc or value.startswith("//"):
+                    self.problems.append("nonlocal URL")
+                    continue
+                self.targets.append((tag, value))
+        if tag == "link" and dict(attrs).get("rel") not in ("stylesheet", "icon", "apple-touch-icon"):
+            self.problems.append("unexpected link relation")
+
+
 class RestoredRegistration(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -57,6 +98,54 @@ class RestoredRegistration(unittest.TestCase):
             shutil.copyfile(DIST / f"c4sino-restored-overlay.{suffix}",
                             dist / f"c4sino-restored-overlay.{suffix}")
         return dist
+
+    def test_full_rebuild_matches_all_three_versioned_outputs(self):
+        suffixes = ("zip", "zip.sha256", "sha256sums.txt")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.original_pages(root)
+            dist = root / "fresh-dist"
+            with mock_patch.object(builder, "DIST", dist), mock_patch.object(
+                builder.sys, "argv", ["build", "--restored", str(root)]
+            ):
+                self.assertEqual(builder.main(), 0)
+            self.assertEqual(set(p.name for p in dist.iterdir()), {
+                f"c4sino-restored-overlay.{suffix}" for suffix in suffixes})
+            for suffix in suffixes:
+                name = f"c4sino-restored-overlay.{suffix}"
+                self.assertEqual((dist / name).read_bytes(), (DIST / name).read_bytes(), name)
+
+    def test_all_disabled_entry_pages_have_only_local_inert_markup(self):
+        for name in ("signup.html", "welcome.html", "leads.html"):
+            with self.subTest(name=name):
+                surface = ClosedSurface(self.files[name].decode())
+                self.assertEqual(surface.problems, [])
+                for tag, value in surface.targets:
+                    target = urlsplit(urljoin("/" + name, value))
+                    path = target.path.lstrip("/")
+                    if path.endswith("/") or not path:
+                        path += "index.html"
+                    # The logo/icons are inherited local assets; the 18-file
+                    # overlay does not prove their production availability.
+                    self.assertTrue(path in self.files or (
+                        tag in ("img", "link") and path in surface.LOCAL_ASSETS), path)
+                    if target.fragment:
+                        self.assertIn(path, self.files)
+                        self.assertIn(target.fragment, Page(self.files[path].decode()).ids)
+                for css in ("css/safety.css", "css/overlay.css"):
+                    self.assertNotRegex(self.files[css].decode().lower(), r"@import|url\s*\(")
+        self.assertIn(b'noindex,nofollow', self.files["leads.html"])
+
+    def test_closed_surface_detects_active_or_nonlocal_markup(self):
+        for html in (
+            '<form><input></form>', '<script>bad()</script>', '<iframe></iframe>',
+            '<object></object>', '<a href="javascript:bad()">x</a>',
+            '<img src="//example.invalid/pixel">', '<a href="local" ping="other">x</a>',
+            '<meta http-equiv="refresh" content="0; url=elsewhere">',
+            '<p onclick="bad()">x</p>', '<link rel="preconnect" href="local">',
+        ):
+            with self.subTest(html=html):
+                self.assertTrue(ClosedSurface(html).problems)
 
     def test_patch_chain_matches_original_pages(self):
         with tempfile.TemporaryDirectory() as tmp:
