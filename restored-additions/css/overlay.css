@@ -53,9 +53,3 @@
    Couleurs adaptées à ce fond : 14,0:1 (encre) et 11,9:1 (or sur encre), WCAG AA. */
 .ubar .c4-lang a{color:#1d1f24;border-color:#6b737e}
 .ubar .c4-lang a:hover,.ubar .c4-lang a[aria-current="true"]{color:#ffd76a;background:#1d1f24;border-color:#1d1f24}
-
-/* Accueil : états actifs du propriétaire (menu « Home », onglet de jeux) en blanc sur --teal
-   (#048bb3) = 3,9:1, sous le seuil AA de 4,5:1. Remplacés par la teinte foncée de sa propre
-   palette (--teal-d, #036d8c) = 5,9:1. Aucune nouvelle couleur. */
-.mainnav a.active{background:var(--teal-d)}
-.game-tab.active{background:var(--teal-d);border-color:var(--teal-d)}

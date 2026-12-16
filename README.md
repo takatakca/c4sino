@@ -61,10 +61,11 @@ Référence certification : **eCOGRA** pour tout futur opérateur référencé.
 > après la décision D2b. Détails :
 > `docs/c4sino-inventaire-runtime-et-annexe-decisions-2026-12-14.md`.
 >
-> ♿ 2026-12-14 (candidat `36fcaac7…`) : audit accessibilité/SEO de la surcouche —
+> ♿ 2026-12-14/16 (candidat `3f4d9e17…`) : audit accessibilité/SEO de la surcouche —
 > 14 pages sur 15 sans violation axe (WCAG 2.1 AA), sélecteur FR/EN/ES de l'accueil
 > rendu lisible (contraste 1,2:1 → 14:1), repères, `hreflang` réciproques, `noindex`
-> des pages d'inscription fermée. Restes liés à D3a/D3b/D3c : `docs/audit-2026-12-14/`.
+> des pages d'inscription fermée ; aucun pixel du site du propriétaire modifié. Restes :
+> D3a/D3b/D3c et contraste des états actifs (décision visuelle de Matt) — `docs/audit-2026-12-14/`.
 
 `signup.html`, `welcome.html` et `leads.html` ne sont que des pages
 « inscription indisponible » : elles gardent les anciens liens valides sans

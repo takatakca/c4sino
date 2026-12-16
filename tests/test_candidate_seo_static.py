@@ -141,8 +141,16 @@ class CandidateSeoA11y(unittest.TestCase):
         self.assertIsNotNone(current)
         self.assertGreaterEqual(contrast(link.group(1), UBAR_BACKGROUND), 4.5)
         self.assertGreaterEqual(contrast(current.group(1), current.group(2)), 4.5)
-        self.assertIn(".mainnav a.active{background:var(--teal-d)}", css)
-        self.assertIn(".game-tab.active{background:var(--teal-d);border-color:var(--teal-d)}", css)
+
+    def test_overlay_css_never_restyles_the_owner_site(self):
+        # Consigne : aucune modification visuelle du site de Matt sans son accord. Chaque règle
+        # de css/overlay.css doit viser un ajout de la surcouche (classes .c4-…).
+        css = re.sub(r"/\*.*?\*/", "", self.files["css/overlay.css"], flags=re.S)
+        selectors = [s.strip() for block in re.findall(r"([^{}]+)\{", css)
+                     for s in block.split(",") if s.strip() and not s.strip().startswith("@")]
+        self.assertTrue(selectors)
+        self.assertEqual([s for s in selectors if ".c4-" not in s], [],
+                         "règle visant un élément du propriétaire")
 
 
 if __name__ == "__main__":

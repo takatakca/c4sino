@@ -74,8 +74,11 @@ Contenu :
   canonique + hreflang de l'accueil, repères `main`/navigation/`aside` nommés,
   titre de niveau 1 par rôle ARIA, `#gameTabs` en groupe de filtres (plus de
   faux `tablist`), `noindex` sur les deux pages d'inscription fermée. Le
-  contraste du sélecteur sur la barre claire et des états actifs (teinte
-  `--teal-d` du propriétaire) est corrigé dans `css/overlay.css`.
+  contraste du sélecteur FR/EN/ES (ajout de la surcouche) sur la barre claire
+  est corrigé dans `css/overlay.css`, qui ne restyle aucun élément du
+  propriétaire (garde-fou `test_overlay_css_never_restyles_the_owner_site`) ;
+  le contraste des états actifs du propriétaire reste une décision visuelle de
+  Matt (`docs/audit-2026-12-14/proposition-contraste-etats-actifs.css`).
 - Remplacements : `privacy.html`, `en/privacy.html` (Loi 25, responsable
   Pierre Lévesque nom seul), `terms.html`, `en/terms.html`,
   `responsible-gambling.html`, `en/responsible-gambling.html`,

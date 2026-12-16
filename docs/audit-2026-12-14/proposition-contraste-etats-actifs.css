@@ -1,0 +1,12 @@
+/* PROPOSITION EN ATTENTE DE MATT — NON INCLUSE DANS LA SURCOUCHE.
+   Retirée du candidat le 16 déc. 2026 : consigne consignée « aucune modification visuelle sans
+   Matt » (STATUS-2026-12-05.md, relance ÉCRAN 5 du 14 déc.) et principe de css/overlay.css
+   (« ajouts seulement, aucun style global »).
+
+   Constat axe (WCAG 1.4.3) : états actifs du site du propriétaire (menu « Home », onglet de
+   jeux sélectionné) en blanc sur --teal (#048bb3) = 3,9:1, sous le seuil AA de 4,5:1.
+   Proposition : teinte foncée de sa propre palette (--teal-d, #036d8c) = 5,9:1, aucune
+   nouvelle couleur. À ajouter à la fin de restored-additions/css/overlay.css seulement si
+   Matt l'approuve, puis reconstruire le candidat, le manifeste et les preuves. */
+.mainnav a.active{background:var(--teal-d)}
+.game-tab.active{background:var(--teal-d);border-color:var(--teal-d)}
