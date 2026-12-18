@@ -38,3 +38,28 @@ jobs:
             dist/c4sino-mochahost.zip.sha256
           if-no-files-found: error
           retention-days: 7
+
+  verify-public-live-readonly:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 306b98baeea2798d2836a39e5bd9b565eec7edd1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify public C4SINO production bytes (read-only, 22 paths)
+        run: python scripts/verify_live_overlay.py --base https://c4sino.ca --out live-proof.txt
+      - name: Preserve public proof report, including failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: c4sino-public-live-proof-${{ github.run_id }}
+          path: live-proof.txt
+          if-no-files-found: error
+          retention-days: 7
