@@ -40,7 +40,7 @@ class ClosedSurface(HTMLParser):
     """Conservative markup inventory for the three disabled entry pages."""
     ALLOWED_TAGS = {
         "html", "head", "meta", "title", "link", "body", "header", "nav",
-        "main", "section", "h1", "h2", "p", "a", "img", "span", "footer",
+        "main", "aside", "section", "h1", "h2", "p", "a", "img", "span", "footer",
     }
     LOCAL_ASSETS = {
         "assets/logo-mark.png", "assets/favicon-32.png", "assets/favicon-64.png",
@@ -84,10 +84,11 @@ class RestoredRegistration(unittest.TestCase):
             cls.files = {name: archive.read(name) for name in archive.namelist()}
 
     def original_pages(self, root):
-        # Reverse both patches on the shipped HTML, never on a live web root.
+        # Reverse all three patches on the shipped HTML, never on a live web root.
         for name in SOURCE_SHA:
             (root / name).write_bytes(self.files[name])
-        for patch in ("restored-l25-languages.patch", "restored-registration.patch"):
+        for patch in ("restored-a11y-seo.patch", "restored-l25-languages.patch",
+                      "restored-registration.patch"):
             subprocess.run(["git", "apply", "--reverse", str(ROOT / "patches" / patch)],
                            cwd=root, check=True)
 
@@ -138,7 +139,7 @@ class RestoredRegistration(unittest.TestCase):
 
     def test_closed_surface_detects_active_or_nonlocal_markup(self):
         for html in (
-            '<form><input></form>', '<script>bad()</script>', '<iframe></iframe>',
+            '<aside onclick="bad()">Help</aside>', '<form><input></form>', '<script>bad()</script>', '<iframe></iframe>',
             '<object></object>', '<a href="javascript:bad()">x</a>',
             '<img src="//example.invalid/pixel">', '<a href="local" ping="other">x</a>',
             '<meta http-equiv="refresh" content="0; url=elsewhere">',
@@ -154,6 +155,26 @@ class RestoredRegistration(unittest.TestCase):
             for name, expected in SOURCE_SHA.items():
                 self.assertEqual(hashlib.sha256((root / name).read_bytes()).hexdigest(),
                                  expected, name)
+
+    def test_changed_copy_stops_before_patch_or_publication(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.original_pages(root)
+            dist = self.isolated_outputs(root)
+            before = {p.name: p.read_bytes() for p in dist.iterdir()}
+            copy = shutil.copy2
+
+            def changed(src, dest):
+                copy(src, dest)
+                if src == root / "index.html":
+                    dest.write_bytes(dest.read_bytes() + b"<!-- changed -->")
+
+            with mock_patch.object(builder, "DIST", dist), mock_patch.object(
+                builder.sys, "argv", ["build", "--restored", str(root)]
+            ), mock_patch.object(shutil, "copy2", changed), mock_patch.object(builder, "run") as run:
+                self.assertEqual(builder.main(), 1)
+                run.assert_not_called()
+            self.assertEqual({p.name: p.read_bytes() for p in dist.iterdir()}, before)
 
     def test_existing_overlay_remains_readable_during_rebuild(self):
         with tempfile.TemporaryDirectory() as tmp:

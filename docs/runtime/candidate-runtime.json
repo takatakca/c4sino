@@ -1,0 +1,147 @@
+{
+ "observed_utc": "2026-12-16T13:04:34Z",
+ "candidate_zip_sha256": "3f4d9e17eba353196c54e257ff2576873c3d829f6b32e5d13883313e313f94f2",
+ "method": "Chromium, profil neuf par page, chargement + 6 s, aucun clic ni saisie ; storage_writes_in_loaded_code = lecture statique des scripts chargés par la page",
+ "pages": {
+  "/": {
+   "http_status": 200,
+   "session_storage_keys": [
+    "c4sino_welcomed"
+   ],
+   "local_storage_keys": [],
+   "cookies": false,
+   "third_party_hosts": [
+    "fonts.googleapis.com",
+    "fonts.gstatic.com"
+   ],
+   "forms": 0,
+   "inputs": 1,
+   "scripts": 3,
+   "storage_writes_in_loaded_code": [
+    "sessionStorage:c4sino_prize",
+    "sessionStorage:c4sino_welcomed"
+   ]
+  },
+  "/signup.html": {
+   "http_status": 200,
+   "session_storage_keys": [],
+   "local_storage_keys": [],
+   "cookies": false,
+   "third_party_hosts": [],
+   "forms": 0,
+   "inputs": 0,
+   "scripts": 0,
+   "storage_writes_in_loaded_code": []
+  },
+  "/welcome.html": {
+   "http_status": 200,
+   "session_storage_keys": [],
+   "local_storage_keys": [],
+   "cookies": false,
+   "third_party_hosts": [],
+   "forms": 0,
+   "inputs": 0,
+   "scripts": 0,
+   "storage_writes_in_loaded_code": []
+  },
+  "/leads.html": {
+   "http_status": 200,
+   "session_storage_keys": [],
+   "local_storage_keys": [],
+   "cookies": false,
+   "third_party_hosts": [],
+   "forms": 0,
+   "inputs": 0,
+   "scripts": 0,
+   "storage_writes_in_loaded_code": []
+  },
+  "/privacy.html": {
+   "http_status": 200,
+   "session_storage_keys": [],
+   "local_storage_keys": [],
+   "cookies": false,
+   "third_party_hosts": [],
+   "forms": 0,
+   "inputs": 0,
+   "scripts": 0,
+   "storage_writes_in_loaded_code": []
+  },
+  "/en/privacy.html": {
+   "http_status": 200,
+   "session_storage_keys": [],
+   "local_storage_keys": [],
+   "cookies": false,
+   "third_party_hosts": [],
+   "forms": 0,
+   "inputs": 0,
+   "scripts": 0,
+   "storage_writes_in_loaded_code": []
+  },
+  "/es/privacy.html": {
+   "http_status": 200,
+   "session_storage_keys": [],
+   "local_storage_keys": [],
+   "cookies": false,
+   "third_party_hosts": [],
+   "forms": 0,
+   "inputs": 0,
+   "scripts": 0,
+   "storage_writes_in_loaded_code": []
+  },
+  "/fr/": {
+   "http_status": 200,
+   "session_storage_keys": [],
+   "local_storage_keys": [],
+   "cookies": false,
+   "third_party_hosts": [],
+   "forms": 0,
+   "inputs": 0,
+   "scripts": 0,
+   "storage_writes_in_loaded_code": []
+  },
+  "/es/": {
+   "http_status": 200,
+   "session_storage_keys": [],
+   "local_storage_keys": [],
+   "cookies": false,
+   "third_party_hosts": [],
+   "forms": 0,
+   "inputs": 0,
+   "scripts": 0,
+   "storage_writes_in_loaded_code": []
+  },
+  "/responsible-gambling.html": {
+   "http_status": 200,
+   "session_storage_keys": [],
+   "local_storage_keys": [],
+   "cookies": false,
+   "third_party_hosts": [],
+   "forms": 0,
+   "inputs": 0,
+   "scripts": 0,
+   "storage_writes_in_loaded_code": []
+  },
+  "/terms.html": {
+   "http_status": 200,
+   "session_storage_keys": [],
+   "local_storage_keys": [],
+   "cookies": false,
+   "third_party_hosts": [],
+   "forms": 0,
+   "inputs": 0,
+   "scripts": 0,
+   "storage_writes_in_loaded_code": []
+  },
+  "/affiliate-disclosure.html": {
+   "http_status": 200,
+   "session_storage_keys": [],
+   "local_storage_keys": [],
+   "cookies": false,
+   "third_party_hosts": [],
+   "forms": 0,
+   "inputs": 0,
+   "scripts": 0,
+   "storage_writes_in_loaded_code": []
+  }
+ }
+}

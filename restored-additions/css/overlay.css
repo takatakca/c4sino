@@ -48,3 +48,8 @@
 }
 .c4-closed .c4-lang a { min-width: 44px; justify-content: center; }
 .c4-closed section nav { margin-right: 48px; gap: 0 16px; }
+
+/* Accueil : le sélecteur est posé sur la barre utilitaire claire du propriétaire (#e9edf1).
+   Couleurs adaptées à ce fond : 14,0:1 (encre) et 11,9:1 (or sur encre), WCAG AA. */
+.ubar .c4-lang a{color:#1d1f24;border-color:#6b737e}
+.ubar .c4-lang a:hover,.ubar .c4-lang a[aria-current="true"]{color:#ffd76a;background:#1d1f24;border-color:#1d1f24}

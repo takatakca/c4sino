@@ -48,6 +48,25 @@ pour le responsable** (décision du propriétaire, 2026-12-07) : seul son nom
 figure sur les politiques. **Âge : 18+** (décision de Matt, 2026-12-07).
 Référence certification : **eCOGRA** pour tout futur opérateur référencé.
 
+> ⚠️ 2026-12-14 : ce paragraphe vaut pour la **version d'information**. Pour la
+> **surcouche de la version restaurée**, l'accueil du propriétaire écrit
+> `sessionStorage.c4sino_welcomed` sans action du visiteur et charge Google
+> Fonts. Depuis le candidat `9c7574e5…`, les politiques FR/EN/ES du candidat
+> **décrivent ce comportement réel** (garde-fou :
+> `tests/test_candidate_privacy_runtime.py` contre l'observation
+> `docs/runtime/candidate-runtime.json`) ; garder ou retirer ce comportement
+> reste la décision D2a. La Loi 25 exige le **titre et les coordonnées** du
+> responsable — un canal professionnel suffit, sans coordonnée personnelle :
+> emplacement marqué `c4sino:d2b:en-attente` dans les trois langues, à remplir
+> après la décision D2b. Détails :
+> `docs/c4sino-inventaire-runtime-et-annexe-decisions-2026-12-14.md`.
+>
+> ♿ 2026-12-14/16 (candidat `3f4d9e17…`) : audit accessibilité/SEO de la surcouche —
+> 14 pages sur 15 sans violation axe (WCAG 2.1 AA), sélecteur FR/EN/ES de l'accueil
+> rendu lisible (contraste 1,2:1 → 14:1), repères, `hreflang` réciproques, `noindex`
+> des pages d'inscription fermée ; aucun pixel du site du propriétaire modifié. Restes :
+> D3a/D3b/D3c et contraste des états actifs (décision visuelle de Matt) — `docs/audit-2026-12-14/`.
+
 `signup.html`, `welcome.html` et `leads.html` ne sont que des pages
 « inscription indisponible » : elles gardent les anciens liens valides sans
 rien collecter. `leads.html` est exclue de l'indexation (`robots.txt`).

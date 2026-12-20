@@ -65,11 +65,20 @@ fichier du serveur non listé reste intact.
 
 Contenu :
 
-- `index.html`, `signup.html`, `welcome.html` — les deux correctifs appliqués
+- `index.html`, `signup.html`, `welcome.html` — trois correctifs appliqués
   (`restored-registration.patch` approuvé, puis
-  `restored-l25-languages.patch`) : retrait du faux parcours d'inscription,
-  liens du pied de page raccordés, sélecteur FR/EN/ES dans la ubar, bulle
-  d'aide, `css/overlay.css`.
+  `restored-l25-languages.patch`, puis `restored-a11y-seo.patch`) : retrait du
+  faux parcours d'inscription, liens du pied de page raccordés, sélecteur
+  FR/EN/ES dans la ubar, bulle d'aide, `css/overlay.css` ; depuis le
+  2026-12-14, sémantique seulement (aucun texte du propriétaire modifié) :
+  canonique + hreflang de l'accueil, repères `main`/navigation/`aside` nommés,
+  titre de niveau 1 par rôle ARIA, `#gameTabs` en groupe de filtres (plus de
+  faux `tablist`), `noindex` sur les deux pages d'inscription fermée. Le
+  contraste du sélecteur FR/EN/ES (ajout de la surcouche) sur la barre claire
+  est corrigé dans `css/overlay.css`, qui ne restyle aucun élément du
+  propriétaire (garde-fou `test_overlay_css_never_restyles_the_owner_site`) ;
+  le contraste des états actifs du propriétaire reste une décision visuelle de
+  Matt (`docs/audit-2026-12-14/proposition-contraste-etats-actifs.css`).
 - Remplacements : `privacy.html`, `en/privacy.html` (Loi 25, responsable
   Pierre Lévesque nom seul), `terms.html`, `en/terms.html`,
   `responsible-gambling.html`, `en/responsible-gambling.html`,
@@ -187,3 +196,28 @@ séparément la navigation, les ressources hors ZIP, l’absence de collecte et
 les décisions D1 à D5. Conserver rapport, SHA, date UTC et CI dans GitHub
 et Drive. Le [dossier de suivi](https://github.com/takatakca/c4sino/issues/2#issuecomment-7664193004)
 regroupe les options et la procédure de publication conditionnelle.
+
+**Avant toute reconstruction du candidat (règle du 2026-12-14)** : après
+`build_restored_overlay.py`, extraire le nouveau ZIP sur une copie privée de
+la racine restaurée, lancer `python3 scripts/observe_candidate_runtime.py
+--root <copie>` (lecture seule, aucun clic ni saisie), revoir les politiques
+FR/EN/ES si le comportement observé a changé, puis `python3 -m unittest
+discover -s tests` : `test_candidate_privacy_runtime` refuse une preuve
+d'observation qui ne porte pas sur le ZIP versionné, une clé de stockage ou un
+service tiers non déclaré, une déclaration périmée et un marqueur D2b
+incohérent entre les langues. Le marqueur `c4sino:d2b:en-attente` doit avoir
+disparu des trois politiques dans toute version finale (titre + canal
+professionnel du responsable, Loi sur le privé art. 3.1).
+
+**Audit accessibilité/SEO (même règle)** : sur la même copie privée, lancer
+`python3 scripts/audit_candidate_a11y_seo.py --root <copie> --axe <axe.min.js>
+--zip dist/c4sino-restored-overlay.zip --out <rapport.json>` (axe-core, 1280 et
+390 px, débordement 320/390/1280 px, focus clavier des ajouts, hreflang,
+canoniques, titres, liens ; aucun appel hors du serveur local). Résultat de
+référence et preuves : `docs/audit-2026-12-14/`. Le test
+`test_candidate_seo_static` fige les correctifs dans la CI sans navigateur.
+
+Un résultat de 44/44 démontre seulement l’identité des octets publics au
+moment du relevé. Vérifier ensuite les parcours non transactionnels et les
+exigences de conformité sans données réelles. Le contrôle historique du
+11 décembre reste dans `dist/live-check-2026-12-11-pre-televersement.txt`.
