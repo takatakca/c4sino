@@ -208,6 +208,29 @@ class TwoDomainTests(unittest.TestCase):
         self.assertIn("PASS total: 44/44", report)
         self.assertIn(live.hashlib.sha256(live.ARCHIVE.read_bytes()).hexdigest(), report)
 
+    def test_interrupted_second_host_retains_first_host_evidence(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = pathlib.Path(td) / "interrupted.txt"
+            evidence_during_request = []
+
+            def interrupt_on_second_host(url):
+                if url.startswith("https://www.c4sino.ca/"):
+                    evidence_during_request.append(path.read_text(encoding="utf-8"))
+                    raise KeyboardInterrupt
+                return self.get(url)
+
+            with patch.object(live, "fetch", interrupt_on_second_host), self.assertRaises(KeyboardInterrupt):
+                self.invoke("--both-domains", "--out", str(path))
+
+            partial = path.read_text(encoding="utf-8")
+            self.assertEqual(evidence_during_request, [partial])
+        self.assertEqual(len(self.calls), 22)
+        self.assertIn("PASS archive: exact 18 paths", partial)
+        self.assertIn("PASS https://c4sino.ca: 22/22 paths", partial)
+        self.assertIn("Origin https://www.c4sino.ca", partial)
+        self.assertNotIn("PASS total", partial)
+        self.assertNotIn("Finished UTC", partial)
+
     def test_two_origins_must_be_distinct_and_exact_before_fetch(self):
         apex, www = "https://c4sino.ca", "https://www.c4sino.ca"
         for hosts in ((), (www,), (apex, apex), (www, www), (apex, www, apex),

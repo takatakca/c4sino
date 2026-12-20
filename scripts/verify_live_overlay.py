@@ -13,6 +13,7 @@ import urllib.request
 import urllib.error
 import zipfile
 import stat
+from typing import TextIO
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SUMS = ROOT / "dist" / "c4sino-restored-overlay.sha256sums.txt"
@@ -217,9 +218,8 @@ def main(argv: list[str] | None = None) -> int:
     else:
         try:
             # Reserve the destination before making a request. Never truncate an earlier report.
-            with args.out.open("x", encoding="utf-8") as output:
-                code, report = build_report(args)
-                output.write(report)
+            with args.out.open("x", encoding="utf-8", buffering=1) as output:
+                code, report = build_report(args, output=output)
         except OSError as exc:
             print(f"FAIL report: {exc}")
             return 1
@@ -227,22 +227,29 @@ def main(argv: list[str] | None = None) -> int:
     return code
 
 
-def build_report(args: argparse.Namespace) -> tuple[int, str]:
+def build_report(args: argparse.Namespace, *, output: TextIO | None = None) -> tuple[int, str]:
     origins = PUBLIC_ORIGINS if args.both_domains else (args.base.rstrip("/"),)
-    lines = [f"Overlay proof — {datetime.datetime.now(datetime.timezone.utc).isoformat()}"]
+    lines = []
+
+    def record(line: str) -> None:
+        lines.append(line)
+        if output is not None:
+            output.write(line + "\n")
+
+    record(f"Overlay proof — {datetime.datetime.now(datetime.timezone.utc).isoformat()}")
     failures = 0
     try:
         if args.both_domains and (len(origins) != 2 or set(origins) != {"https://c4sino.ca", "https://www.c4sino.ca"}):
             raise ValueError("both distinct C4SINO HTTPS origins are required")
         expected = verify_archive(ARCHIVE, ARCHIVE_SUM, SUMS, ROOT)
-        lines.append("PASS archive: exact 18 paths, 18 SHA-256, 15 source additions.")
-        lines.append(f"ZIP SHA-256 {hashlib.sha256(ARCHIVE.read_bytes()).hexdigest()}")
+        record("PASS archive: exact 18 paths, 18 SHA-256, 15 source additions.")
+        record(f"ZIP SHA-256 {hashlib.sha256(ARCHIVE.read_bytes()).hexdigest()}")
         if args.archive_only:
-            lines.append("OFFLINE ONLY — no production proof.")
+            record("OFFLINE ONLY — no production proof.")
         else:
             passed = 0
             for base in origins:
-                lines.append(f"Origin {base}")
+                record(f"Origin {base}")
                 routes, failed = verify_routes(base, expected)
                 expected_paths = {"/" + route for route in CHECKS} | set(ALIASES)
                 # Distinct log lines alone do not prove distinct routes:
@@ -252,21 +259,22 @@ def build_report(args: argparse.Namespace) -> tuple[int, str]:
                         or {match.group(2) for match in reported} != expected_paths
                         or failed != sum(match.group(1) == "FAIL " for match in reported)):
                     raise ValueError(f"incomplete, duplicate or inconsistent results for {base}")
-                lines.extend(routes)
+                for route in routes:
+                    record(route)
                 failures += failed
                 passed += len(routes) - failed
                 if failed:
-                    lines.append(f"FAIL {base}: {failed}/22 HTTP paths failed.")
+                    record(f"FAIL {base}: {failed}/22 HTTP paths failed.")
                 else:
                     scope = "public byte identity" if base in PUBLIC_ORIGINS else "test target only"
-                    lines.append(f"PASS {base}: 22/22 paths ({scope}).")
+                    record(f"PASS {base}: 22/22 paths ({scope}).")
             if args.both_domains:
-                lines.append(f"{'FAIL' if failures else 'PASS'} total: {passed}/44 paths.")
-            lines.append("Byte comparison only. No legal or full runtime certification.")
+                record(f"{'FAIL' if failures else 'PASS'} total: {passed}/44 paths.")
+            record("Byte comparison only. No legal or full runtime certification.")
     except (OSError, ValueError, RuntimeError, zipfile.BadZipFile, NotImplementedError) as exc:
         failures = 1
-        lines.append(f"FAIL preflight: {exc}")
-    lines.append(f"Finished UTC {datetime.datetime.now(datetime.timezone.utc).isoformat()}")
+        record(f"FAIL preflight: {exc}")
+    record(f"Finished UTC {datetime.datetime.now(datetime.timezone.utc).isoformat()}")
     return int(bool(failures)), "\n".join(lines) + "\n"
 
 
