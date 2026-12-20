@@ -73,6 +73,10 @@ def report(root: Path, getter=None, *, output: TextIO | None = None) -> tuple[in
                 else:
                     if not signature_ok(name, body):
                         problems.append("invalid image signature")
+                        # Record a fixed diagnostic only, never the remote page or its title.
+                        prefix = body[:256].lstrip().lower()
+                        if prefix.startswith((b"<!doctype html", b"<html")):
+                            problems.append("HTML instead of image")
                     if body != wanted:
                         problems.append("repository bytes differ")
                 failed += bool(problems)

@@ -53,6 +53,15 @@ class AssetProofTests(unittest.TestCase):
         self.assertEqual(len(self.calls), 10)
         self.assertIn("PASS inherited assets: 10/10", report)
 
+    def test_html_fallback_is_identified_without_recording_page_content(self):
+        url = "https://c4sino.ca/assets/favicon-32.png"
+        self.responses[url] = (200, b"  <!DOCTYPE html><html>private-response</html>")
+        code, report = assets.report(assets.live.ROOT, self.get)
+        self.assertEqual(code, 1)
+        self.assertIn("HTML instead of image", report)
+        self.assertNotIn("private-response", report)
+        self.assertIn("9/10 exact repository matches", report)
+
     def test_http_errors_html_and_different_image_bytes_fail(self):
         url = "https://www.c4sino.ca/assets/favicon-32.png"
         for response in ((404, b""), (302, b""), (0, b""),
