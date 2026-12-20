@@ -93,6 +93,33 @@ class ProofTests(unittest.TestCase):
                 self.assertEqual(failures, 22)
                 self.assertTrue(all(label in line and "; sha256=unavailable;" in line for line in lines))
 
+    def test_baseline_and_interstitial_are_failures_not_alternate_successes(self):
+        prior = b"earlier content"
+        wait = b"<head><title>One moment, please...</title></head>private-marker"
+        def get(url):
+            if url in ("http://test/index.html", "http://test/"):
+                return 200, prior
+            if url.endswith("/css/overlay.css"):
+                return 404, b""
+            return 200, wait
+
+        with patch.object(live, "previous_hashes", return_value={"index.html": live.hashlib.sha256(prior).hexdigest()}):
+            lines, failures = live.verify_routes("http://test", self.expected, get)
+        self.assertEqual(failures, 22)
+        self.assertEqual(sum("matches prior site" in line for line in lines), 2)
+        self.assertEqual(sum("interstitial title" in line for line in lines), 19)
+        self.assertTrue(any("HTTP 404" in line for line in lines))
+        self.assertNotIn("private-marker", "\\n".join(lines))
+
+    def test_prior_site_reference_is_optional_and_bound_to_target_hashes(self):
+        expected = live.load_manifest(live.SUMS)
+        previous = live.previous_hashes(expected)
+        self.assertEqual(len(previous), 14)
+        self.assertNotIn("css/overlay.css", previous)
+        self.assertNotIn("index.html", live.previous_hashes({**expected, "index.html": "0" * 64}))
+        with patch.object(live, "BASELINE", live.ROOT / "missing.csv"):
+            self.assertEqual(live.previous_hashes(expected), {})
+
     def test_public_home_title_is_bounded_and_single_line(self):
         body = b"<html><head><title>C4SINO &amp; Help\nOfficial</title></head><body>not logged</body></html>"
         self.assertEqual(live.public_title(body), '"C4SINO & Help Official"')

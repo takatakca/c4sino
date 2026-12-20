@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import datetime
 import hashlib
 import json
@@ -171,6 +172,24 @@ def public_title(body: bytes) -> str:
     return json.dumps(parser.titles[0][:160], ensure_ascii=True)
 
 
+BASELINE = ROOT / "docs" / "manifeste" / "C4SINO-fd18bfa3-manifeste-cible.csv"
+
+
+def previous_hashes(expected: dict[str, str]) -> dict[str, str]:
+    """Optional historical evidence, never used for acceptance."""
+    try:
+        with BASELINE.open(encoding="utf-8-sig", newline="") as source:
+            return {
+                row["Chemin relatif"]: row["SHA-256 public avant"]
+                for row in csv.DictReader(source)
+                if row["HTTP avant"] == "200"
+                and expected.get(row["Chemin relatif"]) == row["SHA-256 cible"]
+                and re.fullmatch(r"[0-9a-f]{64}", row["SHA-256 public avant"] or "")
+            }
+    except (OSError, UnicodeError, csv.Error, KeyError):
+        return {}
+
+
 def verify_routes(base: str, expected: dict[str, str], getter=None) -> tuple[list[str], int]:
     if len(expected) != 18 or set(expected) != set(CHECKS):
         raise ValueError("incomplete route inventory")
@@ -183,6 +202,7 @@ def verify_routes(base: str, expected: dict[str, str], getter=None) -> tuple[lis
     failures = 0
     routes = {"/" + route: route for route in CHECKS}
     routes.update(ALIASES)
+    prior = previous_hashes(expected)
     for path, route in routes.items():
         status, body = getter(base + path)
         errors = [f"HTTP {status} (origin not verified)"] if status != 200 else check_body(route, body, expected)
@@ -196,6 +216,11 @@ def verify_routes(base: str, expected: dict[str, str], getter=None) -> tuple[lis
                     if status == 200 and len(body) <= 2_000_000 else "unavailable")
         evidence = (f"{status_label}; bytes={len(body)}; "
                     f"sha256={observed}; expected-sha256={expected[route]}")
+        if errors and observed != "unavailable":
+            if observed == prior.get(route):
+                evidence += "; matches prior site (2026-12-16)"
+            elif re.search(rb"<title>\s*One moment, please\.\.\.\s*</title>", body[:16384], re.I):
+                evidence += "; interstitial title"
         if path == "/":
             title = public_title(body) if status == 200 and len(body) <= 2_000_000 else "unavailable"
             evidence += f"; title={title}"
