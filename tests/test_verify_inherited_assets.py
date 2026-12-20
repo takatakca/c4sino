@@ -1,8 +1,10 @@
 """Independent inherited-asset proof, with no network during unit tests."""
+import io
 import pathlib
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from html.parser import HTMLParser
 from unittest.mock import patch
 import zipfile
@@ -83,3 +85,58 @@ class AssetProofTests(unittest.TestCase):
             with patch.object(assets, "report", side_effect=AssertionError("called")):
                 self.assertEqual(assets.main(["--out", str(out)]), 1)
             self.assertEqual(out.read_text(encoding="utf-8"), "existing")
+
+
+class AssetReportOutputTests(unittest.TestCase):
+    def setUp(self):
+        self.expected = {
+            name: (assets.PNG_MAGIC if name.endswith(".png") else assets.ICO_MAGIC) + b"fixture"
+            for name in assets.ASSETS
+        }
+        self.responses = {
+            f"{host}/{name}": (200, body)
+            for host in assets.live.PUBLIC_ORIGINS
+            for name, body in self.expected.items()
+        }
+
+    def test_interruption_preserves_rows_already_written(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp) / "proof.txt"
+            calls = []
+            saved_before_interruption = []
+
+            def get(url):
+                calls.append(url)
+                if len(calls) == 6:
+                    saved_before_interruption.append(out.read_text(encoding="utf-8"))
+                    raise KeyboardInterrupt
+                return self.responses[url]
+
+            with (patch.object(assets, "references", return_value=self.expected),
+                  patch.object(assets.live, "fetch", side_effect=get),
+                  self.assertRaises(KeyboardInterrupt)):
+                assets.main(["--out", str(out)])
+
+            saved = out.read_text(encoding="utf-8")
+            self.assertEqual(len(calls), 6)
+            self.assertEqual(saved_before_interruption, [saved])
+            self.assertTrue(saved.startswith("Inherited asset proof"))
+            self.assertEqual(saved.count("OK asset "), 5)
+            for url in calls[:5]:
+                self.assertIn(f"OK asset {url} — HTTP 200", saved)
+            self.assertNotIn("PASS inherited assets", saved)
+            self.assertNotIn("Finished UTC", saved)
+
+    def test_saved_report_matches_stdout_after_completion(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp) / "proof.txt"
+            stdout = io.StringIO()
+            with (patch.object(assets, "references", return_value=self.expected),
+                  patch.object(assets.live, "fetch", side_effect=self.responses.__getitem__),
+                  redirect_stdout(stdout)):
+                self.assertEqual(assets.main(["--out", str(out)]), 0)
+
+            saved = out.read_text(encoding="utf-8")
+            self.assertEqual(saved, stdout.getvalue())
+            self.assertEqual(saved.count("OK asset "), 10)
+            self.assertIn("PASS inherited assets: 10/10", saved)

@@ -6,6 +6,7 @@ import argparse
 import datetime
 import hashlib
 from pathlib import Path
+from typing import TextIO
 
 import verify_live_overlay as live
 
@@ -41,10 +42,17 @@ def references(root: Path) -> dict[str, bytes]:
     return expected
 
 
-def report(root: Path, getter=None) -> tuple[int, str]:
+def report(root: Path, getter=None, *, output: TextIO | None = None) -> tuple[int, str]:
     """Compare exact bytes with this checkout; no claim about browser decoding."""
     getter = getter or live.fetch
-    lines = [f"Inherited asset proof — {datetime.datetime.now(datetime.timezone.utc).isoformat()}"]
+    lines = []
+
+    def record(line: str) -> None:
+        lines.append(line)
+        if output is not None:
+            output.write(line + "\n")
+
+    record(f"Inherited asset proof — {datetime.datetime.now(datetime.timezone.utc).isoformat()}")
     failed = 0
     try:
         origins = live.PUBLIC_ORIGINS
@@ -69,15 +77,15 @@ def report(root: Path, getter=None) -> tuple[int, str]:
                         problems.append("repository bytes differ")
                 failed += bool(problems)
                 label = str(status) if status else "unavailable"
-                lines.append(f"{'FAIL' if problems else 'OK'} asset {base}/{name} — HTTP {label}; "
-                             f"bytes={len(body)}; sha256={digest}; expected-sha256={target}"
-                             + ("; " + "; ".join(problems) if problems else ""))
-        lines.append(f"{'FAIL' if failed else 'PASS'} inherited assets: {10 - failed}/10 exact repository matches.")
-        lines.append("Separate from the 44 overlay paths. No browser decoding, media-type or legal certification.")
+                record(f"{'FAIL' if problems else 'OK'} asset {base}/{name} — HTTP {label}; "
+                       f"bytes={len(body)}; sha256={digest}; expected-sha256={target}"
+                       + ("; " + "; ".join(problems) if problems else ""))
+        record(f"{'FAIL' if failed else 'PASS'} inherited assets: {10 - failed}/10 exact repository matches.")
+        record("Separate from the 44 overlay paths. No browser decoding, media-type or legal certification.")
     except (OSError, ValueError) as exc:
         failed = 1
-        lines.append(f"FAIL preflight: {exc}")
-    lines.append(f"Finished UTC {datetime.datetime.now(datetime.timezone.utc).isoformat()}")
+        record(f"FAIL preflight: {exc}")
+    record(f"Finished UTC {datetime.datetime.now(datetime.timezone.utc).isoformat()}")
     return int(bool(failed)), "\n".join(lines) + "\n"
 
 
@@ -89,9 +97,8 @@ def main(argv=None) -> int:
         code, result = report(live.ROOT)
     else:
         try:
-            with args.out.open("x", encoding="utf-8") as output:
-                code, result = report(live.ROOT)
-                output.write(result)
+            with args.out.open("x", encoding="utf-8", buffering=1) as output:
+                code, result = report(live.ROOT, output=output)
         except OSError as exc:
             print(f"FAIL report: {exc}")
             return 1
