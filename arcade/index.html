@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080f14">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>C4SINO | Free arcade</title>
+<link rel="stylesheet" href="arcade.css">
+<link rel="stylesheet" href="slots.css">
+<link rel="stylesheet" href="cards.css">
+<link rel="stylesheet" href="wheel.css">
+<link rel="stylesheet" href="instant.css">
+<script defer src="catalog.js"></script>
+<script defer src="ledger.js"></script>
+<script defer src="slots.js"></script>
+<script defer src="cards.js"></script>
+<script defer src="wheel.js"></script>
+<script defer src="instant.js"></script>
+<script defer src="arcade.js"></script>
+</head>
+<body>
+<header class="mast">
+  <div class="wrap bar">
+    <a href="#" class="brand" aria-label="C4SINO arcade"><svg viewBox="0 0 40 40" width="36" height="36" fill="currentColor" aria-hidden="true"><path d="M20 0 27 10 20 21 13 10Z M11 12 18 23 11 33 4 23Z M29 12 36 23 29 33 22 23Z M20 26 27 36H13Z"/></svg><b>C<span>4</span>SINO</b></a>
+    <nav aria-label="Arcade"><button id="home" class="selected">Games</button><button id="saved">Favourites</button><button id="history">History</button></nav>
+    <div class="utilities">
+      <button class="safe" id="safe" data-icon="shield" aria-label="Safe play" title="Safe play"><span>Safe play</span></button>
+      <button id="sound" class="round" data-icon="muted" title="Enable sound" aria-label="Enable sound" aria-pressed="false"></button>
+      <button id="refill" aria-label="Add 1,000 free credits" title="Add 1,000 free credits"><i class="token" aria-hidden="true"></i><span class="wallet-label"><small>Free credits</small><span id="credits">1,000</span></span><span class="plus" data-icon="plus"></span></button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section id="lobby">
+    <div class="hero">
+      <div class="dust" aria-hidden="true"></div>
+      <div class="feature">
+        <span class="kicker"><i></i> Featured draw</span>
+        <h1>Aurora <em>6/49</em></h1>
+        <p>Pick six numbers. Watch the draw under the northern lights.</p>
+        <div class="featureActions"><a class="playNow" href="#aurora-6-49" data-icon="play">Play free</a><button id="drawRules" class="glass" data-icon="info">How to play</button></div>
+      </div>
+    </div>
+    <div class="tools"><h2 id="collection">All games</h2><span id="count"></span>
+      <label class="search" data-icon="search"><input id="search" type="search" placeholder="Search" maxlength="72" aria-label="Search games"></label>
+    </div>
+    <div id="filters" role="group" aria-label="Categories"></div>
+    <div id="cards"></div>
+    <div id="empty" hidden><p></p><button class="action">Show all games</button></div>
+  </section>
+  <section id="player" hidden aria-labelledby="title">
+    <div class="playerbar">
+      <button id="back" class="glass" data-icon="back">Games</button>
+      <div class="playlabel"><span id="category"></span><h1 id="title" tabindex="-1"></h1></div>
+      <button class="round" data-icon="heart" id="love" aria-label="Save game" title="Save game"></button>
+      <button class="glass" data-icon="info" id="rules">Rules</button>
+    </div>
+    <div class="theatre">
+      <div id="scene" aria-hidden="true"></div>
+      <div id="table"></div>
+      <div class="rack">
+        <div class="stake"><span>Stake</span><button id="down" aria-label="Lower stake" data-icon="minus"></button><strong id="amount">10</strong><button id="up" aria-label="Raise stake" data-icon="plus"></button></div>
+        <div id="status" role="status"></div>
+        <div id="change"><span>Net result</span><strong id="net">—</strong></div>
+      </div>
+    </div>
+    <div class="session"><span id="clock"></span><button data-icon="history" id="recent">Round history</button><button id="pause" data-icon="shield">Take a break</button></div>
+  </section>
+  <noscript><h2>Game directory</h2>
+  <p>Enable JavaScript to play these free simulations. Credits have no cash value.</p>
+  <ul>
+    <li id="fortune-sakura">Fortune Sakura · Slots</li>
+    <li id="jungle-fury">Jade Jungle · Slots</li>
+    <li id="win-storm-10">Storm Ten · Slots</li>
+    <li id="jester-powers">Jester’s Court · Slots</li>
+    <li id="vegas-nights">Vegas Nights · Slots</li>
+    <li id="jelly-sevens">Crystal Sevens · Slots</li>
+    <li id="war-battle-slot">WAR · Slots</li>
+    <li id="golden-pharaoh">Golden Pharaoh · Slots</li>
+    <li id="pirate-treasure">Pirate Treasure · Slots</li>
+    <li id="dragon-fire">Dragon Fire · Slots</li>
+    <li id="ocean-pearl">Ocean Pearl · Slots</li>
+    <li id="space-rockets">Space Rockets · Slots</li>
+    <li id="wild-west-gold">Wild West Gold · Slots</li>
+    <li id="candy-carnival">Candy Carnival · Slots</li>
+    <li id="diamond-rush">Diamond Rush · Slots</li>
+    <li id="fruit-fiesta">Fruit Fiesta · Slots</li>
+    <li id="lucky-lantern">Lucky Lantern · Slots</li>
+    <li id="thunder-zeus">Thunder Zeus · Slots</li>
+    <li id="ice-queen">Ice Queen · Slots</li>
+    <li id="samurai-honor">Samurai Honor · Slots</li>
+    <li id="mermaid-gold">Mermaid Gold · Slots</li>
+    <li id="buffalo-plains">Buffalo Plains · Slots</li>
+    <li id="neon-tokyo">Neon Tokyo · Slots</li>
+    <li id="aztec-temple">Aztec Temple · Slots</li>
+    <li id="royal-crown">Royal Crown · Slots</li>
+    <li id="astral-globe">Astral Globe · Slots</li>
+    <li id="victory-cup">Victory Cup · Slots</li>
+    <li id="lab-accident">Lab Accident · Slots</li>
+    <li id="obsidian-claw">Obsidian Claw · Slots</li>
+    <li id="mind-current">Mind Current · Slots</li>
+    <li id="after-hours">After Hours · Slots</li>
+    <li id="midnight-organ">Midnight Organ · Slots</li>
+    <li id="titan-lift">Titan Lift · Slots</li>
+    <li id="ruby-heist">Ruby Heist · Slots</li>
+    <li id="lions-reserve">Lion’s Reserve · Slots</li>
+    <li id="vault-millionaire">Vault Millionaire · Slots</li>
+    <li id="atlantean-treasures">Atlantean Treasures · Slots</li>
+    <li id="golden-stream-crash">Golden Stream · Crash</li>
+    <li id="rocket-crash">Rocket Crash · Crash</li>
+    <li id="meteor-crash">Meteor Crash · Crash</li>
+    <li id="turbo-crash">Turbo Crash · Crash</li>
+    <li id="avalanche-crash">Avalanche Crash · Crash</li>
+    <li id="vip-blackjack">VIP Blackjack · Blackjack</li>
+    <li id="classic-blackjack">Classic Blackjack · Blackjack</li>
+    <li id="speed-blackjack">Speed Blackjack · Blackjack</li>
+    <li id="double-exposure-bj">Double Exposure · Blackjack</li>
+    <li id="perfect-pairs-bj">Perfect Pairs · Blackjack</li>
+    <li id="live-roulette">Studio Roulette · Roulette</li>
+    <li id="european-roulette">European Roulette · Roulette</li>
+    <li id="lightning-roulette">Volt Roulette · Roulette</li>
+    <li id="speed-roulette">Speed Roulette · Roulette</li>
+    <li id="french-roulette">French Roulette · Roulette</li>
+    <li id="baccarat-royal">Baccarat Royal · Tables</li>
+    <li id="dragon-tiger">Dragon Tiger · Tables</li>
+    <li id="casino-poker">Casino Poker · Tables</li>
+    <li id="three-card-poker">Three Card Poker · Tables</li>
+    <li id="caribbean-stud">Caribbean Stud · Tables</li>
+    <li id="plinko-gold">Plinko Gold · Instant</li>
+    <li id="mines-treasure">Emerald Mines · Instant</li>
+    <li id="dice-duel">Dice Duel · Instant</li>
+    <li id="wheel-of-fortune-c4">C4 Prize Wheel · Instant</li>
+    <li id="keno-lucky">Keno Lucky · Instant</li>
+    <li id="gilded-scratch">Gilded Scratch · Lottery</li>
+    <li id="pick-3">Pick 3 · Lottery</li>
+    <li id="aurora-6-49">Aurora 6/49 · Lottery</li>
+  </ul></noscript>
+</main>
+<footer class="wrap"><strong>18+</strong><span>Free play only. Virtual credits have no cash value. No purchases or withdrawals.</span><button id="safety">Player protection</button></footer>
+<dialog id="details" aria-labelledby="heading"><div class="box">
+  <div class="dialogbar"><h2 id="heading"></h2><button id="dismiss" class="round" data-icon="close" aria-label="Close"></button></div>
+  <div id="copy"></div>
+</div></dialog>
+<div id="notice" role="status" hidden></div>
+</body>
+</html>

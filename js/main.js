@@ -67,7 +67,13 @@
   ];
 
   /* tiles show the real game art; art without a baked title gets a gold name plate */
-  function tile(g, href = "signup.html") {
+  const arcadeLinks = {
+    "fortune-geisha":"fortune-sakura", "shining-globe":"astral-globe", "just-win":"victory-cup",
+    "oops":"lab-accident", "devils-finger":"obsidian-claw", "brain-washed":"mind-current",
+    "office-party":"after-hours", "orphan-organ":"midnight-organ", "swoll":"titan-lift",
+    "mouse-heist":"ruby-heist", "live-dealer":"live-roulette"
+  };
+  function tile(g, href = "arcade/#"+(arcadeLinks[g.img] || g.img)) {
     const img = `assets/games/${g.img}.jpg`;
     const a = document.createElement("a");
     a.href = href; a.className = "game";
@@ -126,7 +132,10 @@
       const list = games.filter((g) => matchCat(g, active) && (!q || g.name.toLowerCase().includes(q)));
       gridEl.innerHTML = "";
       if (!list.length) {
-        gridEl.innerHTML = `<div class="grid-empty">No games match “${searchEl.value}”. Try another search.</div>`;
+        const empty = document.createElement("div");
+        empty.className = "grid-empty";
+        empty.textContent = "No games match “" + searchEl.value + "”. Try another search.";
+        gridEl.appendChild(empty);
       } else {
         list.forEach((g) => gridEl.appendChild(tile(g)));
       }
@@ -162,9 +171,9 @@
       { name: "Vault Millionaire", sym: "🎡", g: "#1f3e8a,#0a1a47", pot: 1184930 },
       { name: "Atlantean Treasures", sym: "🔱", g: "#1f8a9a,#0a3a44", pot: 764210 },
     ];
-    jp.forEach((j) => {
+    jp.forEach((j, i) => {
       const a = document.createElement("a");
-      a.href = "signup.html"; a.className = "prog-card";
+      a.href = "arcade/#" + ["lions-reserve", "vault-millionaire", "atlantean-treasures"][i]; a.className = "prog-card";
       a.style.background = `linear-gradient(155deg, ${j.g})`;
       a.innerHTML = `<div class="pot">$${j.pot.toLocaleString("en-US")}</div><span class="sym">${j.sym}</span><div class="pname">${j.name}</div>`;
       prog.appendChild(a);
