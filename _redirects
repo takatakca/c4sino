@@ -1,4 +1,0 @@
-# Preserve old fragments by omitting the fragment in the destination.
-# Only the former catalog is routed to the new arcade. No change to the homepage.
-/games.html /arcade/ 302
-/games /arcade/ 302
