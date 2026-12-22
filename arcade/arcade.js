@@ -482,6 +482,12 @@
     if(wallet.active){
       history.replaceState(null,'','#'+game.id);toast('Finish the round before switching games.');return;
     }
+    const destination={
+      'fortune-sakura':'./sakura/',
+      'golden-stream-crash':'https://goldstream.c4sino.ca/',
+      'war-battle-slot':'https://war.c4sino.ca/'
+    }[next?.id];
+    if(destination){location.replace(destination);return;}
     if(dialog.open)dialog.close();if(clubDialog.open)clubDialog.close();player.querySelector('.game-salute')?.remove();hideChips();
     if(!next&&document.body.classList.contains('game-theatre'))focusMode.click();
     if(!game&&next)saveY=scrollY;

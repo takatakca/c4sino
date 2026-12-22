@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Fortune Sakura | C4SINO</title>
+<meta name="description" content="Fortune Sakura — 25 lignes, roue bonus, jardins et 4 jackpots progressifs. Crédits fictifs seulement." />
+<link rel="stylesheet" href="cabinet.css" />
+<link rel="preload" as="image" href="../art/sakura.webp">
+<link rel="preload" as="image" href="../art/treasures.webp">
+<link rel="preload" as="image" href="../art/pagoda.webp">
+<link rel="preload" as="script" href="game.js">
+<link rel="preload" as="script" href="stage.js">
+</head>
+<body>
+<div class="ambient art-bg"></div>
+<main class="cabinet" id="cabinet">
+  <div id="gl-stage" aria-hidden="true"></div>
+  <div class="scene-bg art-bg" aria-hidden="true"></div>
+  <div class="scene-fx" aria-hidden="true">
+    <i class="beam beam-l"></i><i class="beam beam-r"></i>
+    <i class="ember e1"></i><i class="ember e2"></i><i class="ember e3"></i>
+    <i class="ember e4"></i><i class="ember e5"></i><i class="ember e6"></i>
+  </div>
+  <div class="topper">
+    <div class="topper-art" aria-hidden="true"></div>
+    <div id="top-planes" aria-hidden="true"><i class="tp tp1"></i><i class="tp tp2"></i><i class="tp tp3"></i></div>
+    <span class="logo-wrap"><img id="marquee-art" class="art-img" alt="Fortune Sakura" /><i class="logo-shine" aria-hidden="true"></i></span>
+    <div class="topper-shine"></div>
+  </div>
+  <section class="upper-screen" id="wheel-spot">
+    <div class="upper-scene" aria-hidden="true">
+      <i class="sc-beam sc-beam-l"></i><i class="sc-beam sc-beam-r"></i>
+    </div>
+    <div id="planes" aria-hidden="true"><i class="plane p1"></i><i class="plane p2"></i><i class="plane p3"></i></div>
+    <div class="wheel-block" aria-label="Roue bonus">
+      <div class="wheel-title">ROUE&nbsp;BONUS</div>
+      <div class="wheel-frame">
+        <div class="wheel-pointer"></div>
+        <div id="wheel-rotor">
+          <svg id="wheel-svg" viewBox="0 0 320 320" role="img" aria-label="Roue bonus"></svg>
+        </div>
+        <div class="wheel-hub">桜</div>
+      </div>
+      <div class="wheel-note">3 BONUS = LA ROUE TOURNE</div>
+    </div>
+    <div class="jackpots">
+      <div class="jp jp-grand"><span class="jp-name">GRAND</span><span class="jp-amount" id="jp-grand">50 000</span></div>
+      <div class="jp jp-major"><span class="jp-name">MAJOR</span><span class="jp-amount" id="jp-major">2 500</span></div>
+      <div class="jp jp-minor"><span class="jp-name">MINOR</span><span class="jp-amount" id="jp-minor">250</span></div>
+      <div class="jp jp-mini"><span class="jp-name">MINI</span><span class="jp-amount" id="jp-mini">50</span></div>
+      <div class="jp-note">PROGRESSIFS — MONTENT À CHAQUE MISE</div>
+    </div>
+  </section>
+  <div class="lcd" role="button" tabindex="0" aria-label="Ouvrir les missions et les options VIP">
+    <div class="lcd-card"><span class="lcd-chip"></span> CARTE VIP C4SINO</div>
+    <div class="lcd-ticker"><div class="lcd-ticker-inner">
+      <span>FORTUNE SAKURA ★ CRÉDITS 100 % FICTIFS — AUCUN ARGENT RÉEL ★ JUSQU’À 5 200 FOIS LA MISE PAR LIGNE ★ COMPLÈTE UNE COLLECTION POUR UN BONUS ★ 3 JOKERS = 10 PARTIES GRATUITES ★ 3 BONUS = ROUE BONUS ★ VISITE LES 8 JARDINS POUR LE GRAND JACKPOT ★ GAINS · MISSIONS ET VIP ★&nbsp;</span>
+      <span>FORTUNE SAKURA ★ CRÉDITS 100 % FICTIFS — AUCUN ARGENT RÉEL ★ JUSQU’À 5 200 FOIS LA MISE PAR LIGNE ★ COMPLÈTE UNE COLLECTION POUR UN BONUS ★ 3 JOKERS = 10 PARTIES GRATUITES ★ 3 BONUS = ROUE BONUS ★ VISITE LES 8 JARDINS POUR LE GRAND JACKPOT ★ GAINS · MISSIONS ET VIP ★&nbsp;</span>
+    </div></div>
+  </div>
+  <div class="msg-display">
+    <div id="msg-main" role="status">FORTUNE SAKURA</div>
+    <div id="msg-sub"></div>
+  </div>
+  <section class="main-screen">
+    <div class="frame-top"><span class="ft-star">★</span> SAKURA <span class="ft-sub">— FORTUNE SAKURA —</span> 25 LIGNES <span class="ft-star">★</span></div>
+    <div class="reel-row">
+      <div class="reel-bg art-bg"></div>
+      <div class="rail rail-left" id="rail-left"></div>
+      <div class="reels-wrap">
+        <div id="reels"></div>
+        <svg id="line-svg" preserveAspectRatio="none"></svg>
+        <div id="fs-badge">PARTIES GRATUITES — PARTIE <b id="fs-played">0</b> DE <b id="fs-total">0</b> ★ GAINS ×2 ★ GAIN BONUS : <b id="fs-win">0</b> ★ RESTANTES : <b id="fs-count">0</b></div>
+      </div>
+      <div class="rail rail-right" id="rail-right"></div>
+      <div id="cine" aria-hidden="true">
+        <div class="cine-scene art-bg"></div>
+        <div class="cine-dust"></div>
+        <img id="cine-tank" alt="" />
+        <div class="cine-bar cine-bar-top"></div>
+        <div class="cine-bar cine-bar-bottom"></div>
+        <div class="cine-title">BONUS&nbsp;!</div>
+      </div>
+    </div>
+  </section>
+  <div class="meters">
+    <div class="meter"><label>CRÉDITS</label><div class="meter-val gold" id="d-credits">1 000</div></div>
+    <div class="meter"><label>MISE TOTALE</label><div class="meter-val" id="d-bet">25</div></div>
+    <div class="meter"><label>GAIN</label><div class="meter-val green" id="d-gain">0</div></div>
+  </div>
+  <section class="deck">
+    <div class="deck-group">
+      <div class="ctl-label">LIGNES</div>
+      <div class="ctl-row">
+        <button class="ctl-btn" id="btn-lines-minus" aria-label="Moins de lignes">−</button>
+        <div class="ctl-val" id="d-lines">25</div>
+        <button class="ctl-btn" id="btn-lines-plus" aria-label="Plus de lignes">+</button>
+      </div>
+    </div>
+    <div class="deck-group">
+      <div class="ctl-label">MISE / LIGNE</div>
+      <div class="ctl-row">
+        <button class="ctl-btn" id="btn-bet-minus" aria-label="Mise plus petite">−</button>
+        <div class="ctl-val" id="d-betline">1</div>
+        <button class="ctl-btn" id="btn-bet-plus" aria-label="Mise plus grande">+</button>
+      </div>
+    </div>
+    <div class="deck-group deck-btns">
+      <button class="deck-btn" id="btn-max">MISE MAX</button>
+      <button class="deck-btn" id="btn-auto">AUTO</button>
+      <button class="deck-btn" id="btn-info" aria-haspopup="dialog">GAINS</button>
+      <button class="deck-btn" id="btn-sound">SON : OUI</button>
+    </div>
+    <div class="acceptor" aria-hidden="true">
+      <div class="acceptor-slot"></div>
+      <div class="acceptor-light"></div>
+      <div class="acceptor-label">GRATUIT</div>
+    </div>
+    <button id="btn-spin" disabled>JOUER</button>
+  </section>
+  <div class="reload-row">
+    <button id="btn-reload" style="display:none">RECHARGER 1 000 CRÉDITS GRATUITS</button>
+  </div>
+  <div class="belly">
+    <img id="belly-art" class="art-img" alt="Jardin de nuit et cerisiers en fleurs" />
+  </div>
+  <footer class="cab-footer">
+    <span>FORTUNE SAKURA</span>
+    <span class="sep">★</span><span>CRÉDITS FICTIFS — AUCUN ARGENT RÉEL</span>
+    <span class="sep">★</span><a href="../">← TOUS LES JEUX</a>
+    <span class="sep">★</span><span>C4SINO</span>
+  </footer>
+</main>
+<dialog id="safety" aria-labelledby="notice">
+  <div class="modal-box">
+    <h2 id="notice">18 ans et plus</h2>
+    <p id="gate-copy">Crédits gratuits et fictifs, sans valeur ni retrait. Ne verse jamais d’argent pour un gain ou une recharge. Tes parties et ton solde restent sur cet appareil.</p>
+    <div class="choices"><button id="enter" class="deck-btn">J’ai 18 ans ou plus</button><a href="../">Retour aux jeux</a></div>
+  </div>
+</dialog>
+<div id="edge-flash"></div>
+<div id="win-banner"><div id="win-banner-title"></div><div id="win-banner-sub"></div></div>
+<div id="coin-layer"></div>
+<div id="confetti-layer"></div>
+<div id="spotlight"></div>
+<div class="modal" id="paytable" aria-modal="true" role="dialog" aria-label="Table des gains">
+  <div class="modal-box">
+    <button class="modal-close" id="pt-close" aria-label="Fermer">✕</button>
+    <h2>TABLE DES GAINS</h2>
+    <p class="modal-sub" id="rate"></p>
+    <div class="pt-scroll">
+      <nav class="choices" aria-label="Options de jeu">
+        <button class="deck-btn" id="access-wheel">ROUE BONUS</button>
+        <button class="deck-btn" id="access-double">DOUBLE CHANCE</button>
+        <button class="deck-btn" id="access-club">MISSIONS · VIP</button>
+        <button class="deck-btn" id="access-log">HISTORIQUE</button>
+      </nav>
+      <section id="options" hidden></section>
+      <div class="choices">
+        <button class="deck-btn" id="refill">+ 1 000 GRATUITS</button>
+        <button class="deck-btn" id="pause">PAUSE 15 MIN</button>
+        <a href="../">Retour aux jeux</a>
+      </div>
+      <h3>RÈGLES</h3>
+      <p>Les lignes actives se lisent de gauche à droite dès le premier rouleau. Seul le gain le plus élevé par ligne compte. Le joker remplace tous les motifs ordinaires, jamais le bonus. Les gains par ligne, les collections et les gains dispersés se cumulent. AUTO enchaîne les tours à la mise choisie. Appuie à nouveau pour l’arrêter. Les tours gratuits gardent la mise initiale. Termine les bonus avant de quitter.</p>
+      <div id="patterns" aria-label="Tracés des lignes"></div>
+      <h3>MULTIPLICATEURS PAR LIGNE</h3>
+      <table class="pt-table">
+        <thead><tr><th>Symbole</th><th>×3</th><th>×4</th><th>×5</th></tr></thead>
+        <tbody id="pt-symbols"></tbody>
+      </table>
+      <h3>DISPERSIONS</h3>
+      <p>3+ <b>BONUS</b> n'importe où : la <b>roue bonus</b> tourne + gain dispersé (×3 = 2×, ×4 = 10×, ×5 ou plus = 50× la mise totale).<br>
+      3+ <b>JOKER</b> n'importe où : <b>10 parties gratuites</b>, gains de grille ×2, roue et jackpots à leur valeur normale (redéclenchable).</p>
+      <h3>COLLECTIONS — BONUS</h3>
+      <table class="pt-table"><tbody id="pt-alliances"></tbody></table>
+      <h3>ROUE BONUS</h3>
+      <p id="pt-wheel"></p>
+      <p>Chaque secteur possède la probabilité indiquée ci-dessus. Les multiplicateurs utilisent la mise totale. GRATUIT ajoute 10 tours gratuits. Les quatre jackpots reviennent à leur valeur initiale après attribution.</p>
+      <h3>BONUS JARDINS</h3>
+      <p>Choisis l’un des huit jardins. La prime et la probabilité sont affichées avant chaque choix. Pour chaque réussite, les chances restantes baissent de quatre points, avec un minimum de 45 %. Tu peux arrêter à tout moment. En cas d’échec, tu gardes les primes obtenues. Huit réussites ajoutent le GRAND.</p>
+      <h3>BONUS ENVOL</h3>
+      <p>Choisis 5 fleurs sur 12. Une fleur dorée contient le MINI. Les onze autres valent 0, 2, 2, 3, 3, 4, 5, 5, 6, 8 ou 10 fois la mise.</p>
+      <h3>BONUS CIBLES</h3>
+      <p>9 cibles, <b>4 tirs</b>. Trois cibles portent des primes : 5×, 8× et 12× la mise totale. Touche les <b>3 cibles</b> = le GROS PRIX : le <b>jackpot MINOR</b> en plus des primes.</p>
+      <h3>PROGRESSIFS</h3>
+      <p>Chaque mise normale ajoute 1 % aux compteurs de ce navigateur. GRAND démarre à 50 000, MAJOR à 2 500, MINOR à 250 et MINI à 50. La borne visible ajoute un centième toutes les 1, 2, 3 et 4 secondes respectivement, jusqu’à 10 % de plus que le départ pour la part liée au temps.</p>
+      <p class="modal-fine">Les taux indiqués utilisent les jackpots de départ, les relances gratuites et huit tentatives dans l’ordre affiché si possible. Les montants progressifs et les choix dans les jardins font varier le rendement. Chaque tour reste indépendant.</p>
+    </div>
+  </div>
+</div>
+<div class="modal" id="conquest" role="dialog" aria-label="Bonus des jardins">
+  <div class="modal-box cq-box">
+    <div class="cq-bg art-bg"></div>
+    <h2>❀ BONUS JARDINS ❀</h2>
+    <div class="cq-stats">
+      <div>BUTIN : <b id="cq-pot">0</b> CRÉDITS</div>
+      <div>JARDINS VISITÉS : <b id="cq-count">0 / 8</b></div>
+    </div>
+    <p id="cq-msg"></p>
+    <div id="cq-map" aria-hidden="true">
+      <div class="cq-track"></div>
+      <div id="cq-nodes"></div>
+      <img id="cq-tank" alt="" />
+      <i id="cq-plane" class="plane"></i>
+    </div>
+    <div id="cq-grid"></div>
+    <button class="deck-btn cq-cash" id="cq-cash">ENCAISSER LE BUTIN</button>
+  </div>
+</div>
+<div class="modal" id="escadrille" role="dialog" aria-label="Bonus envol">
+  <div class="modal-box esc-box">
+    <div class="esc-skyfx" aria-hidden="true"><i class="plane ep1"></i><i class="plane ep2"></i><i class="plane ep3"></i></div>
+    <h2>✿ BONUS ENVOL ✿</h2>
+    <div class="cq-stats">
+      <div>FLEURS À CHOISIR : <b id="esc-picks">5</b></div>
+      <div>BUTIN : <b id="esc-pot">0</b> CRÉDITS</div>
+    </div>
+    <p id="esc-msg"></p>
+    <div id="esc-sky"></div>
+  </div>
+</div>
+<div class="modal" id="canon" role="dialog" aria-label="Bonus cibles">
+  <div class="modal-box canon-box">
+    <h2>◎ BONUS CIBLES ◎</h2>
+    <div class="cq-stats">
+      <div>TIRS RESTANTS : <b id="canon-shots">4</b></div>
+      <div>CIBLES : <b id="canon-hits">0</b> / 3</div>
+      <div>BUTIN : <b id="canon-pot">0</b> CRÉDITS</div>
+    </div>
+    <p id="canon-msg"></p>
+    <div id="canon-range"></div>
+  </div>
+</div>
+<script src="../catalog.js"></script>
+<script src="../ledger.js"></script>
+<script src="art.js"></script>
+<script src="pixi.min.js"></script>
+<script src="uniforms.js"></script>
+<script src="returns.js"></script>
+<script src="session.js"></script>
+</body>
+</html>
