@@ -20,7 +20,7 @@ function openG(i){cur=G[i];$('stage').classList.add('open');$('gt').textContent=
  if(cur.t=='slot'){b.innerHTML='<div class="reels" id="r">❔❔❔</div><button class="act" onclick="spin()">SPIN</button>'}
  else if(cur.t=='crash'){b.innerHTML='<div class="big" id="r">1.00×</div><button class="act" onclick="crashStart()">Lancer</button><button class="alt" onclick="crashOut()">Cash Out</button>'}
  else if(cur.t=='bj'){b.innerHTML='<div class="big" id="r" style="font-size:34px">Prêt?</div><button class="act" onclick="bjStart()">Distribuer</button><button class="alt" onclick="bjHit()">Carte</button><button class="alt" onclick="bjStand()">Rester</button>'}
- else if(cur.t=='roulette'){b.innerHTML='<div class="big" id="r">🎡</div><button class="act" onclick="roul('rouge')">Rouge</button><button class="alt" onclick="roul('noir')">Noir</button><button class="alt" onclick="roul('vert')">Vert 0</button>'}
+ else if(cur.t=='roulette'){b.innerHTML='<div class="big" id="r">🎡</div><button class="act" onclick="roul(\'rouge\')">Rouge</button><button class="alt" onclick="roul(\'noir\')">Noir</button><button class="alt" onclick="roul(\'vert\')">Vert 0</button>'}
  else if(cur.t=='cards'){b.innerHTML='<div class="big" id="r" style="font-size:40px">🂠 🂠</div><button class="act" onclick="cards()">Distribuer</button>'}
  else{b.innerHTML='<div class="big" id="r">🎲</div><button class="act" onclick="instant()">Jouer</button>'}}
 function spin(){bet();let n=0;const iv=setInterval(()=>{$('r').textContent=[0,0,0].map(()=>rnd(cur.s)).join('');if(++n>10){clearInterval(iv);const a=$('r').textContent;const u=[...a];win(u[0]==u[1]&&u[1]==u[2]?200:(u[0]==u[1]||u[1]==u[2]?30:0))}},70)}
@@ -38,4 +38,7 @@ function roul(choice){bet();const n=Math.floor(Math.random()*37);const col=n==0?
 function cards(){bet();const a=card(),b2=card();$('r').textContent=a+' vs '+b2;const v=c=>c=='A'?14:['J','Q','K'].includes(c)?11:+c;win(v(a)>v(b2)?20:v(a)==v(b2)?10:0)}
 function instant(){bet();const n=1+Math.floor(Math.random()*100);$('r').textContent=n;win(n>90?100:n>70?30:n>50?15:0)}
 render();
+const slug=n=>n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function openFromHash(){const h=decodeURIComponent(location.hash.slice(1));if(!h)return;const i=G.findIndex(x=>slug(x.n)==h);if(i>=0)openG(i)}
+addEventListener('hashchange',openFromHash);openFromHash();
 </script></body></html>
