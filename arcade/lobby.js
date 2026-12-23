@@ -627,11 +627,25 @@
     const phone = el('div', 'cine-phone');
     const screen = el('div', 'wardemo-screen v4-real-war');
     const video = el('video', 'v4-war-video');
-    video.poster = '../assets/video/slot-phone.jpg';
+    video.poster = 'art/war.webp';
     video.defaultMuted = video.muted = video.loop = video.playsInline = true;
     video.preload = 'none';
     video.setAttribute('aria-label', pick('WAR gameplay', 'Partie de WAR', 'Partida de WAR'));
-    video.src = '../assets/video/slot-phone.mp4';
+    /* Vrai video WAR facade original Matt 720x1280, jamais substitut BAR:
+       chunks base64 repo assembles en blob. */
+    (async () => { try {
+      const parts = [];
+      for (let i = 1; i <= 28; i++) {
+        const r = await fetch('war-video/' + String(i).padStart(3, '0') + '.b64');
+        if (!r.ok) return;
+        parts.push(await r.text());
+      }
+      const bin = atob(parts.join(''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      video.src = URL.createObjectURL(new Blob([bytes], { type: 'video/mp4' }));
+      sync();
+    } catch (e) { label(); } })();
     screen.append(video);
     const control = el('button','wardemo-spin');
     control.type = 'button';
