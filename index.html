@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="arcade/creator-images.css" />
   <link rel="stylesheet" href="css/landing-v10.css" />
   <link rel="stylesheet" href="css/landing-v11.css" />
+  <link rel="stylesheet" href="css/landing-v12.css" />
   <link rel="canonical" href="https://c4sino.ca/" />
   <meta property="og:url" content="https://c4sino.ca/" />
   <meta property="og:title" content="C4SINO" />
@@ -60,15 +61,6 @@
 </head>
 <body>
 
-  <!-- Utility bar -->
-  <div class="ubar">
-    <div class="ubar-inner">
-      <a href="signup.html">Forgot your account/password?</a>
-      <span class="lang">🌐 English ▾</span>
-      <a href="signup.html" class="btn-login-sm">Login</a>
-    </div>
-  </div>
-
   <!-- Header / nav v9: same bar as arcade (Matt 2026-12-23 01:25) -->
   <header class="nav">
     <div class="wrap nav-inner">
@@ -77,16 +69,16 @@
         <span class="word">C<b>4</b>SINO</span>
       </a>
       <nav class="mainnav" id="mainnav">
-        <a href="arcade/" data-fr="Jeux" data-en="Games" data-es="Juegos">Jeux</a>
+        <a href="arcade/" data-fr="Page JEUX" data-en="GAME page" data-es="Página JUEGOS">Page JEUX</a>
         <a href="#games" data-fr="Populaires" data-en="Popular" data-es="Populares">Populaires</a>
         <a href="#affiliate" data-fr="Affiliés" data-en="Affiliates" data-es="Afiliados">Affiliés</a>
-        <a href="#nos-jeux" data-fr="Nos 65 jeux" data-en="Our 65 games" data-es="Nuestros 65 juegos">Nos 65 jeux</a>
+        <a href="#showcase" data-fr="Nos 65 jeux" data-en="Our 65 games" data-es="Nuestros 65 juegos">Nos 65 jeux</a>
         <a href="#faq">FAQ</a>
       </nav>
       <div class="nav-right">
         <span class="guest-pill" data-fr="Mode invité · ACTIF" data-en="Guest mode · ON" data-es="Modo invitado · ACTIVO">Mode invité · ACTIF</span>
         <span class="langs"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="es">ES</button></span>
-        <a class="play-pill" href="arcade/" data-fr="Jouer gratuit" data-en="Play free" data-es="Jugar gratis">Jouer gratuit</a>
+        <a class="play-pill" href="arcade/" data-fr="Page JEUX ▶" data-en="GAME page ▶" data-es="Página JUEGOS ▶">Page JEUX ▶</a>
         <button class="nav-toggle" id="navToggle" aria-label="Menu">☰</button>
       </div>
     </div>
@@ -103,7 +95,7 @@
           <div id="wheelEl"></div>
           <div class="wheel-pointer" aria-hidden="true"></div>
           <div class="wheel-center">
-            <div class="c1">Free arcade</div>
+            <div class="c1">C4SINO GAME page</div>
             <div class="hub" role="img" aria-label="C4SINO"></div>
             <div class="c2">VIRTUAL CREDITS</div>
             <div class="c3">no cash value</div>
@@ -127,9 +119,25 @@
   <div class="band">
     <div class="band-inner">
       <div class="badge-years"><div><b>25</b><span>Years</span></div></div>
-      <p>🎉&nbsp;🥂 Free-play arcade — <b>virtual credits only</b>, no purchases, no withdrawals, <b>no active bonus</b>. 18+ Québec.&nbsp;🎈</p>
+      <p>🎉&nbsp;🥂 Free-play GAME page — <b>virtual credits only</b>, no purchases, no withdrawals, <b>no active bonus</b>. 18+ Québec.&nbsp;🎈</p>
     </div>
   </div>
+
+  <!-- v12 curated video showcase: teasers push to subscription -> GAME page -->
+  <section class="sec v12-show" id="showcase"><div class="wrap">
+    <h2 class="sec-title" data-fr="Regarde les jeux. Inscris-toi. Joue." data-en="Watch the games. Subscribe. Play." data-es="Mira los juegos. Suscríbete. Juega.">Regarde les jeux. Inscris-toi. Joue.</h2>
+    <p class="sec-sub" data-fr="Aperçus vidéo seulement ici — les 65 jeux vivent sur la page JEUX." data-en="Video teasers only here — all 65 games live on the GAME page." data-es="Solo avances en video aquí — los 65 juegos viven en la página JUEGOS.">Aperçus vidéo seulement ici — les 65 jeux vivent sur la page JEUX.</p>
+    <div class="v12-vid-grid">
+      <a class="v12-vid" href="arcade/#war-battle-slot"><video autoplay loop muted playsinline preload="metadata" poster="assets/video/slot-phone.jpg"><source src="assets/video/slot-phone.mp4" type="video/mp4"></video><span class="v12-live">● WAR · LIVE</span><b>WAR Battle Slot</b><small>Slots · 37</small></a>
+      <a class="v12-vid" href="arcade/"><img src="arcade/art/sakura.webp" alt="" loading="lazy"><span class="v12-live">▶ TEASER</span><b>Fortune Sakura</b><small>Slots</small></a>
+      <a class="v12-vid" href="arcade/"><img src="arcade/art/collection4.webp" alt="" loading="lazy"><span class="v12-live">▶ TEASER</span><b>Blackjack</b><small>5 tables</small></a>
+      <a class="v12-vid" href="arcade/"><img src="arcade/art/collection3.webp" alt="" loading="lazy"><span class="v12-live">▶ TEASER</span><b>Roulette · Crash</b><small>5 + 5</small></a>
+      <a class="v12-vid" href="arcade/"><img src="arcade/art/collection2.webp" alt="" loading="lazy"><span class="v12-live">▶ TEASER</span><b>Insta Play</b><small>5</small></a>
+      <a class="v12-vid" href="arcade/#aurora-6-49"><img src="arcade/art/aurora.webp" alt="" loading="lazy"><span class="v12-live">▶ TEASER</span><b>Aurora 6/49</b><small>Lottery · 3</small></a>
+    </div>
+    <form class="v12-sub" id="v12Sub"><input type="email" required autocomplete="email" placeholder="ton@courriel.ca" aria-label="Email"><button type="submit" data-fr="Je m’inscris → page JEUX" data-en="Subscribe → GAME page" data-es="Suscribirme → página JUEGOS">Je m’inscris → page JEUX</button></form>
+    <p class="v12-fine">18+ Québec · crédits virtuels seulement · courriel gardé sur cet appareil, aucun compte créé, inscription en pause — mode invité gratuit sur la page JEUX.</p>
+  </div></section>
 
   <!-- Popular games carousel -->
   <section class="sec hexa" id="games">
@@ -140,24 +148,6 @@
         <div class="car-track" id="popularCarousel"></div>
         <button class="car-btn car-next" id="popNext" aria-label="Next">›</button>
       </div>
-    </div>
-  </section>
-
-  <!-- Games lobby -->
-  <section class="sec" id="lobby">
-    <div class="wrap">
-      <h2 class="sec-title">The C4SINO Games Lobby</h2>
-      <p class="sec-sub">Slots, tables, progressive pots in virtual credits and the newest releases — all in one place.</p>
-      <div class="game-tabs" id="gameTabs" role="tablist" aria-label="Game categories"></div>
-      <div class="lobby-bar">
-        <label class="lobby-search">
-          <span class="sr-only">Search games</span>
-          <input type="search" id="gameSearch" placeholder="Search games…" autocomplete="off" />
-        </label>
-      </div>
-      <div class="lobby-count" id="lobbyCount"></div>
-      <div class="grid-games reveal" id="gamesGrid"></div>
-      <div class="center-cta"><a href="signup.html" class="btn btn-green btn-lg">Play Now — Join Free</a></div>
     </div>
   </section>
 
@@ -176,24 +166,6 @@
         <a class="v9-aff-cta" href="arcade/" data-fr="Je m’inscris comme créateur / affilié" data-en="Subscribe as creator / affiliate" data-es="Suscribirme como creador / afiliado">Je m’inscris comme créateur / affilié</a>
       </div>
       <img class="v9-aff-img img-creator-tiktok" alt="C4SINO creator" loading="lazy" />
-    </div>
-  </section>
-
-  <!-- Our 65 games v9 -->
-  <section class="sec" id="nos-jeux">
-    <div class="wrap">
-      <h2 class="sec-title" data-fr="Nos 65 jeux casino" data-en="Our 65 casino games" data-es="Nuestros 65 juegos de casino">Nos 65 jeux casino</h2>
-      <p class="sec-sub" data-fr="Machines à sous, blackjack, roulette, crash, tables, Insta Play et loterie — mode invité, aucun téléchargement." data-en="Slots, blackjack, roulette, crash, tables, Insta Play and lottery — guest mode, no download." data-es="Tragamonedas, blackjack, ruleta, crash, mesas, Insta Play y lotería — modo invitado, sin descarga.">Machines à sous, blackjack, roulette, crash, tables, Insta Play et loterie — mode invité, aucun téléchargement.</p>
-      <div class="v9-65-grid">
-        <a class="v9-65-tile" href="arcade/#war-battle-slot"><img src="arcade/art/war.webp" alt="" loading="lazy"><span>WAR Battle Slot<small>Slots · 37</small></span></a>
-        <a class="v9-65-tile" href="arcade/"><img src="arcade/art/sakura.webp" alt="" loading="lazy"><span>Fortune Sakura<small>Slots · 37</small></span></a>
-        <a class="v9-65-tile" href="arcade/"><img src="arcade/art/collection4.webp" alt="" loading="lazy"><span>Blackjack<small>5 tables</small></span></a>
-        <a class="v9-65-tile" href="arcade/"><img src="arcade/art/collection3.webp" alt="" loading="lazy"><span>Roulette · Crash<small>5 + 5</small></span></a>
-        <a class="v9-65-tile" href="arcade/"><img src="arcade/art/collection1.webp" alt="" loading="lazy"><span>Tables<small>5</small></span></a>
-        <a class="v9-65-tile" href="arcade/"><img src="arcade/art/collection2.webp" alt="" loading="lazy"><span>Insta Play<small>5</small></span></a>
-        <a class="v9-65-tile" href="arcade/#aurora-6-49"><img src="arcade/art/aurora.webp" alt="" loading="lazy"><span>Aurora 6/49<small>Loterie · 3</small></span></a>
-        <a class="v9-65-tile" href="arcade/"><img class="img-creator-youtube" alt="" loading="lazy"><span data-fr="Tous les 65 jeux" data-en="All 65 games" data-es="Los 65 juegos">Tous les 65 jeux<small>FR / EN / ES</small></span></a>
-      </div>
     </div>
   </section>
 
@@ -221,13 +193,13 @@
       <h2 class="sec-title">Play Our Own <span class="t">Games</span></h2>
       <p class="sec-sub">Built by C4SINO — play them right here on our own platform.</p>
       <div class="c4-games reveal">
-        <a class="c4-game c4-war" href="https://war.c4sino.ca">
+        <a class="c4-game c4-war v12-art" href="arcade/#war-battle-slot"><img class="v12-gameart" src="arcade/art/war.webp" alt="">
           <span class="tag">Slot Machine</span>
           <h3>WAR</h3>
           <p>The battle slot: 5 reels, 25 lines, a bonus wheel and progressive pots in virtual credits.</p>
           <span class="go">Play WAR <i>→</i></span>
         </a>
-        <a class="c4-game c4-stream" href="https://goldstream.c4sino.ca">
+        <a class="c4-game c4-stream v12-art" href="arcade/#golden-stream-crash"><img class="v12-gameart" src="arcade/art/treasures.webp" alt="">
           <span class="tag">Crash Game</span>
           <h3>Golden <em>Stream</em></h3>
           <p>Ride the rising stream and cash out before it crashes. Fast rounds in virtual credits.</p>
@@ -236,6 +208,26 @@
       </div>
     </div>
   </section>
+
+  <!-- v12 creator exact from GAME page -->
+  <section class="sec v12-creator" id="creator"><div class="wrap">
+    <h2 class="sec-title">JOIN THE C4SINO CREATOR &amp; AFFILIATE PROGRAM</h2>
+    <div class="v12-phones">
+      <figure><img class="img-creator-tiktok" alt="TikTok creator"><figcaption><span>● LIVE · EXAMPLE</span><b>TikTok</b><small>@c4sino.creator · ♥ likes</small></figcaption></figure>
+      <figure><img class="img-creator-facebook" alt="Instagram creator"><figcaption><span>● LIVE · EXAMPLE</span><b>Instagram</b><small>@c4sino.creator · ♥ likes</small></figcaption></figure>
+      <figure><img class="img-creator-youtube" alt="Facebook creator"><figcaption><span>● LIVE · EXAMPLE</span><b>Facebook</b><small>@c4sino.creator · ♥ likes</small></figcaption></figure>
+      <figure><img class="img-creator-x" alt="X affiliate"><figcaption><span>● LIVE · EXAMPLE</span><b>X · Affiliate</b><small>Your link. Your players.</small></figcaption></figure>
+    </div>
+    <div class="v12-whyhow">
+      <div><h3>WHY JOIN THE C4SINO PROGRAM?</h3><ul><li>Your own tracking link to bring players</li><li>65 free games for content, FR / EN / ES</li><li>Streamer Mode: private balance, hidden cards</li><li>5% virtual-credit cashback</li><li>Free — virtual credits only, no fake gains</li><li>Featured clips for creators</li></ul></div>
+      <div><h3>HOW IT WORKS</h3><ol><li>Pick your profile: creator, influencer or affiliate</li><li>Add your @handle, get your ?ref= link</li><li>Post clips, bring players to the GAME page</li></ol></div>
+    </div>
+    <div class="v12-profiles">
+      <article><img class="img-creator-tiktok" alt=""><b>Content creator</b><p>You film short videos playing our games. We feature your clips.</p></article>
+      <article><img class="img-creator-facebook" alt=""><b>Influencer</b><p>Your audience, your link, your dashboard.</p></article>
+      <article><img class="img-creator-x" alt=""><b>Affiliate</b><p>Your own link to bring players, tracked by code.</p></article>
+    </div>
+  </div></section>
 
   <!-- Winners -->
   <section class="sec alt" id="winners">
@@ -266,118 +258,33 @@
     <div class="wrap">
       <h2 class="sec-title">How Free Play Works</h2>
       <p class="sec-sub"><b style="color:var(--teal)">No active bonus</b> — virtual credits only, no deposit bonus.</p>
-      <div class="c4-ladder reveal">
-        <div class="c4-step hero"><span class="c4-medal">1</span><div class="body"><b>Guest mode</b><span><strong>Play free as guest</strong> — no account needed to see the games</span></div></div>
-        <div class="c4-step"><span class="c4-medal">2</span><div class="body"><b>Virtual credits</b><span><strong>1,000 free credits</strong> to start, refillable for free</span></div></div>
-        <div class="c4-step"><span class="c4-medal">3</span><div class="body"><b>No purchases</b><span><strong>Never pay</strong> to refill or release a prize</span></div></div>
-        <div class="c4-step"><span class="c4-medal">4</span><div class="body"><b>No withdrawals</b><span><strong>Credits have no cash value</strong> and cannot be exchanged</span></div></div>
-        <div class="c4-step"><span class="c4-medal">5</span><div class="body"><b>18+ Québec</b><span><strong>Adults only</strong> — play responsibly, help 1 800 461-0140</span></div></div>
+      <div class="v12-steps reveal">
+        <article><span>1</span><b>Guest mode</b><p>Play free as guest — no account needed.</p></article>
+        <article><span>2</span><b>Virtual credits</b><p>1,000 free credits to start, refillable free.</p></article>
+        <article><span>3</span><b>No purchases</b><p>Never pay to refill or release a prize.</p></article>
+        <article><span>4</span><b>No withdrawals</b><p>Credits have no cash value.</p></article>
+        <article><span>5</span><b>18+ Québec</b><p>Adults only · help 1 800 461-0140.</p></article>
       </div>
-      <div class="c4-total">The truth in one line: <b>free play, virtual credits, no active bonus</b> — no deposit, no purchase, no withdrawal.</div>
       <div class="center-cta"><a href="signup.html" class="btn btn-green btn-xl">Play free now</a></div>
     </div>
   </section>
 
-  <!-- Jouer: games lobby (cleared C4-original art only; each tile redirects to signup) -->
-  <section class="sec jouer-sec" id="jouer">
-    <div class="wrap">
-      <h2 class="sec-title">Jouez <span class="t">Maintenant</span></h2>
-      <p class="sec-sub">Choisis ton jeu — chaque partie te redirige vers le casino partenaire.</p>
-      <div class="jouer-grid reveal">
-        <a class="jtile" href="signup.html" aria-label="Jouer à Fortune Geisha">
-          <span class="jtile-art" style="background-image:url('assets/games/fortune-geisha.jpg')"></span>
-          <span class="jtile-frame"></span><span class="jtile-tag hot">Hot</span>
-          <span class="jtile-name">Fortune Geisha</span><span class="jtile-btn">Jouer</span>
-        </a>
-        <a class="jtile" href="signup.html" aria-label="Jouer à Jungle Fury">
-          <span class="jtile-art" style="background-image:url('assets/games/jungle-fury.jpg')"></span>
-          <span class="jtile-frame"></span><span class="jtile-tag hot">Hot</span>
-          <span class="jtile-name">Jungle Fury</span><span class="jtile-btn">Jouer</span>
-        </a>
-        <a class="jtile" href="signup.html" aria-label="Jouer à Win Storm 10">
-          <span class="jtile-art" style="background-image:url('assets/games/win-storm-10.jpg')"></span>
-          <span class="jtile-frame"></span><span class="jtile-tag hot">Hot</span>
-          <span class="jtile-name">Win Storm 10</span><span class="jtile-btn">Jouer</span>
-        </a>
-        <a class="jtile" href="signup.html" aria-label="Jouer à Jester Powers">
-          <span class="jtile-art" style="background-image:url('assets/games/jester-powers.jpg')"></span>
-          <span class="jtile-frame"></span><span class="jtile-tag hot">Hot</span>
-          <span class="jtile-name">Jester Powers</span><span class="jtile-btn">Jouer</span>
-        </a>
-        <a class="jtile" href="signup.html" aria-label="Jouer à Vegas Nights">
-          <span class="jtile-art" style="background-image:url('assets/games/vegas-nights.jpg')"></span>
-          <span class="jtile-frame"></span>
-          <span class="jtile-name">Vegas Nights</span><span class="jtile-btn">Jouer</span>
-        </a>
-        <a class="jtile" href="signup.html" aria-label="Jouer à Jelly Sevens">
-          <span class="jtile-art" style="background-image:url('assets/games/jelly-sevens.jpg')"></span>
-          <span class="jtile-frame"></span>
-          <span class="jtile-name">Jelly Sevens</span><span class="jtile-btn">Jouer</span>
-        </a>
-        <a class="jtile" href="signup.html" aria-label="Jouer à VIP Blackjack">
-          <span class="jtile-art" style="background-image:url('assets/games/vip-blackjack.jpg')"></span>
-          <span class="jtile-frame"></span><span class="jtile-tag live">Free</span>
-          <span class="jtile-name">VIP Blackjack</span><span class="jtile-btn">Jouer</span>
-        </a>
-        <a class="jtile" href="signup.html" aria-label="Jouer à Live Roulette">
-          <span class="jtile-art" style="background-image:url('assets/games/live-dealer.jpg')"></span>
-          <span class="jtile-frame"></span><span class="jtile-tag live">Free</span>
-          <span class="jtile-name">Live Roulette</span><span class="jtile-btn">Jouer</span>
-        </a>
-      </div>
+  <footer class="foot v12-foot"><div class="wrap">
+    <div class="v12-footgrid">
+      <div><h3>Customer support</h3><a href="#faq">FAQ</a><a href="responsible-gambling.html">Safe play</a><a href="#creator">Ask C4 · creators</a></div>
+      <div><h3>Our games</h3><a href="arcade/">Slots · 37</a><a href="arcade/">Blackjack · 5</a><a href="arcade/">Roulette · 5</a><a href="arcade/">Crash · 5</a><a href="arcade/">Tables · 5</a><a href="arcade/">Insta Play · 5</a><a href="arcade/">Lottery · 3</a></div>
+      <div><h3>Quick links</h3><a href="https://c4sino.ca/">Home</a><a href="arcade/">GAME page</a><a href="#creator">Streamers</a><a href="#affiliate">Affiliate program</a></div>
+      <div><h3>Useful links</h3><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="fair-play.html">Fair Play</a><a href="responsible-gambling.html">Responsible gambling</a></div>
     </div>
-  </section>
+    <p class="foot-legal">18+ Québec · Free play only. Virtual credits have no cash value. No purchases or withdrawals. Sign-up paused; guest mode active. Help 1 800 461-0140.</p>
+  </div></footer>
+  <nav class="v12-bottom" aria-label="Mobile"><a href="arcade/">▦<span>Casino</span></a><a href="arcade/">777<span>Slots</span></a><a href="arcade/">⚡<span>Insta Play</span></a><a href="#creator">▶<span>Streamers</span></a><a href="#top">▦<span>Menu</span></a></nav>
 
-  <!-- Responsible gaming (18+) + independent-promotion disclosure -->
-  <section class="sec alt rg-sec" id="responsible">
-    <div class="wrap">
-      <h2 class="sec-title">Jeu <span class="t">Responsable</span></h2>
-      <div class="rg-block reveal">
-        <div class="rg-top">
-          <span class="rg-badge">18+</span>
-          <p>C4SINO est réservé aux adultes de 18 ans et plus. Joue pour le plaisir, jamais pour rembourser une dette, et fixe tes limites de temps et d'argent.</p>
-        </div>
-        <div class="rg-items">
-          <span class="rg-chip">18 ans et plus</span>
-          <span class="rg-chip">Fixe tes limites</span>
-          <span class="rg-chip">De l'aide au jeu est disponible</span>
-          <span class="rg-chip">Jeu sécurisé &amp; responsable</span>
-        </div>
-        <p class="rg-disc">Tac-à-Tac est une plateforme de promotion indépendante. Nous ne sommes pas affiliés aux casinos présentés, nous ne proposons aucun jeu d'argent en ligne nous-mêmes, et nous redirigeons les joueurs vers le site du casino concerné. Les noms et marques tiers appartiennent à leurs propriétaires respectifs. Jouez de façon responsable · 18+.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- Footer -->
-  <footer class="foot">
-    <div class="wrap">
-      <div class="foot-links">
-        <a href="#">About Us</a>
-        <a href="#faq">FAQ</a>
-        <a href="privacy.html">Privacy Policy</a>
-        <a href="responsible-gambling.html">Responsible Gambling</a>
-        <a href="fair-play.html">Fair Play</a>
-        <a href="terms.html">Terms and Conditions</a>
-        <a href="#affiliate">Casino Affiliate Program</a>
-        <a href="fair-play.html">RTP &amp; Fair Play</a>
-      </div>
-      <div class="foot-logos c4-seals">
-        <span class="c4-seal dark">No purchases</span>
-        <span class="c4-seal dark">No withdrawals</span>
-        <span class="c4-seal dark">Virtual credits only</span><span class="c4-age" role="img" aria-label="18 plus">18+</span>
-        <span class="c4-seal dark">RTP shown before every stake</span>
-        <span class="c4-seal dark"><svg width="16" height="18" viewBox="0 0 16 18" xmlns="http://www.w3.org/2000/svg"><path d="M8 0 15 2.6v5.2c0 4.6-3 8-7 10.2C4 15.8 1 12.4 1 7.8V2.6Z" fill="#3f9e58"/><path d="m5.4 9.2 1.9 1.9 3.5-3.9" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Fair Play · Virtual credits</span>
-        <span class="c4-seal dark"><svg width="15" height="18" viewBox="0 0 15 18" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="7.5" width="13" height="9.5" rx="2" fill="#e9b64c"/><path d="M4 7.5V5.4a3.5 3.5 0 0 1 7 0v2.1" stroke="#e9b64c" stroke-width="2" fill="none"/><circle cx="7.5" cy="12.2" r="1.7" fill="#141c2e"/></svg>SSL Secured</span>
-        <span class="c4-seal dark">No active bonus</span>
-        <span class="c4-seal dark">Responsible Gaming</span>
-      </div>
-      <p class="foot-legal">Play responsibly. 18+ only. Gambling can be addictive — please play within your limits.</p>
-    </div>
-  </footer>
 
   <script src="js/wheel.js?v=20261204f" defer></script>
   <script src="js/celebrate.js?v=20261204d" defer></script>
   <script src="js/main.js?v=20261207a" defer></script>
   <script src="js/landing-v10.js" defer></script>
+  <script src="js/landing-v12.js" defer></script>
 </body>
 </html>
