@@ -27,7 +27,7 @@
     });
   }else open();
   function run(){
-  const fmt=n=>n.toLocaleString('en-CA',{maximumFractionDigits:2});
+  const fmt=n=>n.toLocaleString(window.C4LANG==='fr'?'fr-CA':window.C4LANG==='es'?'es':'en-CA',{maximumFractionDigits:2});
   const signed=n=>(n>0?'+':'')+fmt(n);
   const gameTypes={slots:['slots','slotRules'],crash:['wheel','wheelRules'],roulette:['wheel','wheelRules'],blackjack:['cards','cardRules'],tables:['cards','cardRules'],instant:['instant','instantRules'],lottery:['instant','instantRules']};
   const icons={
@@ -162,7 +162,7 @@
     present('Safe play',sub('Adults only · 18+'),para('Everything here is a simulation. Credits are free, cannot be transferred and never become money. Your balance and last 100 entries are stored on this device when browser storage is available. Finish a round before closing the page. Finished draws are saved. Leaving an unresolved game forfeits the committed stake. Unused reserves are released.'),
       sub('Recognize a scam'),para('Never pay to refill or release a prize. We do not ask for a card, bank details, a password or a verification code in a game. Ignore anyone offering guaranteed wins, and leave any copy of the game that asks you to pay.'),
       sub('This browser'),para('Completed rounds · '+wallet.rounds+'. Time here · '+Math.floor((Date.now()-start)/60000)+' minutes. Net change from play · '+signed(wallet.net)+' credits.'),
-      para(timer()?'New rounds are paused for '+timer()+' minutes.':'A break blocks new rounds on this browser. Finish any round already in progress. Stop whenever play feels uncomfortable.'),pause);
+      para(timer()?'New rounds are paused for '+timer()+' minutes.':'A break blocks new rounds on this browser. Finish any round already in progress. Stop whenever play feels uncomfortable.'),para('18+ Québec · No active bonus · Virtual credits only. Terms: ../terms.html · Fair Play: ../fair-play.html · Help: Jeu, aide et référence 1 800 461-0140 · bienjouer.lotoquebec.com'),pause);
   }
   $('safe').onclick=$('pause').onclick=$('safety').onclick=protection;
   function log(){
@@ -289,7 +289,7 @@
   }
   const marquee=el('div','club-bar');
   const clubButton=button('',()=>clubMain()),prizeButton=button('',()=>showWheel('ticket')),cupButton=button('',()=>clubMain());
-  const jackpot=el('strong','club-pool'),clubTitle=el('small','','Club progressive'),track=el('div','prize-track'),fill=el('i');
+  const jackpot=el('strong','club-pool'),clubTitle=el('small','','Club progressive · ticket wheel only'),track=el('div','prize-track'),fill=el('i');
   const spinning=el('i','club-symbol'),tickets=el('span'),level=el('span');
   prizeButton.append(spinning,tickets);track.append(fill);clubButton.append(clubTitle,jackpot,track);cupButton.append(level);
   clubButton.className='club-bank';cupButton.className='club-trophy';prizeButton.className='club-tickets';

@@ -20,7 +20,9 @@
     const soft = ace && total <= 11;
     return {value:total + (soft ? 10 : 0), soft};
   };
-  const pairBonus = ([a,b]) => rank(a) !== rank(b) ? 0 : a === b ? 26 : red(a) === red(b) ? 13 : 6;
+  const pairBonus = ([a,b]) => rank(a) !== rank(b) ? 0 : a === b ? 26 : red(a) === red(b) ? 13 : 7;
+  const tenValue = card => Math.min(rank(card),10) === 10 && rank(card) !== 14;
+  const canSplit = hand => hand.length === 2 && (rank(hand[0]) === rank(hand[1]) || (tenValue(hand[0]) && tenValue(hand[1])));
 
   // Browser and offline RTP verifier use the same action list and settlement engine.
   // Values are in units of the opening stake. Unused reserves never enter the RTP denominator.
@@ -63,9 +65,9 @@
     function options() {
       const hand=hands[state.current], opening=hands.length===1 && hand.length===2;
       state.actions=['Hit','Stand'];
-      if(opening && (v<2 || exposure)) state.actions.push('Double');
-      if(opening && v<2 && rank(hand[0])===rank(hand[1])) state.actions.push('Split');
-      if(opening && v===0) state.actions.push('Surrender');
+      if(opening && v!==2) state.actions.push('Double');
+      if(opening && v!==2 && canSplit(hand)) state.actions.push('Split');
+      if(opening && (v===0 || v===4)) state.actions.push('Surrender');
     }
     function peek() {
       if (initial || houseNatural) finish();
@@ -98,7 +100,7 @@
       advance();
     };
     // The choice is offered on every dealer ace before the hidden card is checked.
-    if(v<2 && rank(dealer[0])===14) state.actions=['No insurance',initial ? 'Even money' : 'Insurance'];
+    if((v<2 || v===4) && rank(dealer[0])===14) state.actions=['No insurance',initial ? 'Even money' : 'Insurance'];
     else peek();
     return state;
   }
@@ -223,7 +225,7 @@
         t.actions=['Hit','Stand'];
         if(!h.split && h.cards.length===2){
           t.actions.push('Double');
-          if(rank(h.cards[0])===rank(h.cards[1]))t.actions.push('Split');
+          if(canSplit(h.cards))t.actions.push('Split');
         }
         return;
       }
@@ -265,18 +267,60 @@
     return t;
   }
 
-  const basic = 'Aim for 21 without going over. A bust loses immediately. The dealer draws below 17. A dealer bust pays all surviving hands. Aces count 1 or 11, face cards 10. Hit draws a card. Stand ends your hand. A regular win returns 2× your stake including the stake. ';
-  const common = 'Dealer stands on all 17s. Ties push. An initial ace and ten-value card beats a drawn 21 and pays 3:2. ';
-  const dbl = 'Double on your first two cards to use the second stake and take exactly one more card. Unused reserves are returned. ';
-  const split = 'You may instead split equal ranks once for the second stake. No doubling after a split. Split aces get one card each. Split 21 pays as a regular win. ';
-  const insurance = 'Reserve 2.5 stakes for the opening hand, a possible double or split and optional insurance. Against a dealer ace you may insure half a stake before the dealer peeks. Insurance pays 2:1 if the dealer has blackjack, otherwise it loses. With a natural this same bet is called Even money and guarantees a net one-stake win. Choose No insurance to decline. The dealer checks any ace or ten-value upcard before other decisions. Dealer blackjack beats every hand except another natural, which pushes. ';
-  const bjText = [
-    common + '\n\n' + insurance + '\n\n' + dbl + split + 'VIP allows late surrender of an unsplit opening hand for half the active stake. Five cards totaling 21 or less win automatically after the natural check.',
-    common + '\n\nChoose one, two or three seats before the deal. Every seat uses your selected stake, shares one shuffled deck and faces the same dealer. Decide on insurance for each seat before the dealer checks. Play seats from left to right, completing both split hands before advancing. Each seat can double or split independently. One combined ledger entry shows the final result of all seats. The reference RTP below covers the single-seat strategy only.\n\n' + insurance + '\n\n' + dbl + split,
-    common + 'Speed uses one stake. Choose Hit or Stand once. After your third card the dealer plays automatically. No decision timer.',
-    'Two stakes are reserved. Both dealer cards are exposed. The dealer hits soft 17 and wins all ties except matching naturals, which push. A natural pays even money. ' + dbl,
-    common + 'Optional Pairs costs a second stake. The opening pair alone pays 5:1 for opposite colors, 12:1 for matching colors or 25:1 for identical suits. The side bet settles even if the main hand loses.'
-  ];
+  // FR/EN/ES (loi Matt) : langue choisie par js/i18n.js, défaut EN hors navigateur.
+  const lang = () => (typeof window !== 'undefined' && window.C4LANG) || 'en';
+  const pick = (en, fr, es) => lang() === 'fr' ? fr : lang() === 'es' ? es : en;
+  const malfunction = () => pick(
+    'Any malfunction voids the round and its virtual-credit payouts. An unresolved interrupted round forfeits the committed stake; unused reserves are released and finished draws are saved. Free play, 18+ in Québec: virtual credits only, no active bonus, no purchases or withdrawals.',
+    'Toute défectuosité annule la manche et ses paiements en crédits virtuels. Une manche interrompue non résolue perd la mise engagée; les réserves inutilisées sont libérées et les tirages terminés sont enregistrés. Jeu gratuit, 18 ans et plus au Québec : crédits virtuels seulement, aucun bonus actif, aucun achat ni retrait.',
+    'Cualquier mal funcionamiento anula la ronda y sus pagos en créditos virtuales. Una ronda interrumpida sin resolver pierde la apuesta comprometida; las reservas no usadas se liberan y los sorteos terminados se guardan. Juego gratis, 18 años o más en Quebec: solo créditos virtuales, sin bono activo, sin compras ni retiros.');
+  function bjRules(v) {
+    const basic = pick(
+      'Aim for 21 without going over. A bust loses immediately. The dealer draws below 17. A dealer bust pays all surviving hands. Aces count 1 or 11, face cards 10. Hit draws a card. Stand ends your hand. A regular win returns 2× your stake including the stake. ',
+      'Visez 21 sans dépasser. Dépasser perd immédiatement. Le croupier tire sous 17. Un croupier qui dépasse paie toutes les mains restantes. Les as valent 1 ou 11, les figures 10. Tirer = une carte. Rester = fin de la main. Un gain régulier retourne 2× la mise, mise incluse. ',
+      'Busca 21 sin pasarte. Pasarse pierde de inmediato. El crupier pide por debajo de 17. Si el crupier se pasa, paga todas las manos restantes. Los ases valen 1 u 11, las figuras 10. Pedir = una carta. Plantarse = fin de la mano. Una ganancia regular devuelve 2× la apuesta, apuesta incluida. ');
+    const common = pick(
+      'Dealer stands on all 17s. Ties push. An initial ace and ten-value card beats a drawn 21 and pays 3:2. ',
+      'Le croupier reste sur tous les 17. Égalité = mise rendue. As + carte de valeur 10 initial bat un 21 tiré et paie 3:2. ',
+      'El crupier se planta en todos los 17. Empate = apuesta devuelta. As + carta de valor 10 inicial vence un 21 robado y paga 3:2. ');
+    const dbl = pick(
+      'Double on your first two cards to use the second stake and take exactly one more card. Unused reserves are returned. ',
+      'Doubler sur vos deux premières cartes utilise la deuxième mise et donne exactement une carte de plus. Les réserves inutilisées sont rendues. ',
+      'Doblar con tus dos primeras cartas usa la segunda apuesta y da exactamente una carta más. Las reservas no usadas se devuelven. ');
+    const split = pick(
+      'You may instead split once for the second stake: split equal pairs AND any two 10-value cards (10/J/Q/K) — for example K-Q can split. No doubling after a split. Split aces get one card each. Split 21 pays as a regular win. ',
+      'Vous pouvez plutôt séparer (split) une fois pour la deuxième mise : paires égales ET deux cartes de valeur 10 (10/J/Q/K) — par exemple K-Q peut séparer. Aucun double après un split. As séparés : une carte chacun. Un 21 après split paie comme un gain régulier. ',
+      'Puedes dividir (split) una vez por la segunda apuesta: pares iguales Y dos cartas de valor 10 (10/J/Q/K) — por ejemplo K-Q puede dividirse. Sin doblar tras dividir. Ases divididos: una carta cada uno. Un 21 tras dividir paga como ganancia regular. ');
+    const insurance = pick(
+      'Reserve 2.5 stakes for the opening hand, a possible double or split and optional insurance. Against a dealer ace you may insure half a stake before the dealer peeks. Insurance pays 2:1 if the dealer has blackjack, otherwise it loses. With a natural this same bet is called Even money and guarantees a net one-stake win. Choose No insurance to decline. The dealer checks any ace or ten-value upcard before other decisions. Dealer blackjack beats every hand except another natural, which pushes. ',
+      'Réserve de 2,5 mises : main initiale, double ou split possible et assurance facultative. Contre un as du croupier, assurez une demi-mise avant sa vérification. L’assurance paie 2:1 si le croupier a blackjack, sinon elle perd. Avec un naturel, ce pari s’appelle argent égal et garantit un gain net d’une mise. Choisissez « Sans assurance » pour refuser. Le croupier vérifie as ou valeur 10 visible avant les autres décisions. Son blackjack bat tout sauf un autre naturel (égalité). ',
+      'Reserva de 2,5 apuestas: mano inicial, posible doble o split y seguro opcional. Contra un as del crupier, asegura media apuesta antes de su comprobación. El seguro paga 2:1 si el crupier tiene blackjack; si no, pierde. Con un natural, esta apuesta se llama dinero parejo y garantiza una ganancia neta de una apuesta. Elige «Sin seguro» para rechazar. El crupier comprueba as o valor 10 visible antes de las demás decisiones. Su blackjack vence todo salvo otro natural (empate). ');
+    const texts = [
+      common + '\n\n' + insurance + '\n\n' + dbl + split + pick(
+        'VIP allows late surrender of an unsplit opening hand for half the active stake. Five cards totaling 21 or less win automatically after the natural check.',
+        'VIP permet l’abandon tardif d’une main initiale non séparée pour la moitié de la mise active. Cinq cartes totalisant 21 ou moins gagnent automatiquement après la vérification du naturel.',
+        'VIP permite rendirse tarde con una mano inicial sin dividir por la mitad de la apuesta activa. Cinco cartas que sumen 21 o menos ganan automáticamente tras la comprobación del natural.'),
+      common + '\n\n' + pick(
+        'Choose one, two or three seats before the deal. Every seat uses your selected stake, shares one shuffled deck and faces the same dealer. Decide on insurance for each seat before the dealer checks. Play seats from left to right, completing both split hands before advancing. Each seat can double or split independently, including any two 10-value cards (10/J/Q/K). No surrender in Classic. One combined ledger entry shows the final result of all seats. The reference RTP below covers the single-seat strategy only.',
+        'Choisissez un, deux ou trois sièges avant la donne. Chaque siège utilise votre mise, partage un jeu mélangé et affronte le même croupier. Décidez l’assurance de chaque siège avant sa vérification. Jouez de gauche à droite, en finissant les deux mains séparées avant d’avancer. Chaque siège peut doubler ou séparer indépendamment, y compris deux cartes de valeur 10 (10/J/Q/K). Aucun abandon en Classic. Une seule entrée d’historique combine tous les sièges. Le RTP de référence ci-dessous couvre la stratégie à un siège seulement.',
+        'Elige uno, dos o tres asientos antes de repartir. Cada asiento usa tu apuesta, comparte una baraja mezclada y enfrenta al mismo crupier. Decide el seguro de cada asiento antes de su comprobación. Juega de izquierda a derecha, terminando ambas manos divididas antes de avanzar. Cada asiento puede doblar o dividir de forma independiente, incluidas dos cartas de valor 10 (10/J/Q/K). Sin rendirse en Classic. Una sola entrada del historial combina todos los asientos. El RTP de referencia cubre solo la estrategia de un asiento.')
+        + '\n\n' + insurance + '\n\n' + dbl + split,
+      common + pick(
+        'Speed uses one stake. One decision only: Hit once or Stand. No double, no split, no surrender and no insurance. After your third card the dealer plays automatically. No decision timer.',
+        'Speed utilise une mise. Une seule décision : tirer une fois ou rester. Aucun double, aucun split, aucun abandon, aucune assurance. Après votre troisième carte, le croupier joue automatiquement. Aucun minuteur.',
+        'Speed usa una apuesta. Una sola decisión: pedir una vez o plantarse. Sin doblar, sin dividir, sin rendirse y sin seguro. Tras tu tercera carta, el crupier juega automáticamente. Sin temporizador.'),
+      pick(
+        'Two stakes are reserved. Both dealer cards are exposed. The dealer hits soft 17 and wins all ties except matching naturals, which push. A natural pays even money (1:1). No surrender and no insurance (both dealer cards are known). ',
+        'Deux mises réservées. Les deux cartes du croupier sont exposées. Il tire sur 17 souple et gagne toutes les égalités sauf naturels identiques (mise rendue). Un naturel paie argent égal (1:1). Aucun abandon ni assurance (les deux cartes du croupier sont connues). ',
+        'Dos apuestas reservadas. Ambas cartas del crupier están expuestas. Pide con 17 suave y gana todos los empates salvo naturales iguales (apuesta devuelta). Un natural paga dinero parejo (1:1). Sin rendirse ni seguro (ambas cartas del crupier son conocidas). ')
+        + dbl + split,
+      common + '\n\n' + insurance + '\n\n' + dbl + split + pick(
+        'Perfect Pairs main hand is a full blackjack hand: Hit, Stand, Double, Split (pairs and any two 10-value cards 10/J/Q/K), late Surrender and Insurance are all offered. Reserve is 2.5 stakes without the side bet and 3.5 stakes with it (split + side bet + insurance). Optional Pairs costs a second stake and pays on the opening two cards alone: mixed pair (opposite colours) 6:1, coloured pair (same colour) 12:1, perfect pair (identical suit) 25:1. The side bet settles even if the main hand loses or surrenders.',
+        'La main principale Perfect Pairs est un blackjack complet : tirer, rester, doubler, séparer (paires et deux cartes de valeur 10 10/J/Q/K), abandon tardif et assurance sont tous offerts. Réserve : 2,5 mises sans le pari annexe, 3,5 mises avec (split + pari annexe + assurance). Le pari Paires facultatif coûte une deuxième mise et paie sur les deux premières cartes seulement : paire mixte (couleurs opposées) 6:1, paire colorée (même couleur) 12:1, paire parfaite (même enseigne) 25:1. Le pari annexe se règle même si la main principale perd ou abandonne.',
+        'La mano principal de Perfect Pairs es un blackjack completo: pedir, plantarse, doblar, dividir (pares y dos cartas de valor 10 10/J/Q/K), rendirse tarde y seguro están disponibles. Reserva: 2,5 apuestas sin la apuesta lateral y 3,5 con ella (split + lateral + seguro). La apuesta Pares opcional cuesta una segunda apuesta y paga solo con las dos primeras cartas: par mixto (colores opuestos) 6:1, par de color (mismo color) 12:1, par perfecto (mismo palo) 25:1. La apuesta lateral se liquida aunque la mano principal pierda o se rinda.')
+    ];
+    return basic + texts[v];
+  }
   const tableText = [
     'Choose Player (1:1), Banker (0.95:1 after commission), or Tie (8:1). A tie returns either main stake. Aces count 1, tens and pictures 0. Only the last digit counts. An opening 8 or 9 ends the draw. Player draws on 0–5. If Player stands, Banker draws on 0–5. Otherwise Banker draws on 0–2, on 3 except against an 8, on 4 against 2–7, on 5 against 4–7, and on 6 against 6–7. Closest to 9 wins.',
     'Choose Dragon or Tiger (1:1), or Tie (8:1). Each side gets one card. Highest rank wins. Aces are low, kings high and suits have no value. A tie returns half a Dragon or Tiger stake.',
@@ -284,10 +328,11 @@
     'Two stakes are reserved. Fold to forfeit the ante and recover the other stake, or Play to use it. Dealer needs queen high or better. Otherwise the ante pays 1:1 and Play is returned. Win both at 1:1 or push ties. On Play, a straight adds 1×, trips 4× and a straight flush 5× regardless of dealer. Hand order, low to high — high card, pair, flush, straight, trips, straight flush.',
     'Three stakes are reserved. See one dealer card before folding (lose the ante only) or raising with the other two stakes. Dealer needs ace-king high or better. Otherwise the ante pays 1:1 and the raise returns. Ties push. A winning ante pays 1:1. Winning raise odds — high card or pair 1:1, two pair 2:1, trips 3:1, straight 4:1, flush 5:1, full house 7:1, quads 20:1, straight flush 50:1, royal flush 100:1.'
   ];
-  // Percent and 95% half-width from the deterministic reference run (tests/card-rtp.cjs).
-  // The two fixed-odds games are enumerated separately. These values never influence play.
+  // Percent and 95% half-width. DE/PP recalculated 2026-12-22 by 2,000,000-round
+  // simulation of the exact reference strategies below (split-10, PP full main,
+  // mixed 6:1, DE strategy against the known dealer total). Others: prior run.
   const returns = [
-    ['100.54','0.14'],['99.72','0.14'],['95.50','0.14'],['92.65','0.14'],['97.51','0.14'],
+    ['100.54','0.14'],['99.72','0.14'],['95.50','0.14'],['97.48','0.14'],['99.42','0.14'],
     ['98.76','98.94','85.64'],['96.27','96.27','67.23'],
     ['97.21','0.46'],['98.00','0.14'],['97.36','0.15']
   ];
@@ -296,36 +341,67 @@
     const i=tableIndex(game), r=returns[i];
     if(i===5) return r[0]+'% Player · '+r[1]+'% Banker · '+r[2]+'% Tie';
     if(i===6) return r[0]+'% sides · '+r[2]+'% Tie';
-    return '≈'+r[0]+'%'+(i===4?' main':i===1?' one seat':'')+' · strategy';
+    return '≈'+r[0]+'%'+(i===4?pick(' main',' main',' principal'):i===1?pick(' one seat',' un siège',' un asiento'):'')+' · '+pick('strategy','stratégie','estrategia');
   }
   function rtpNotes(game) {
     const i=tableIndex(game), [value,margin]=returns[i];
     if(i===5 || i===6) return 'Exact RTP, rounded to two decimals — '+cardRTP(game)+'. '+
       (i===5 ? 'Calculated over all weighted six-card sequences in eight decks, including early stops.' :
         'Of 415 cards left after the first draw, 31 tie it. Each side wins 192 of 415 deals on average.');
-    const benchmark='Reference RTP ≈ '+value+'% over 2,000,000 shuffled rounds (approximate 95% sampling margin ±'+margin+
-      ' percentage points). Total returns divided by credits wagered, excluding unused reserves. Results depend on decisions and vary by session. This benchmark does not guarantee any return.';
-    const hand='Stand on hard 17+, hard 13–16 against 2–6 or hard 12 against 4–6. Stand on soft 19+, or soft 18 against 2–8. Hit otherwise when permitted.';
-    const double='Double hard 11 against 2–10, hard 10 against 2–9, hard 9 against 3–6 when allowed. ';
+    const benchmark=pick(
+      'Reference RTP ≈ '+value+'% over 2,000,000 shuffled rounds (approximate 95% sampling margin ±'+margin+' percentage points). Total returns divided by credits wagered, excluding unused reserves. Results depend on decisions and vary by session. This benchmark does not guarantee any return.',
+      'RTP de référence ≈ '+value+' % sur 2 000 000 de manches mélangées (marge d’échantillonnage 95 % ≈ ±'+margin+' points). Retours totaux divisés par les crédits misés, réserves inutilisées exclues. Les résultats dépendent des décisions et varient par session. Aucun retour n’est garanti.',
+      'RTP de referencia ≈ '+value+' % en 2 000 000 de rondas mezcladas (margen de muestreo 95 % ≈ ±'+margin+' puntos). Retornos totales divididos por créditos apostados, excluidas las reservas no usadas. Los resultados dependen de las decisiones y varían por sesión. Ningún retorno está garantizado.');
+    const hand=pick(
+      'Stand on hard 17+, hard 13–16 against 2–6 or hard 12 against 4–6. Stand on soft 19+, or soft 18 against 2–8. Hit otherwise when permitted.',
+      'Restez sur 17 dur et plus, 13–16 dur contre 2–6 ou 12 dur contre 4–6. Restez sur 19 souple et plus, ou 18 souple contre 2–8. Tirez sinon quand permis.',
+      'Plántate con 17 duro o más, 13–16 duro contra 2–6 o 12 duro contra 4–6. Plántate con 19 suave o más, o 18 suave contra 2–8. Pide en los demás casos cuando se permita.');
+    const double=pick(
+      'Double hard 11 against 2–10, hard 10 against 2–9, hard 9 against 3–6 when allowed. ',
+      'Doublez 11 dur contre 2–10, 10 dur contre 2–9, 9 dur contre 3–6 quand permis. ',
+      'Dobla 11 duro contra 2–10, 10 duro contra 2–9, 9 duro contra 3–6 cuando se permita. ');
+    const noTenSplit=pick(
+      ' Splitting any two 10-value cards (10/J/Q/K) is allowed, but this reference strategy never splits ten-value cards or fives.',
+      ' Séparer deux cartes de valeur 10 (10/J/Q/K) est permis, mais cette stratégie de référence ne sépare jamais les valeurs 10 ni les 5.',
+      ' Dividir dos cartas de valor 10 (10/J/Q/K) está permitido, pero esta estrategia de referencia nunca divide valores 10 ni cincos.');
     const strategy=[
-      'Decline insurance and even money. Split aces and eights. Surrender hard 16 against 9, ten-value or ace when eligible. '+double+hand+' The five-card bonus gave the simulated player a small advantage.',
-      'Decline insurance and even money. Split aces and eights. '+double+hand,
-      hand+' One hit maximum.',
-      'If the dealer already stands, hit until ahead. Otherwise use the upcard. '+double+hand,
-      'Main bet only. '+hand+' The optional Pairs stake has RTP 90.03% (280 ÷ 311). With equal main and side stakes, combined reference RTP is about 93.77%.',
+      pick('Decline insurance and even money. Split aces and eights. Surrender hard 16 against 9, ten-value or ace when eligible. ',
+           'Refusez assurance et argent égal. Séparez as et 8. Abandonnez 16 dur contre 9, valeur 10 ou as quand admissible. ',
+           'Rechaza seguro y dinero parejo. Divide ases y ochos. Ríndete con 16 duro contra 9, valor 10 o as cuando sea posible. ')
+        +double+hand+noTenSplit+pick(' The five-card bonus gave the simulated player a small advantage.',
+           ' Le bonus cinq cartes a donné un petit avantage au joueur simulé.',
+           ' El bonus de cinco cartas dio una pequeña ventaja al jugador simulado.'),
+      pick('Decline insurance and even money. Split aces and eights. ',
+           'Refusez assurance et argent égal. Séparez as et 8. ',
+           'Rechaza seguro y dinero parejo. Divide ases y ochos. ')+double+hand+noTenSplit,
+      hand+pick(' One hit maximum.',' Une seule carte maximum.',' Una sola carta como máximo.'),
+      pick(
+        'Play against the known dealer total. Split aces and eights. If the dealer already stands (17 or more, except soft 17), hit until ahead of the known total — ties lose — and double hard 11 against a standing total of 19 or less. If the dealer must draw (16 or less, or soft 17), double hard 9–11, stand on hard 12+ or soft 18+, and hit otherwise.',
+        'Jouez contre le total connu du croupier. Séparez as et 8. Si le croupier reste déjà (17 ou plus, sauf 17 souple), tirez jusqu’à dépasser son total connu — les égalités perdent — et doublez 11 dur contre un total fixe de 19 ou moins. Si le croupier doit tirer (16 ou moins, ou 17 souple), doublez 9–11 dur, restez sur 12 dur et plus ou 18 souple et plus, tirez sinon.',
+        'Juega contra el total conocido del crupier. Divide ases y ochos. Si el crupier ya se planta (17 o más, salvo 17 suave), pide hasta superar su total conocido — los empates pierden — y dobla 11 duro contra un total fijo de 19 o menos. Si el crupier debe pedir (16 o menos, o 17 suave), dobla 9–11 duro, plántate con 12 duro o más o 18 suave o más, y pide en los demás casos.')
+        +noTenSplit,
+      pick('Decline insurance and even money. Split aces and eights. Surrender hard 16 against 9, ten-value or ace (not a pair of eights). ',
+           'Refusez assurance et argent égal. Séparez as et 8. Abandonnez 16 dur contre 9, valeur 10 ou as (pas une paire de 8). ',
+           'Rechaza seguro y dinero parejo. Divide ases y ochos. Ríndete con 16 duro contra 9, valor 10 o as (no con un par de ochos). ')
+        +double+hand+noTenSplit+pick(
+        ' The optional Pairs side bet (mixed 6:1, coloured 12:1, perfect 25:1) has exact RTP 93.89% (292 ÷ 311). With equal main and side stakes, combined reference RTP is about 96.81%.',
+        ' Le pari annexe Paires facultatif (mixte 6:1, colorée 12:1, parfaite 25:1) a un RTP exact de 93,89 % (292 ÷ 311). À mises égales main + annexe, le RTP combiné de référence est d’environ 96,81 %.',
+        ' La apuesta lateral Pares opcional (mixto 6:1, color 12:1, perfecto 25:1) tiene RTP exacto 93,89 % (292 ÷ 311). Con apuestas iguales principal + lateral, el RTP combinado de referencia es ≈96,81 %.'),
       null,null,
       'Keep a straight or better. Otherwise keep the first available choice in this order — four to a royal, all matching ranks, four to a flush, all jacks or higher. Draw replacements for the rest.',
       'Play a pair or better, or a high card hand of queen-six-four or better. Fold otherwise.',
       'Raise with ace-king high or better. Fold otherwise. This comparison ignores the dealer upcard.'
     ];
-    return benchmark+'\n\nReference strategy · '+strategy[i];
+    return benchmark+'\n\n'+pick('Reference strategy · ','Stratégie de référence · ','Estrategia de referencia · ')+strategy[i];
   }
   function cardRules(game) {
     const v = game.variant;
     if (!Number.isInteger(v) || v<0 || v>4 || (!isBJ(game) && game.type !== 'tables')) throw new RangeError('Unknown card table');
     const decks = isBJ(game) ? (v === 4 ? 6 : 1) : v <= 1 ? 8 : 1;
-    return (isBJ(game) ? basic + bjText[v] : tableText[v]).trim() +
-      ' Fresh shuffle each round (' + decks + (decks > 1 ? ' decks).' : ' deck).') + '\n\n'+rtpNotes(game);
+    const shuffle = pick(' Fresh shuffle each round ('+decks+(decks>1?' decks).':' deck).'),
+      ' Nouveau mélange chaque manche ('+decks+(decks>1?' jeux).':' jeu).'),
+      ' Mezcla nueva cada ronda ('+decks+(decks>1?' barajas).':' baraja).'));
+    return (isBJ(game) ? bjRules(v) : tableText[v]).trim() + shuffle + '\n\n' + rtpNotes(game) + '\n\n' + malfunction();
   }
 
   // Bespoke card engravings. Face and suit data are derived from the local shoe only.
@@ -625,7 +701,7 @@
       }else{
         title.textContent=pairs?'Perfect Pairs · '+bank+' extra credits':'Perfect Pairs · Optional';
         const award=hand?pairBonus(hand):0;
-        badge('Mixed · 5:1',bank*6,!!(pairs&&award===6));
+        badge('Mixed · 6:1',bank*7,!!(pairs&&award===7));
         badge('Colour · 12:1',bank*13,!!(pairs&&award===13));
         badge('Perfect · 25:1',bank*26,!!(pairs&&award===26));
         foot.textContent=pairs&&hand?(award?'Opening pair returns '+(award*bank)+' regardless of your final total.':'No opening pair. The side stake loses.'):
@@ -1030,7 +1106,7 @@
     }
     function ready() {
       bar.replaceChildren();
-      reserve = theme === 9 ? 3 : theme < 2 ? 2.5 : [3,8].includes(theme) || (theme === 4 && pairs) ? 2 : 1;
+      reserve = theme === 9 ? 3 : theme < 2 || theme === 4 ? (theme === 4 && pairs ? 3.5 : 2.5) : [3,8].includes(theme) ? 2 : 1;
       if(theme===1){
         reserve=seatCount*2.5;
         for(const n of [1,2,3]){
@@ -1054,7 +1130,7 @@
         hint.textContent = sides[side]+' pays '+odds+' · RTP '+returns[theme][side]+'%'+(side === 2 ? '' : dragon ? ' · Tie returns half' : ' · Tie returns stake');
       } else if (theme === 4) {
         action(pairs ? 'Pairs on' : 'Pairs off',()=>{pairs = !pairs; sound('tick'); ready();blackjackFeature(null);},false,pairs);
-        hint.textContent = pairs ? '2 stakes · Pairs RTP 90.03% · Combined ≈93.77%' : '1 stake · Add a pair bet for a second stake';
+        hint.textContent = pairs ? '3½ stakes reserved · Pairs RTP 93.89% · Combined ≈96.81%' : '2½ stakes reserved · Add a pair bet for a second stake';
       } else if (theme === 9 || theme === 8) {
         hint.textContent = reserve+' stakes reserved · Fold to recover '+(reserve-1);
       } else if (reserve === 2.5) {
@@ -1096,7 +1172,7 @@
       active = true;committed=0;
       guide.replaceChildren();
       felt.className='ct-felt ct-live';
-      risk(theme===4 && pairs ? 2 : seatCount);
+      risk(theme===4 && pairs ? 2 : theme===1 ? seatCount : 1);
       bar.replaceChildren();
       board.replaceChildren();
       draw = shoe(theme === 4 ? 6 : theme === 5 || dragon ? 8 : 1,rand);
@@ -1371,7 +1447,7 @@
     };
   }
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {cards,cardRules,cardRTP,returns,blackjack,rank,suit,baccaratSum,shoe,sum,pairBonus,poker,compare,videoReturn,studReturn,baccarat,bankerDraws,duelGross,faceArt};
+    module.exports = {cards,cardRules,cardRTP,returns,blackjack,classicTable,canSplit,rank,suit,baccaratSum,shoe,sum,pairBonus,poker,compare,videoReturn,studReturn,baccarat,bankerDraws,duelGross,faceArt};
   } else {
     A.cards = cards;
     A.cardRules = cardRules;

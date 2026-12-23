@@ -1,7 +1,7 @@
 // node --test arcade/tests/cards.cjs · no network or third-party test dependencies
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {cards,cardRules,shoe,sum,pairBonus,poker,compare,videoReturn,studReturn,baccarat,bankerDraws,duelGross,faceArt} = require('../cards.js');
+const {cards,cardRules,blackjack,classicTable,canSplit,shoe,sum,pairBonus,poker,compare,videoReturn,studReturn,baccarat,bankerDraws,duelGross,faceArt} = require('../cards.js');
 const hand = str => str.split(' ').map(([rank,suit])=>'23456789TJQKA'.indexOf(rank)+13*'shcd'.indexOf(suit));
 const score = str => poker(hand(str));
 
@@ -18,7 +18,7 @@ test('Shoe contains every card exactly once per deck and all engravings render',
 test('Soft totals, aces and all four pair-bet outcomes',()=>{
   assert.deepEqual(sum(hand('As Ah 5d')),{value:17,soft:true});
   assert.deepEqual(sum(hand('As Ah 5d 8s')),{value:15,soft:false});
-  assert.deepEqual(['Ac Qc','Ac Ah','Ac As','Ac Ac'].map(s=>pairBonus(hand(s))),[0,6,13,26]);
+  assert.deepEqual(['Ac Qc','Ac Ah','Ac As','Ac Ac'].map(s=>pairBonus(hand(s))),[0,7,13,26]);
 });
 
 test('Video pay table, low straights, kickers and equal ranks across suits',()=>{
@@ -140,4 +140,40 @@ test('Rejected bets draw no cards. Cleanup invalidates outstanding buttons.',()=
   s.cleanup();
   s.click('Deal');
   assert.deepEqual(s.ledger,[]);
+});
+
+// Chantier 2 (2026-12-22) : split valeur-10, Perfect Pairs main complète,
+// mixed 6:1, split Double Exposure. Moteur seul, sans DOM.
+test('Split offered for equal pairs and any two 10-value cards (K-Q)',()=>{
+  assert.deepEqual(['Ah Ts','Kh Qc','Th Jc','Qh Qc','8h 8c','9h Tc'].map(x=>canSplit(hand(x))),
+    [false,true,true,true,true,false]);
+  const scripted=(v,seq,pairs)=>{const q=hand(seq);let i=0;return blackjack(v,()=>q[i++],pairs);};
+  // VIP : K♥ Q♣ = 20 vs dealer 8 -> Split offert (cas Matt)
+  assert.ok(scripted(0,'Kh 8s Qc 6d').actions.includes('Split'));
+  // Classic multi-sièges : siège 2 avec K-Q -> Split sur ce siège
+  const q=hand('5h Kh 9c 8s 6d Qc 7h 6s');let i=0;
+  const t=classicTable(3,()=>q[i++]); t.act('Stand');
+  assert.ok(t.actions.includes('Split'));
+  // Double Exposure : paire de 8 et K-Q -> Split
+  assert.ok(scripted(3,'8h Ts 8c 6d').actions.includes('Split'));
+  assert.ok(scripted(3,'Kh Ts Qc 6d').actions.includes('Split'));
+  // Split K-Q règle deux mains, mise totale 2
+  const st=scripted(0,'Kh 8s Qc 6d Ts 9h 7c');
+  st.act('Split'); assert.equal(st.hands.length,2);
+  st.act('Stand'); st.act('Stand');
+  assert.equal(st.result.wager,2);
+});
+test('Perfect Pairs main hand is complete; mixed pair pays 6:1',()=>{
+  const scripted=(seq,pairs)=>{const q=hand(seq);let i=0;return blackjack(4,()=>q[i++],pairs);};
+  assert.deepEqual(scripted('Kh 8s Qc 6d',true).actions,['Hit','Stand','Double','Split','Surrender']);
+  const vsAce=scripted('5h As 6c 9d Ts',true);
+  assert.ok(vsAce.actions.includes('Insurance'));
+  vsAce.act('No insurance');
+  assert.ok(vsAce.actions.includes('Double')); // 11 vs as
+  assert.equal(pairBonus(hand('8h 8s')),7);   // mixed 6:1
+  assert.equal(pairBonus(hand('8h 8d')),13);  // coloured 12:1
+  assert.equal(pairBonus(hand('8h 8h')),26);  // perfect 25:1
+  assert.match(cardRules({type:'blackjack',variant:4}),/mixed pair \(opposite colours\) 6:1/);
+  assert.match(cardRules({type:'blackjack',variant:0}),/any two 10-value cards \(10\/J\/Q\/K\)/);
+  assert.match(cardRules({type:'blackjack',variant:3}),/known dealer total/);
 });
