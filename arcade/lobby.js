@@ -691,8 +691,22 @@
     const phone = el('div', 'cine-phone');
     const screen = el('div', 'wardemo-screen v4-real-war'); screen.setAttribute('aria-hidden', 'true');
     const warVid = el('video', 'v4-war-video');
-    warVid.src = 'https://c4sino.ca/assets/video/slot-phone.mp4'; /* vrai video WAR facade Matt, jamais substitut */
-    warVid.poster = 'https://c4sino.ca/assets/video/slot-phone.jpg';
+    /* Vrai video WAR facade original Matt (720x1280), jamais substitut:
+       chunks base64 dans le repo, assembles en blob (route binaire GitHub). */
+    warVid.poster = 'art/war.webp';
+    (async () => { try {
+      const parts = [];
+      for (let i = 1; i <= 28; i++) {
+        const r = await fetch('war-video/' + String(i).padStart(3, '0') + '.b64');
+        if (!r.ok) return;
+        parts.push(await r.text());
+      }
+      const bin = atob(parts.join(''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      warVid.src = URL.createObjectURL(new Blob([bytes], { type: 'video/mp4' }));
+      warVid.play().catch(() => {});
+    } catch (e) { /* poster WAR reste affiche */ } })();
     warVid.muted = true; warVid.defaultMuted = true; warVid.autoplay = true; warVid.loop = true;
     warVid.addEventListener('canplay', () => { warVid.play().catch(() => {}); });
     warVid.playsInline = true; warVid.preload = 'metadata';
