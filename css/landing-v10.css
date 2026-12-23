@@ -1,0 +1,74 @@
+/* C4SINO landing v10 — Matt 2026-12-23 02:04 EST. Arcade look, his games
+   only, creator winners, cinematic popup. Wheel + promotions kept. */
+body{background:#0b0618;color:#f4ecff}
+.sec,.sec.alt{background:transparent}
+.sec-title{color:#fff;font-weight:900}
+.sec-title .t{background:linear-gradient(92deg,#ffd76a,#ff2e7e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sec-sub{color:#d9cfff}
+#games,#lobby,#winners,#faq,#jouer{position:relative}
+#games::before,#winners::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(70% 60% at 12% 0%,#ff2e7e26,transparent 60%),radial-gradient(70% 60% at 90% 10%,#ffd76a1f,transparent 60%)}
+.v10-tile{position:relative;display:block;border-radius:16px;overflow:hidden;text-decoration:none;color:#fff;
+  aspect-ratio:3/4;box-shadow:0 14px 34px #000a;border:1px solid #ffffff22;transition:transform .3s}
+.v10-tile:hover{transform:translateY(-5px) scale(1.02)}
+.v10-tile .art{position:absolute;inset:0;background-size:410% 410%;background-repeat:no-repeat;transition:transform .5s}
+.v10-tile:hover .art{transform:scale(1.09)}
+.v10-tile .shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 42%,#05020fd9)}
+.v10-tile .nm{position:absolute;left:10px;right:10px;bottom:26px;font-weight:900;font-size:16px;line-height:1.15;
+  text-shadow:0 2px 10px #000}
+.v10-tile .tp{position:absolute;left:10px;bottom:8px;font-size:10.5px;font-weight:800;letter-spacing:.12em;
+  text-transform:uppercase;color:#ffd76a}
+.v10-tile .play{position:absolute;top:8px;right:8px;background:#2ee6a8;color:#06281c;font-weight:900;
+  font-size:11px;padding:4px 9px;border-radius:999px}
+#popularCarousel .v10-tile{flex:0 0 168px}
+#gamesGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
+.jouer-grid .v10-tile{aspect-ratio:4/3}
+@media(max-width:640px){#gamesGrid{grid-template-columns:repeat(3,1fr);gap:9px}
+  .v10-tile .nm{font-size:12px;bottom:22px}.v10-tile .tp{font-size:8.5px}}
+/* winners: AI creator imagery, virtual credits */
+.v10-winner{flex:0 0 250px;border-radius:18px;overflow:hidden;background:#160a2e;border:1px solid #ffd76a44;
+  box-shadow:0 16px 38px #000a;color:#fff}
+.v10-winner img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 14%;display:block}
+.v10-winner .wb{padding:13px 15px 15px}
+.v10-winner .amt{font-size:22px;font-weight:900;color:#ffd76a}
+.v10-winner .who{font-weight:800;margin-top:2px}
+.v10-winner .gm{color:#d9cfff;font-size:13px}
+.v10-winner .tag{display:inline-block;background:#2ee6a8;color:#06281c;font-weight:900;font-size:10px;
+  letter-spacing:.08em;padding:3px 8px;border-radius:999px;margin-bottom:7px}
+/* ---------- cinematic popup ---------- */
+.v10-pop{position:fixed;inset:0;z-index:9999;display:none;place-items:center;padding:16px;
+  background:radial-gradient(90% 80% at 50% 0%,#ff2e7e33,transparent 60%),#05020fd9;backdrop-filter:blur(7px)}
+.v10-pop.open{display:grid}
+.v10-pop-card{position:relative;width:min(560px,100%);max-height:92dvh;overflow:auto;border-radius:26px;color:#fff;
+  background:linear-gradient(165deg,#2a0a3d,#120826 55%,#0a1a30);border:1px solid #ffd76a66;
+  box-shadow:0 40px 110px #000,0 0 60px #ff2e7e33;animation:v10-pop-in .55s cubic-bezier(.2,1.4,.3,1) both}
+@keyframes v10-pop-in{from{opacity:0;transform:translateY(46px) scale(.94)}to{opacity:1;transform:none}}
+.v10-pop-games{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.v10-pop-games .v10-tile{border-radius:0;aspect-ratio:1/1;border:0;box-shadow:none}
+.v10-pop-games .nm{font-size:11px;bottom:6px}.v10-pop-games .tp,.v10-pop-games .play{display:none}
+.v10-pop-body{padding:22px 24px 24px;text-align:center}
+.v10-pop-kicker{color:#ffd76a;font-weight:900;letter-spacing:.2em;font-size:11px}
+.v10-pop h2{margin:8px 0 6px;font-size:clamp(27px,6vw,38px);line-height:1.05;font-weight:900;
+  background:linear-gradient(92deg,#fff,#ffd76a 48%,#ff2e7e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.v10-pop p{color:#e7ddff;line-height:1.5;margin:0 auto 16px;max-width:44ch}
+.v10-langs{display:flex;gap:8px;justify-content:center;margin:0 0 16px}
+.v10-langs button{flex:1;max-width:150px;padding:12px 6px;border-radius:13px;border:1px solid #ffffff33;
+  background:#ffffff10;color:#fff;font-weight:900;font-size:15px;cursor:pointer}
+.v10-langs button.on{background:linear-gradient(92deg,#ffd76a,#ff9d3c);color:#2a1500;border-color:transparent;
+  box-shadow:0 8px 22px #ffd76a44}
+.v10-pop form{display:flex;gap:8px}
+.v10-pop input[type=email]{flex:1;min-width:0;padding:14px 15px;border-radius:13px;border:1px solid #ffffff33;
+  background:#05020f99;color:#fff;font-size:15px}
+.v10-pop input[type=email]:focus{outline:2px solid #2ee6a8}
+.v10-pop .go{padding:14px 18px;border:0;border-radius:13px;background:#2ee6a8;color:#06281c;
+  font-weight:900;font-size:15px;cursor:pointer;box-shadow:0 10px 26px #2ee6a84d}
+.v10-pop .fine{font-size:12px;color:#bdaee8;margin:12px 0 0}
+.v10-pop .guest{display:inline-block;margin-top:14px;color:#fff;font-weight:900;text-decoration:none;
+  border:1px solid #ffffff44;padding:12px 22px;border-radius:999px;background:#ffffff10}
+.v10-pop .x{position:absolute;top:10px;right:10px;z-index:3;width:38px;height:38px;border-radius:50%;
+  border:1px solid #ffffff44;background:#05020fb3;color:#fff;font-size:18px;cursor:pointer}
+.v10-pop .done{color:#2ee6a8;font-weight:900;font-size:17px}
+@media(max-width:560px){.v10-pop form{flex-direction:column}.v10-pop-body{padding:18px}}
+#games{background:linear-gradient(180deg,#160a2e,#0b0618)}
+.rwin{background:#160a2e;color:#f4ecff;border:1px solid #ffffff22}
+.rwin td{color:#f4ecff}.rwin .amt{color:#2ee6a8}
