@@ -1,0 +1,13 @@
+/* Matt 03:06 EST: eyesight angle like reference photo - roulette flat,
+   viewed slightly above, elliptical rim, ball around. Jackpot untouched. */
+.hero-wheel-stage,.hero-wheel:hover .hero-wheel-stage{
+  transform:scaleY(.64)!important;
+  transform-origin:50% 50%;
+  filter:drop-shadow(0 10px 8px rgba(0,0,0,.55));
+}
+.hero-wheel-bulbs,.hero-wheel-pointer{display:none!important}
+.hero-wheel-disc.hero-wheel-photo{animation:v7spin 18s linear infinite}
+.hero-wheel-ball-orbit{animation:v9-ball-orbit 3.2s linear infinite}
+@media(prefers-reduced-motion:reduce){
+  .hero-wheel-disc.hero-wheel-photo,.hero-wheel-ball-orbit{animation:none}
+}
