@@ -77,13 +77,54 @@
     // clean radial label — no icons/emojis; sits in the outer ring, clear of the hub
     ctx.fillStyle = s.dark ? "#2a1a04" : "#ffffff";
     let fs = Math.round(size * (s.big ? 0.05 : 0.04));
-    const maxLen = R * 0.44;
+    const maxLen = R * .405;
     ctx.font = "900 " + fs + "px 'Segoe UI',system-ui,sans-serif";
     while (ctx.measureText(s.label).width > maxLen && fs > 9) {
       fs--; ctx.font = "900 " + fs + "px 'Segoe UI',system-ui,sans-serif";
     }
-    ctx.fillText(s.label, dir * R * 0.68, 0);
+    ctx.fillText(s.label, dir * R * .704, 0, maxLen);
     ctx.restore();
+  }
+
+  // Only the enamel and pins turn. The rim reflects light from a fixed
+  // source, and the pawl is lifted when a divider passes twelve o’clock.
+  const pawl = box?.querySelector('.wheel-pointer');
+  function hardware(ctx, rot) {
+    const brass = ctx.createLinearGradient(-R * .58, -R, R * .58, R);
+    ['#974506','#ffdb80','#fff8dc','#ac5d0c','#fff4ba','#d8871b','#773a08','#e1a549','#fff2b2'].forEach((c,i) => brass.addColorStop(i/8, c));
+    function hoop(r, width, fill) {
+      ctx.beginPath(); ctx.arc(0,0,R*r,0,Math.PI*2);
+      ctx.lineWidth = width; ctx.strokeStyle = fill; ctx.stroke();
+    }
+    const glass = ctx.createRadialGradient(0,0,0,0,0,R);
+    glass.addColorStop(0,'#08030986'); glass.addColorStop(.47,'#03020a20');
+    glass.addColorStop(.7,'#ffffff00'); glass.addColorStop(.91,'#11040014');
+    glass.addColorStop(.965,'#110300b5'); glass.addColorStop(1,'#11030000');
+    ctx.beginPath(); ctx.arc(0,0,R,0,Math.PI*2);
+    ctx.fillStyle = glass; ctx.fill();
+    hoop(.472, R*.018, brass);
+    hoop(.489, 1, '#ffe8a6');
+    hoop(.966, R*.076, '#472205');
+    hoop(.977, R*.055, brass);
+    hoop(.985, 1, '#fff7cf');
+    hoop(.964, 1, '#7a4717');
+    hoop(.925, 1.5, brass);
+    const r = R * .028;
+    for (let i=0; i<N; i++) {
+      const angle = rot - Math.PI/2 + seg*(i-.5);
+      const x = Math.cos(angle)*R*.94, y = Math.sin(angle)*R*.94;
+      ctx.beginPath(); ctx.arc(x+1,y+2,r*1.2,0,Math.PI*2);
+      ctx.fillStyle = '#291108bf'; ctx.fill();
+      const head = ctx.createRadialGradient(x-r*.3,y-r*.4,0,x,y,r);
+      head.addColorStop(0,'#fff'); head.addColorStop(.25,'#fff1b8');
+      head.addColorStop(.66,'#d78018'); head.addColorStop(.87,'#734008'); head.addColorStop(1,'#ffe6a5');
+      ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fillStyle = head; ctx.fill();
+    }
+    if (pawl && !reduce) {
+      const phase = ((rot/seg + .5) % 1 + 1) % 1;
+      const angle = phase > .87 ? (phase - .87) * -110 : -14.3*Math.exp(-phase*19)*Math.cos(phase*27);
+      pawl.style.transform = 'translateX(-50%) rotate(' + angle.toFixed(2) + 'deg)';
+    }
   }
 
   function draw(rot, winIdx, pulse) {
@@ -131,8 +172,8 @@
       ctx.stroke(); ctx.shadowBlur = 0;
     }
 
-    ctx.beginPath(); ctx.arc(0, 0, R, 0, 2 * Math.PI);
-    ctx.lineWidth = 5; ctx.strokeStyle = "rgba(255,209,92,.9)"; ctx.stroke();
+    ctx.rotate(-rot + Math.PI / 2 + seg / 2);
+    hardware(ctx, rot);
     ctx.restore();
   }
 
@@ -140,7 +181,10 @@
   const weights = [2, 14, 12, 4, 15, 10, 7, 14, 8, 7];
   function pick() {
     const t = weights.reduce((a, b) => a + b, 0);
-    let r = Math.random() * t;
+    const word = new Uint32Array(1);
+    const range = 2 ** 32, limit = range - (range % t);
+    do { crypto.getRandomValues(word); } while (word[0] >= limit);
+    let r = word[0] % t;
     for (let i = 0; i < N; i++) if ((r -= weights[i]) < 0) return i;
     return 0;
   }
@@ -149,7 +193,13 @@
   const result = document.getElementById("spinResult");
   let currentRot = 0, spinning = false;
   let winHold = -1, winT0 = 0;       // post-spin flashing winner
-  const easeOutQuint = (t) => 1 - Math.pow(1 - t, 5);
+  // A short push followed by a free coast and a gentle mechanical stop.
+  function spinTravel(t) {
+    const push = .115;
+    const scale = push / 2 + (1 - push) / 3;
+    if (t < push) return t * t / (2 * push * scale);
+    return 1 - (1 - push) / (3 * scale) * Math.pow((1 - t) / (1 - push), 3);
+  }
 
   function spin() {
     if (spinning) return;
@@ -168,7 +218,7 @@
     let delta = aligned - (start % (2 * Math.PI));
     delta = ((delta % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
     const end = start + extra + delta;
-    const dur = 5600, t0 = performance.now();
+    const dur = reduce ? 240 : 5600, t0 = performance.now();
 
     // Settle exactly once, no matter who gets here first.
     let settled = false;
@@ -178,8 +228,9 @@
     };
 
     (function frame(now) {
+      if (settled) return;
       const p = Math.min((now - t0) / dur, 1);
-      currentRot = start + (end - start) * easeOutQuint(p);
+      currentRot = reduce ? end : start + (end - start) * spinTravel(p);
       draw(currentRot, -1);
       if (p < 1) requestAnimationFrame(frame);
       else settle();
@@ -263,8 +314,11 @@
      This is the live "hero clip" effect (gold wheel turning, lights &
      jackpot flashes, looping) rendered in-canvas — no video, no credits. */
   const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function idle() {
-    if (!reduce && !spinning) {
+  let lastIdle = 0;
+  function idle(now) {
+    const dt = Math.min(50, Math.max(0, now - lastIdle));
+    lastIdle = now;
+    if (!reduce && !spinning && !document.hidden && host.getBoundingClientRect().bottom > 0) {
       if (winHold >= 0) {
         const el = performance.now() - winT0;
         const pulse = 0.5 + 0.5 * Math.sin(el / 1000 * Math.PI * 6);
@@ -272,7 +326,7 @@
         if (box) box.classList.toggle("flash", pulse > 0.62);
         if (el > 2600) { winHold = -1; if (box) box.classList.remove("flash"); }
       } else {
-        currentRot += 0.004; draw(currentRot, -1);
+        currentRot += dt * .00024; draw(currentRot, -1);
       }
     }
     requestAnimationFrame(idle);

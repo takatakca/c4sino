@@ -107,3 +107,36 @@
  .wardemo-spin{position:relative!important;left:auto;right:auto;bottom:auto;width:calc(100% - 24px);margin:12px}
 }
 .hero-wheel-disc{filter:brightness(1.18) saturate(1.18)}
+
+/* Measure the original phone from its screen, including the playback button.
+   The stage vignette and chips stay behind the phone. */
+.cine-stage {display:grid;place-items:center;padding:30px 8px}
+.cine-stage .cine-phone-wrap {
+  position:relative;inset:auto;z-index:7;transform:none;animation:none;
+  width:min(330px,100%);min-width:0;
+}
+.cine-stage .cine-phone {width:100%;transform:none;box-sizing:border-box;border-radius:32px}
+.cine-stage .wardemo-screen.v4-real-war {
+  border-radius:18px;aspect-ratio:auto;overflow:hidden;padding:6px 0!important;
+}
+.cine-stage .v4-war-video {
+  display:block;position:static;width:100%;height:auto;aspect-ratio:9/16;object-fit:contain
+}
+.cine-stage .wardemo-spin {
+  display:block;position:relative;inset:auto;width:calc(100% - 24px);margin:10px auto 2px;
+  min-height:44px;height:auto;line-height:1.25;font-size:1rem;letter-spacing:.02em;padding:12px 6px;
+  animation:none;
+}
+/* Once past the game catalogue, release its two sticky filter rows so that
+   the phone and streamer cards can use the full space between both bars. */
+.reading-showcase:not(.in-game) :is(#catRail, #filters) {position:relative;top:auto}
+body #streamersSection {scroll-margin-top:7rem}
+.cine-stage .cine-phone-wrap {
+  width:min(330px,100%,max(174px,calc((100svh - 292px) * .5625 + 22px)));
+}
+.cine-stage .cine-phone {scroll-margin-top:32px}
+@media (max-height: 600px) {
+  .reading-showcase:not(.in-game) .mast {position:relative}
+  .cine-stage .cine-phone-wrap {width:min(300px,100%,max(174px,calc((100svh - 208px) * .5625 + 22px)))}
+  .cine-stage .cine-phone {scroll-margin:0 0 75px}
+}

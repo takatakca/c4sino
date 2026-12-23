@@ -1,0 +1,229 @@
+/* The brass casing, lights and lens stay still. The enamel drum turns
+   underneath. Its twelve brass pins drive one pawl impulse per sector. */
+.hero-wheel-stage {
+  --tick: 2s;
+  --gold: conic-gradient(from 15deg,
+    #a4500b, #fff1aa 8%, #c47e20 14%, #713405 20%, #edb552 26%,
+    #fffbd7 30%, #a6470a 39%, #d88917 45%, #ffde7a 54%, #6e2e08 63%,
+    #ffdd78 72%, #fff6bc 81%, #a45709 85%, #ffc966 92%, #a4500b);
+  --pin: #fffde1 0 .65%, #ffcd57 1.5%, #b57115 2%, #4d230a 2.5%, transparent 3.1%;
+  --stud: #fffadc 0 .55%, #fcd571 1%, #a55b08 1.6%, transparent 2%;
+  transform: rotateY(-12deg) rotateX(6deg);
+  transform-style: flat;
+  isolation: isolate;
+  filter: drop-shadow(1px 8px 6px #03010bbd);
+}
+.hero-wheel-stage::before,
+.hero-wheel-stage::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  border-radius: 50%;
+}
+.hero-wheel-stage::before {
+  inset: 2px;
+  background:
+    radial-gradient(circle closest-side,
+      #0e0511 0 80%, #452004 81%, #ffda82 82%, #9a5b16 83%,
+      #482107 84%, #55270a99 90%, #472406 92%, #fff2b4 93%,
+      transparent 94% 98%, #f1bc5e 99%, #83440d 100%),
+    repeating-conic-gradient(#fdf0b74d 0deg 1deg, #6c31085e 1deg 2deg, transparent 2deg 3deg),
+    var(--gold);
+  box-shadow: inset 1px 2px 1px #fff9ce, inset -1px -2px 1px #74350a,
+    -1px 2px 0 #5d2508, -2px 3px 0 #f4b655, -3px 5px 0 #772f06,
+    0 0 20px #ff9b2b44;
+}
+.hero-wheel-stage::after {
+  inset: 12px;
+  height: auto;
+  z-index: 1;
+  animation: none;
+  background:
+    radial-gradient(ellipse 90% 56% at 37% -8%, #fff8da91, #fff0b914 94%, transparent 96%),
+    linear-gradient(120deg, transparent 10%, #fffbe212 31%, transparent 36% 64%, #fffbe217 72%, transparent 77%),
+    radial-gradient(circle closest-side, transparent 65%, #1c03192b 86%, #18061573 99%);
+  box-shadow: inset 0 2px 3px #311300e0, inset 0 -1px 1px #fff8bfcc;
+}
+.hero-wheel-disc {
+  border: 0;
+  outline: none;
+  filter: none;
+  box-shadow: none;
+  animation: hero-wheel-spin calc(12 * var(--tick)) linear infinite;
+  background:
+    radial-gradient(circle closest-side, #14051c 4%, transparent 53%,
+      #fff7bf40 70%, transparent 82%, #29001ca8 95%, #1e0a00 100%),
+    repeating-conic-gradient(from 15deg, #ffeb9b 0deg .9deg, #693200 1.2deg 2deg,
+      #26031c47 2.3deg, transparent 5deg 24deg, #fffad32e 29deg, #eda538 29.7deg 30deg),
+    conic-gradient(from -15deg, #e70e42 30deg, #3b218c 30deg 60deg,
+      #e9900e 60deg 90deg, #153dbe 90deg 120deg, #cc1243 120deg 150deg,
+      #008f79 150deg 180deg, #e9900e 180deg 210deg, #8b168d 210deg 240deg,
+      #0854c6 240deg 270deg, #d91641 270deg 300deg, #078e76 300deg 330deg,
+      #491a96 330deg);
+}
+.hero-wheel-disc::before {
+  background:
+    radial-gradient(circle at 60.6% 10.4%, var(--pin)),
+    radial-gradient(circle at 79% 21%, var(--pin)),
+    radial-gradient(circle at 89.6% 39.4%, var(--pin)),
+    radial-gradient(circle at 89.6% 60.6%, var(--pin)),
+    radial-gradient(circle at 79% 79%, var(--pin)),
+    radial-gradient(circle at 60.6% 89.6%, var(--pin)),
+    radial-gradient(circle at 39.4% 89.6%, var(--pin)),
+    radial-gradient(circle at 21% 79%, var(--pin)),
+    radial-gradient(circle at 10.4% 60.6%, var(--pin)),
+    radial-gradient(circle at 10.4% 39.4%, var(--pin)),
+    radial-gradient(circle at 21% 21%, var(--pin)),
+    radial-gradient(circle at 39.4% 10.4%, var(--pin)),
+    radial-gradient(circle closest-side, transparent 79%, #683308 81%, #ffdc6a 82%, #8a4002 84%, transparent 85%);
+}
+.hero-wheel-disc::after {
+  inset: 0;
+  mask: none;
+  opacity: 1;
+  background:
+    radial-gradient(circle at 50% 19%, var(--stud)),
+    radial-gradient(circle at 65.5% 23.2%, var(--stud)),
+    radial-gradient(circle at 76.8% 34.5%, var(--stud)),
+    radial-gradient(circle at 81% 50%, var(--stud)),
+    radial-gradient(circle at 76.8% 65.5%, var(--stud)),
+    radial-gradient(circle at 65.5% 76.8%, var(--stud)),
+    radial-gradient(circle at 50% 81%, var(--stud)),
+    radial-gradient(circle at 34.5% 76.8%, var(--stud)),
+    radial-gradient(circle at 23.2% 65.5%, var(--stud)),
+    radial-gradient(circle at 19% 50%, var(--stud)),
+    radial-gradient(circle at 23.2% 34.5%, var(--stud)),
+    radial-gradient(circle at 34.5% 23.2%, var(--stud));
+}
+.hero-wheel-ring {
+  inset: 27%;
+  border: 1px solid #fff1ad;
+  background: var(--gold);
+  box-shadow: 0 0 0 1px #5d270a, 0 0 5px 2px #23051cb3, inset 0 0 0 2px #5e2a0b;
+}
+.hero-wheel-hub {
+  width: 36%;
+  height: 36%;
+  border: 1px solid #ffea88;
+  background: radial-gradient(circle at 40% 18%, #70295b, #2e103d 44%, #120825 77%);
+  color: #ffdd7e;
+  font-size: calc(var(--ws) * .19);
+  letter-spacing: -.035em;
+  text-shadow: 0 1px 0 #762902, 0 2px 1px #1f0206;
+  box-shadow: inset 0 2px 2px #ffffff54, inset 0 -2px 2px #010209b3, 0 2px 3px #260700b3;
+  animation: c4-hub calc(12 * var(--tick)) linear infinite;
+}
+@keyframes c4-hub {
+  to { transform: translate(-50%,-50%) rotate(-360deg); }
+}
+.hero-wheel-bulbs { z-index: 2; }
+.hero-wheel .hero-wheel-bulbs i {
+  width: 7%;
+  height: 7%;
+  margin: -3.5%;
+  transform: rotate(var(--a)) translateY(calc((var(--ws) + 1px) / -2));
+  background: radial-gradient(circle at 47% 40%, #fff 0 22%, #ffec98 38%, #ec9127 61%, #532208 72%);
+  box-shadow: 0 0 1px 1px #5b2308, 0 0 6px 1px #ffcb5594;
+  animation: c4-lamp 3s ease-in-out infinite;
+  animation-delay: calc(var(--i) * .25s - 3s);
+}
+@keyframes c4-lamp {
+  0%, 100% { box-shadow: 0 0 2px 1px #fff7b9, 0 0 11px 3px #ffbb3c; }
+  22%, 78% { box-shadow: 0 0 1px 1px #5b2308, 0 0 4px #ffcb5580; }
+}
+.hero-wheel-pointer {
+  --profile: polygon(0 12%, 16% 0, 84% 0, 100% 12%, 96% 44%, 50% 100%, 4% 44%);
+  top: -2%;
+  width: 17%;
+  height: 22%;
+  border: 0;
+  transform: translateX(-50%);
+  transform-origin: 50% 23%;
+  filter: drop-shadow(0 3px 2px #20051dd6);
+  animation: c4-pawl var(--tick) ease-in-out infinite;
+}
+.hero-wheel-pointer::before,.hero-wheel-pointer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: var(--profile);
+  background: linear-gradient(120deg, #fffbd0 8%, #bb690d 35%, #ffffe5 59%, #df8e20 90%);
+}
+.hero-wheel-pointer::after {
+  inset: 6% 9% 11%;
+  background:
+    radial-gradient(circle at 50% 21%, #fffeda 5%, #f4b34a 10%, #883209 14%, transparent 17%),
+    linear-gradient(90deg, #ae001d, #ff3749 46%, #ab0929 51%, #60001d);
+}
+@keyframes c4-pawl {
+  0%, 45%, 65%, 100% { transform: translateX(-50%); }
+  51% { transform: translateX(-50%) rotate(-14deg); }
+  55% { transform: translateX(-50%) rotate(4deg); }
+  60% { transform: translateX(-50%) rotate(-2deg); }
+}
+.hero-wheel-cta { white-space: nowrap; }
+/* Leave enough room for four fully visible counters on narrow desktops.
+   Only the wheel link changes its arrangement. */
+@media (min-width: 981px) and (max-width: 1240px) {
+  .hero-wheel { --ws: 104px; gap: 8px; padding-inline: 10px; }
+  .hero-wheel-copy { max-width: 98px; }
+  .hero-wheel-title { white-space: normal; font-size: 18px; }
+  .hero-wheel-sub { white-space: normal; }
+}
+@media (min-width: 981px) and (max-width: 1110px) {
+  .hero-wheel { --ws: 86px; flex-direction: column; gap: 3px; padding: 5px 8px; }
+  .hero-wheel-copy { max-width: 144px; grid-template-columns: 1fr auto; align-items: center; gap: 6px; }
+  .hero-wheel-title { font-size: 15px; }
+  .hero-wheel-sub { display: none; }
+  .hero-wheel-cta { margin: 0; padding: 7px 9px; font-size: 12px; }
+}
+@media (max-width: 460px) {
+  .hero-wheel { --ws: clamp(60px, calc(100vw - 298px), 96px) !important; padding: 9px 8px; gap: 6px; }
+  .hero-wheel-cta { padding: 7px 10px; }
+}
+@media (max-width: 354px) {
+  .hero-wheel { --ws: 54px !important; padding: 9px 3px; gap: 3px; }
+  .hero-wheel-title { font-size: 14px !important; }
+  .hero-wheel-cta { font-size: 11.5px; padding: 7px 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-wheel-disc, .hero-wheel-hub, .hero-wheel-pointer, .hero-wheel .hero-wheel-bulbs i { animation: none; }
+  .hero-wheel:hover .hero-wheel-stage { transform: rotateY(-12deg) rotateX(6deg); }
+}
+
+/* Let translated Aurora controls and the animated marquee each own a row.
+   The marquee now reserves its actual height, even when the pots wrap. */
+#lobby .hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  align-items: stretch;
+}
+.hero .feature {
+  margin: 0;
+  max-width: none;
+  padding: 26px 5% 18px 10%;
+}
+.hero #heroJackpot {
+  position: relative;
+  inset: auto;
+  margin: 0 4% 18px;
+}
+.hero .featureActions > * {
+  min-width: 0;
+  height: auto;
+  min-height: 46px;
+  padding-block: 7px;
+  text-align: center;
+  justify-content: center;
+  line-height: 1.2;
+}
+@media (max-width: 620px) {
+  .hero .feature { padding: 18px 5% 14px; }
+  .hero .feature h1 { margin: 8px 0; font-size: clamp(35px, 10vw, 43px); max-width: none; }
+  .hero .feature em { display: inline; }
+  .hero .feature p { max-width: 230px; }
+  .hero .featureActions { margin-top: 12px; }
+  .hero .featureActions > * { min-height: 44px; padding-inline: 9px; }
+  .hero #heroJackpot { margin: 0 8px 10px; }
+}
