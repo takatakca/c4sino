@@ -1,0 +1,33 @@
+/* C4SINO streamer dashboard v6 — Matt 2026-12-23, left to right */
+.streamer-cards{display:block}
+.streamer-dashboard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:start}
+.dash-col{position:relative;background:linear-gradient(165deg,#1b1030,#0d0a1c 70%);border:1px solid #ffffff2a;border-radius:20px;padding:20px;box-shadow:0 18px 44px #0008;min-width:0}
+.dash-num{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#ffd23f,#ff8a00);color:#1a1000;font-weight:900;font-size:17px}
+.dash-col h3{font-size:23px;line-height:1.15;margin:12px 0 8px;color:#fff}
+.dash-sub{color:#d8d2f2;font-size:15px;line-height:1.45;margin:0 0 16px}
+.dash-form{display:grid;gap:12px}
+.dash-field{display:grid;gap:6px;color:#fff;font-weight:700;font-size:14px}
+.dash-field input,.dash-field select{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid #ffffff3a;background:#ffffff12;color:#fff;font-size:16px}
+.dash-field select option{color:#111}
+.dash-subscribe{width:100%;padding:14px;font-size:17px}
+.dash-msg{color:#8dffb0;font-weight:700;min-height:20px;margin:0;overflow-wrap:anywhere}
+.dash-fine{color:#b9b2d9;font-size:13px;line-height:1.45}
+.dash-benefits{margin:0 0 16px;padding-left:20px;color:#efeaff;display:grid;gap:10px;font-size:15px;line-height:1.4}
+.dash-col .content-boxes{border:0;box-shadow:none;background:transparent;padding:0}
+.dash-col .content-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dash-msgs{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
+.dash-msgs li{background:#ffffff10;border:1px solid #ffffff22;border-radius:12px;padding:10px 12px;color:#fff;overflow-wrap:anywhere}
+.dash-empty{color:#d8d2f2!important}
+/* Header signup never cut on mobile; floaters clear of content/nav */
+.mast .bar{flex-wrap:wrap}
+.mast .guest-actions{flex:0 1 auto;min-width:0}
+.mast .guest-actions button{white-space:normal;max-width:46vw}
+#floaters{bottom:150px}
+@media(max-width:1180px){.streamer-dashboard{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+ .streamer-dashboard{grid-template-columns:minmax(0,1fr)}
+ .dash-col h3{font-size:21px}
+ .mast .guest-actions{order:5;width:100%;justify-content:flex-end}
+ .mast .guest-actions button{max-width:48%;font-size:12px;padding:0 10px}
+ #floaters{bottom:158px;right:10px;transform:scale(.88);transform-origin:bottom right}
+}
