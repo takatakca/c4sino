@@ -164,8 +164,7 @@
         'Rueda bonus — gira por créditos virtuales'));
       const stage = el('span', 'hero-wheel-stage'); stage.setAttribute('aria-hidden', 'true');
       const disc = el('span', 'hero-wheel-disc hero-wheel-photo');
-      const wimg = el('img'); wimg.src = 'art/wheel-real.jpg'; wimg.alt = ''; wimg.loading = 'lazy';
-      disc.append(wimg);
+      /* vraie photo roulette (Wikimedia CC) en fond CSS, pas de disc AI */
       const ring = el('span', 'hero-wheel-bulbs');
       for (let i = 0; i < 12; i++) {
         const b = el('i'); b.style.setProperty('--i', i);
