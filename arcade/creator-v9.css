@@ -84,3 +84,13 @@ body.reading-streamer #floaters:not(:focus-within){visibility:hidden;opacity:0;p
 .hero-wheel-ball-orbit{inset:1%}
 .hero-wheel-ball-orbit::before{width:12%;height:12%;margin:-6% 0 0 -6%;background:radial-gradient(circle at 32% 28%,#fff 0 22%,#ffffff 40%,#c9c9d4 68%,#55556a 100%);box-shadow:0 3px 8px #000d,0 0 10px #fff8}
 @media(max-width:640px){.hero-wheel{--ws:118px!important}}
+
+/* Mobile A-Z zero overlap (Matt video 01:38) */
+section[id],#streamersSection,#heroJackpot,#bigFooter{scroll-margin-top:150px}
+@media(max-width:760px){
+ #catRail,#filters{position:static!important}
+ .mast{position:sticky;top:0}
+ #floaters{display:none!important}
+ body{padding-bottom:86px}
+ .section-head h2,.sec-title{position:static!important}
+}

@@ -919,7 +919,7 @@
     watchSections.disconnect();
     reading.clear();
     document.body.classList.remove('reading-streamer', 'reading-showcase');
-    $('lobbySections').replaceChildren(loopCarousel(), community(), streamerBoxes(), appSection(), faq(), service());
+    $('lobbySections').replaceChildren(community(), loopCarousel(), streamerBoxes(), appSection(), faq(), service());
     for (const id of ['streamerBar', 'communitySection', 'streamerBoxes', 'appSection', 'heroJackpot', 'bigFooter']) {
       const node = $(id);
       if (node) watchSections.observe(node);
