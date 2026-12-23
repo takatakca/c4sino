@@ -98,3 +98,12 @@
  .content-thumb{height:118px}
  .content-grid{grid-template-columns:1fr 1fr}
 }
+/* v5.1 lisibilite mobile: roue plus grande claire, telephone droit plein */
+@media(max-width:760px){
+ .hero-wheel{--ws:96px!important;gap:10px}
+ .hero-wheel-disc{filter:brightness(1.28) saturate(1.25)}
+ .cine-phone{transform:none!important;width:min(318px,90vw)}
+ .cine-phone-wrap{animation:none!important}
+ .wardemo-spin{position:relative!important;left:auto;right:auto;bottom:auto;width:calc(100% - 24px);margin:12px}
+}
+.hero-wheel-disc{filter:brightness(1.18) saturate(1.18)}
