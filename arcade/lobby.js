@@ -488,7 +488,7 @@
     /* Card 1 — hero streamer card (art + real feature chips, no LIVE claim) */
     const hero = el('article', 'streamer-card streamer-hero');
     const heroImg = el('img', 'card-art');
-    heroImg.src = 'art/collection1.webp'; heroImg.alt = ''; heroImg.loading = 'lazy';
+    heroImg.src = 'art/war.webp'; heroImg.alt = ''; heroImg.loading = 'lazy';
     heroImg.setAttribute('aria-hidden', 'true');
     const heroBody = el('div', 'streamer-hero-body');
     const play = el('button', 'streamer-play');
@@ -691,8 +691,8 @@
     const phone = el('div', 'cine-phone');
     const screen = el('div', 'wardemo-screen v4-real-war'); screen.setAttribute('aria-hidden', 'true');
     const warVid = el('video', 'v4-war-video');
-    warVid.src = '../assets/video/slot-phone.mp4';
-    warVid.poster = '../assets/video/slot-phone.jpg';
+    warVid.src = 'https://c4sino.ca/assets/video/slot-phone.mp4'; /* vrai video WAR facade Matt, jamais substitut */
+    warVid.poster = 'https://c4sino.ca/assets/video/slot-phone.jpg';
     warVid.muted = true; warVid.defaultMuted = true; warVid.autoplay = true; warVid.loop = true;
     warVid.addEventListener('canplay', () => { warVid.play().catch(() => {}); });
     warVid.playsInline = true; warVid.preload = 'metadata';
