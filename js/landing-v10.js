@@ -173,7 +173,7 @@
     const email = pop.querySelector('input').value.trim();
     try { localStorage.setItem('c4.notifyEmail', email); } catch { /* ignore */ }
     pop.querySelector('form').innerHTML = '<span class="done">' + T[lang()].done + '</span>';
-    setTimeout(close, 2200);
+    setTimeout(() => { close(); location.href = 'arcade/'; }, 900); /* v12 Matt: subscription -> GAME page */
   });
   setTimeout(() => { if (!document.querySelector('.modal.open')) pop.classList.add('open'); }, 1400);
 })();
