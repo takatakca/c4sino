@@ -1,0 +1,31 @@
+/* C4SINO v8 — creator/affiliate propre style Bet99 (Matt 2026-12-23 01:03) */
+.streamer-cards{background:#f4f7f4;border-radius:24px;padding:10px}
+.streamer-v7{background:linear-gradient(180deg,#fff,#eef6ee)!important;color:#101510;border:1px solid #d8e6d8}
+.v7-left h3{color:#0b0f0b;font-size:30px;line-height:1.12;letter-spacing:-.01em}
+.v7-left p{color:#334033}
+.v7-form{flex-wrap:wrap}
+.v8-profile{flex:1 1 100%;padding:13px 14px;border-radius:12px;border:2px solid #0a8a3c;background:#fff;color:#101510;font-weight:700;font-size:15px}
+.v7-form input{background:#fff!important;color:#101510!important;border:2px solid #c9d8c9!important}
+.v7-form .primary{background:#0a8a3c!important;color:#fff!important;border-radius:999px;font-weight:900}
+.v7-msg{color:#0a6e30!important;font-weight:700;word-break:break-all}
+.v7-fine{color:#5a6b5a!important}
+.streamer-cta{background:#101510!important;color:#fff!important;border-radius:999px}
+.v8-info{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px;color:#101510}
+.v8-why,.v8-how{background:#fff;border:1px solid #d8e6d8;border-radius:20px;padding:26px}
+.v8-how{background:linear-gradient(160deg,#0a8a3c,#065c28);color:#fff;border:0}
+.v8-info h3{font-size:24px;line-height:1.15;margin:0 0 16px;letter-spacing:-.01em}
+.v8-checks{list-style:none;margin:0;padding:0;display:grid;gap:11px}
+.v8-checks li{position:relative;padding-left:26px;font-size:15px;line-height:1.45;color:#263326}
+.v8-checks li:before{content:"›";position:absolute;left:4px;top:-3px;color:#0a8a3c;font-size:22px;font-weight:900}
+.v8-steps{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.v8-steps li{padding-left:34px;position:relative}
+.v8-steps li:before{content:"✓";position:absolute;left:0;top:0;width:24px;height:24px;border:2px solid #fff;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:900}
+.v8-steps strong{letter-spacing:.04em}
+.v8-steps p{margin:4px 0 0;color:#e6f5ea;font-size:14px;line-height:1.5}
+.v8-profiles{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.v8-profile-card{background:#101510;color:#fff;border-radius:20px;padding:24px;border-top:6px solid #0a8a3c}
+.v8-profile-icon{font-size:30px}
+.v8-profile-card h4{font-size:20px;margin:10px 0 8px}
+.v8-profile-card p{color:#d7e2d7;font-size:14px;line-height:1.55;margin:0}
+.v8-fine{grid-column:1/-1;text-align:center;color:#5a6b5a;font-size:13px;margin:0}
+@media(max-width:760px){.v8-info{grid-template-columns:1fr}.v8-profiles{grid-template-columns:1fr}.v7-left h3{font-size:25px}.v8-why,.v8-how{padding:20px}}
