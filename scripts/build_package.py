@@ -33,12 +33,12 @@ FILES = [
     "es/index.html", "es/privacy.html",
     "css/safety.css", "css/styles.css",
     "js/i18n.js", "js/main.js", "js/wheel.js", "js/celebrate.js",
-    "js/config.js", "js/signup.js",
+    "js/config.js", "js/signup.js", "js/landing-v10.js",
     "assets/apple-touch-icon.png", "assets/favicon-32.png",
     "assets/favicon-64.png", "assets/favicon.ico", "assets/logo-mark.png",
 ]
 FORBIDDEN_PREFIXES = ("assets/games", "assets/winners", "assets/video", "supabase", "arcade/")
-ALLOWED_SCRIPTS = {"js/i18n.js", "js/main.js", "js/wheel.js", "js/celebrate.js", "js/config.js", "js/signup.js"}
+ALLOWED_SCRIPTS = {"js/i18n.js", "js/main.js", "js/wheel.js", "js/celebrate.js", "js/config.js", "js/signup.js", "js/landing-v10.js"}
 
 
 def fail(msg):
@@ -47,6 +47,9 @@ def fail(msg):
 
 
 def build():
+    landing = open(os.path.join(ROOT, "js/landing-v10.js"), encoding="utf-8").read()
+    if any(marker in landing.lower() for marker in ("<form", "c4.notifyemail", "type=\"email\"")):
+        fail("landing script reintroduces email capture")
     missing = [f for f in FILES if not os.path.isfile(os.path.join(ROOT, f))]
     if missing:
         fail(f"missing source files: {missing}")
