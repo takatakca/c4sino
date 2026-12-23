@@ -163,8 +163,9 @@
         'Roue bonus — tourne pour des crédits virtuels',
         'Rueda bonus — gira por créditos virtuales'));
       const stage = el('span', 'hero-wheel-stage'); stage.setAttribute('aria-hidden', 'true');
-      const disc = el('span', 'hero-wheel-disc');
-      disc.append(el('span', 'hero-wheel-ring'), el('span', 'hero-wheel-hub', 'C4'));
+      const disc = el('span', 'hero-wheel-disc hero-wheel-photo');
+      const wimg = el('img'); wimg.src = 'art/wheel-real.jpg'; wimg.alt = ''; wimg.loading = 'lazy';
+      disc.append(wimg);
       const ring = el('span', 'hero-wheel-bulbs');
       for (let i = 0; i < 12; i++) {
         const b = el('i'); b.style.setProperty('--i', i);
@@ -513,94 +514,61 @@
     /* Streamer dashboard v6 (Matt 2026-12-23): left to right, convince
        streamers/influencers to subscribe and stay. Honest local signup +
        creator board, short-video wall, no fake viewers/gains/LIVE. */
-    const dash = el('div', 'streamer-dashboard');
-    const col = (n, title, sub) => {
-      const c = el('article', 'dash-col');
-      c.append(el('span', 'dash-num', String(n)), el('h3', '', title), el('p', 'dash-sub', sub));
-      return c;
-    };
-    /* 1 — Subscribe */
-    const c1 = col(1, pick('Subscribe as a creator','Inscris-toi comme créateur','Suscríbete como creador'),
-      pick('One page for streamers and influencers. Sign up, keep your audience here, grow with C4SINO.',
-           'Une page pour streamers et influenceurs. Inscris-toi, garde ton audience ici, grandis avec C4SINO.',
-           'Una página para streamers e influencers. Suscríbete, mantén tu audiencia aquí, crece con C4SINO.'));
-    const form = el('form', 'dash-form');
-    const mkInput = (label, ph) => { const l = el('label', 'dash-field', label);
-      const i = el('input'); i.placeholder = ph; i.required = true; i.maxLength = 60; l.append(i); return [l, i]; };
-    const [nameL, nameI] = mkInput(pick('Creator name','Nom du créateur','Nombre del creador'), 'Ex. AlexPlayz');
-    const [handleL, handleI] = mkInput(pick('Handle / page','Pseudo / page','Usuario / página'), '@tonpseudo');
-    const platL = el('label', 'dash-field', pick('Main platform','Plateforme principale','Plataforma principal'));
-    const plat = el('select');
-    ['Instagram','Facebook','TikTok','Twitch','YouTube','Kick'].forEach(x => { const o = el('option','',x); o.value = x; plat.append(o); });
-    platL.append(plat);
-    const subBtn = el('button', 'action primary dash-subscribe', pick('Subscribe','Je m’inscris','Suscribirme'));
-    subBtn.type = 'submit';
-    const subMsg = el('p', 'dash-msg'); subMsg.setAttribute('role','status');
+    /* Streamer v7 compact (Matt 2026-12-23 00:27): phone + cards small->big,
+       placeholder YouTube/TikTok links clearly temporary, simple subscribe. */
+    const dash = el('div', 'streamer-v7');
+    const left = el('div', 'v7-left');
+    left.append(el('h3', '', pick('Streamers on C4SINO','Streamers sur C4SINO','Streamers en C4SINO')),
+      el('p', '', pick('Watch creators play, then subscribe and post your own clips here.',
+        'Regarde les créateurs jouer, puis inscris-toi et publie tes clips ici.',
+        'Mira a los creadores jugar, luego suscríbete y publica tus clips aquí.')));
+    const form = el('form', 'v7-form');
+    const handle = el('input'); handle.required = true; handle.maxLength = 60;
+    handle.placeholder = pick('Your @handle (YouTube / TikTok)','Ton @pseudo (YouTube / TikTok)','Tu @usuario (YouTube / TikTok)');
+    handle.setAttribute('aria-label', handle.placeholder);
+    const subBtn = el('button', 'action primary', pick('Subscribe','Je m’inscris','Suscribirme')); subBtn.type = 'submit';
+    const subMsg = el('p', 'v7-msg'); subMsg.setAttribute('role','status');
     const saved = () => { try { return JSON.parse(localStorage.getItem('c4free.streamerSignup') || 'null'); } catch { return null; } };
-    const showSaved = () => { const v = saved(); if (v) subMsg.textContent = pick(
-      'Subscribed: ','Inscrit : ','Suscrito: ') + v.name + ' · ' + v.platform + ' · ' + v.handle; };
-    form.append(nameL, handleL, platL, subBtn, subMsg);
-    form.onsubmit = e => { e.preventDefault();
-      localStorage.setItem('c4free.streamerSignup', JSON.stringify(
-        {name:nameI.value.trim(), handle:handleI.value.trim(), platform:plat.value, at:Date.now()}));
-      showSaved(); };
+    const showSaved = () => { const v = saved(); if (v) subMsg.textContent = pick('Subscribed: ','Inscrit : ','Suscrito: ') + (v.handle || v.name || ''); };
+    form.append(handle, subBtn); form.onsubmit = e => { e.preventDefault();
+      localStorage.setItem('c4free.streamerSignup', JSON.stringify({handle:handle.value.trim(), at:Date.now()})); showSaved(); };
     showSaved();
-    c1.append(form, el('p','dash-fine', pick(
-      'Free. Virtual credits only, no cash value. Your signup is saved on this device in this preview.',
-      'Gratuit. Crédits virtuels seulement, aucune valeur monétaire. Inscription sauvegardée sur cet appareil dans cette preview.',
-      'Gratis. Solo créditos virtuales, sin valor monetario. Tu suscripción se guarda en este dispositivo en esta vista previa.')));
-    /* 2 — Why stay */
-    const c2 = col(2, pick('Why creators stay','Pourquoi les créateurs restent','Por qué se quedan los creadores'),
-      pick('Everything in one dashboard, so your content and your people stay together.',
-           'Tout dans un seul dashboard, pour que ton contenu et ton monde restent ensemble.',
-           'Todo en un solo panel, para que tu contenido y tu gente sigan juntos.'));
-    const benefits = el('ul', 'dash-benefits');
-    [pick('65 free games to stream, guest mode, no download','65 jeux gratuits à streamer, mode invité, aucun téléchargement','65 juegos gratis para transmitir, modo invitado, sin descarga'),
-     pick('Streamer Mode: hidden balance and cards, silent notifications','Mode Streamer : solde et cartes cachés, notifications coupées','Modo Streamer: saldo y cartas ocultos, notificaciones silenciadas'),
-     pick('5% virtual-credit cashback on your wagers','Cashback 5 % en crédits virtuels sur tes mises','Cashback 5 % en créditos virtuales sobre tus apuestas'),
-     pick('Missions and bonus wheel, verified by real play','Missions et roue bonus, vérifiées par le jeu réel','Misiones y rueda bonus, verificadas por juego real'),
-     pick('Your short videos live on the streamer wall','Tes vidéos courtes vivent sur le mur des streamers','Tus videos cortos viven en el muro de streamers')
-    ].forEach(t => benefits.append(el('li','',t)));
-    const toggle = el('button', 'action primary streamer-cta', streamLabel());
+    const toggle = el('button', 'action streamer-cta', streamLabel());
     toggle.onclick = () => setStreamer(!S.on);
-    c2.append(benefits, toggle);
-    /* 3 — Short videos IG/FB */
-    const c3 = col(3, pick('Short videos','Vidéos courtes','Videos cortos'),
-      pick('Instagram and Facebook clips, right on C4SINO. Post your best rounds where players already are.',
-           'Clips Instagram et Facebook, directement sur C4SINO. Publie tes meilleures manches là où les joueurs sont déjà.',
-           'Clips de Instagram y Facebook, directo en C4SINO. Publica tus mejores rondas donde ya están los jugadores.'));
-    c3.append(contentBoxes());
-    /* 4 — Community talk */
-    const c4 = col(4, pick('Creators together','Créateurs ensemble','Creadores juntos'),
-      pick('Streamers and influencers in one place, talking to each other.',
-           'Streamers et influenceurs au même endroit, qui se parlent entre eux.',
-           'Streamers e influencers en un solo lugar, hablando entre ellos.'));
-    const board = el('div', 'dash-board');
-    const msgs = el('ul', 'dash-msgs');
-    const loadMsgs = () => { try { return JSON.parse(localStorage.getItem('c4free.creatorBoard') || '[]'); } catch { return []; } };
-    const renderMsgs = () => { msgs.replaceChildren();
-      const list = loadMsgs();
-      if (!list.length) msgs.append(el('li','dash-empty', pick(
-        'Be the first creator to say hello.','Sois le premier créateur à dire bonjour.','Sé el primer creador en saludar.')));
-      list.slice(-8).forEach(m => msgs.append(el('li','', m.name + ' — ' + m.text))); };
-    const msgForm = el('form', 'dash-form');
-    const [msgL, msgI] = mkInput(pick('Message to creators','Message aux créateurs','Mensaje a los creadores'),
-      pick('Say hello…','Dis bonjour…','Saluda…'));
-    const postBtn = el('button', 'action primary', pick('Post','Publier','Publicar')); postBtn.type = 'submit';
-    msgForm.append(msgL, postBtn);
-    msgForm.onsubmit = e => { e.preventDefault();
-      const v = saved(); const list = loadMsgs();
-      list.push({name: v ? v.name : pick('Guest creator','Créateur invité','Creador invitado'),
-        text: msgI.value.trim().slice(0,140), at: Date.now()});
-      localStorage.setItem('c4free.creatorBoard', JSON.stringify(list.slice(-50)));
-      msgI.value = ''; renderMsgs(); };
-    renderMsgs();
-    board.append(msgs, msgForm, el('p','dash-fine', pick(
-      'Preview board saved on this device. No fake viewers, no fake LIVE.',
-      'Mur preview sauvegardé sur cet appareil. Aucun faux viewers, aucun faux LIVE.',
-      'Muro de vista previa guardado en este dispositivo. Sin espectadores falsos, sin LIVE falso.')));
-    c4.append(board);
-    dash.append(c1, c2, c3, c4);
+    left.append(form, subMsg, toggle,
+      el('p','v7-fine', pick('Free · virtual credits only · saved on this device for now.',
+        'Gratuit · crédits virtuels seulement · sauvegardé sur cet appareil pour le moment.',
+        'Gratis · solo créditos virtuales · guardado en este dispositivo por ahora.')));
+    /* Phone with streamer clips */
+    const phone = el('div', 'v7-phone'); phone.setAttribute('aria-label', pick('Streamer clips','Clips de streamers','Clips de streamers'));
+    const screen = el('div', 'v7-screen');
+    const clips = [
+      ['WAR','art/war.webp','YouTube'],['Fortune Sakura','art/sakura.webp','TikTok'],
+      ['Golden Stream','art/collection3.webp','YouTube'],['VIP Blackjack','art/collection4.webp','TikTok']];
+    let ci = 0;
+    const cimg = el('img','v7-clip-img'); cimg.alt='';
+    const cname = el('strong','v7-clip-name'); const cplat = el('span','v7-clip-plat');
+    const showClip = () => { const c = clips[ci % clips.length]; cimg.src = c[1]; cname.textContent = c[0]; cplat.textContent = c[2] + ' · ' + pick('example','exemple','ejemplo'); };
+    showClip();
+    const playBtn = el('button','v7-play','▶'); playBtn.type='button';
+    playBtn.setAttribute('aria-label', pick('Next clip','Clip suivant','Clip siguiente'));
+    playBtn.onclick = () => { ci++; showClip(); };
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      setInterval(() => { if (!document.hidden && phone.isConnected) { ci++; showClip(); } }, 4000);
+    screen.append(cimg, el('span','v7-live', pick('CREATORS','CRÉATEURS','CREADORES')), cname, cplat, playBtn);
+    phone.append(screen);
+    /* Cards small -> big, placeholder links */
+    const rail = el('div', 'v7-rail');
+    clips.forEach(([name, img, plat], i) => {
+      const a = el('a', 'v7-card v7-card-' + (i+1));
+      a.href = plat === 'YouTube' ? 'https://www.youtube.com/' : 'https://www.tiktok.com/';
+      a.target = '_blank'; a.rel = 'noopener noreferrer';
+      const im = el('img'); im.src = img; im.alt=''; im.loading='lazy';
+      a.append(im, el('span','v7-card-play','▶'), el('strong','',name),
+        el('small','', plat + ' · ' + pick('placeholder — real channel coming','temporaire — vrai channel à venir','temporal — canal real pronto')));
+      rail.append(a);
+    });
+    dash.append(left, phone, rail);
     cards.append(dash);
     s.append(cards);
 
