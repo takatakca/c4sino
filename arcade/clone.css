@@ -1,0 +1,112 @@
+/* C4SINO clone exact v2 — structure/proportions Betty+PartyCasino+GGPoker, marque C4SINO.
+   Matt 2026-12-22 22:15 : clone, pas inspiration. Aucune chance/RTP en vitrine. */
+:root{--party:#1c0b4d;--party2:#150738;--mauve:#4b4370;--magenta:#e6007e;--gg:#0a0a0a}
+body{background:#070b12}
+/* ---- En-tête Party/Betty : hamburger+logo | pill contour + pill magenta ---- */
+.mast{background:var(--party);border-bottom:0;backdrop-filter:none}
+.bar{height:72px;gap:10px}
+#burger{background:none;border:0;width:40px}
+.brand{font-size:24px;color:#fff}
+.brand b span{color:var(--magenta)}
+.mast nav{display:none}
+.guest-actions{display:flex!important;margin-left:auto;gap:8px}
+.guest-on{height:48px;padding:0 20px;border-radius:14px;background:transparent;border:2px solid #ffffffcc;color:#fff;box-shadow:none;font-size:15px}
+.signup-paused{height:48px;padding:0 20px;border-radius:14px;background:var(--magenta);border:0;color:#fff;font-size:15px}
+.signup-paused:hover{color:#fff;filter:brightness(1.1)}
+.utilities{gap:6px}
+#refill{background:#ffffff14;border:1px solid #ffffff2e;border-radius:999px}
+.safe{display:none}
+/* ---- Tuiles catégories Party : grandes carrées bordées, icône ligne, label dessous ---- */
+#catRail{top:72px;background:var(--party2);border-bottom:0;backdrop-filter:none}
+.cat-inner{gap:8px;padding:10px 12px}
+.cat-tile{min-width:104px;min-height:104px;padding:14px 6px 10px;border:1px solid #ffffff40;border-radius:10px;color:#fff;font-size:14px;font-weight:600;gap:10px;position:relative;background:transparent}
+.cat-tile:hover{background:#ffffff10;color:#fff}
+.cat-icon{width:44px;height:44px;background:none;border:0;color:#fff;border-radius:0}
+.cat-icon svg{width:42px;height:42px}
+.cat-tile.active{background:transparent;border-color:#ffffff40;color:#fff}
+.cat-tile.active .cat-icon{color:#fff;box-shadow:none;border:0}
+.cat-tile.active:after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:4px;background:#fff;border-radius:2px}
+/* ---- Hero Betty pleine largeur ---- */
+main.wrap{width:100%}
+.hero{border-radius:0;min-height:300px;margin:0}
+.feature{padding:28px 5% 96px}
+#heroJackpot{left:0;right:0;bottom:0;border-radius:0;border:0;border-top:1px solid #edbd6e66;background:#050b13d9;padding:10px 5%}
+.playNow{border-radius:999px;background:#ffd21f;color:#1a1200;font-weight:900}
+.glass{border-radius:999px}
+/* ---- Outils/filtres discrets, rails Betty denses ---- */
+.tools{padding:14px 4% 0}
+#filters{top:196px;padding:8px 4%}
+#cards{padding:0 4%}
+.rail{margin-top:22px}
+.rail-head{margin-bottom:8px}
+.rail-head h2{font-size:16px;font-weight:700;letter-spacing:0}
+.rail-head h2:after{content:' ›';color:#fff}
+.rail-all{color:#ffd21f;font-size:13px}
+.rail-track{gap:8px;padding:2px 0 8px}
+.rail-track .poster{flex-basis:118px;border-radius:12px;aspect-ratio:.78}
+.poster{border-radius:12px}
+.poster>a h3{font-size:13px}
+.poster>a small{font-size:11px;color:#c9d6e2}
+.tile-badge{top:6px;left:6px;font-size:9px;padding:3px 7px}
+/* Streamer compact intégré */
+.streamer-bar{margin:14px 4% 0;border-radius:12px;padding:9px 12px}
+/* ---- Sections GG noires ---- */
+#lobbySections{margin-top:36px}
+.lobby-section{margin:0;padding:44px 5%;border-radius:0;border:0;background:var(--gg)}
+.lobby-section h2{font-size:clamp(30px,6vw,44px);font-weight:800;text-align:center;letter-spacing:-.5px}
+.section-sub{text-align:center;margin-inline:auto;color:#d8d8d8;font-size:16px}
+.social-row{display:flex;justify-content:center;gap:12px;margin:22px 0 6px;flex-wrap:wrap}
+.social-circle{width:52px;height:52px;border-radius:50%;background:#1c1c1c;color:#fff;font-weight:900;font-size:18px;border:1px solid #ffffff22}
+.social-circle:hover{background:#2a2a2a}
+.streamer-cards{grid-template-columns:1fr 1fr}
+.streamer-card{border-radius:16px;background:#141414;border:1px solid #ffffff1f}
+.app-showcase{background:radial-gradient(ellipse 80% 60% at 50% 30%,#3d0a0a,var(--gg) 70%)}
+.big-play{background:#e30613;color:#fff;border-radius:999px;padding:15px 38px;font-size:17px;font-weight:800}
+.faq-item{border:1px solid #ffffff33;border-radius:12px;margin:12px auto;max-width:860px;padding:0 18px}
+.faq-item summary{font-size:17px;color:#e8e8e8}
+.faq-item summary:after{content:'⌄';color:#fff}
+.faq-item[open] summary:after{content:'⌃'}
+/* ---- Customer service + footer Party mauve (le bas) ---- */
+.service{background:var(--mauve)}
+.service h2{text-align:left;font-size:22px;letter-spacing:.06em;text-transform:uppercase}
+.service .section-sub{text-align:left;margin-inline:0;color:#fff}
+.service-row .action{border-radius:14px;background:#e3064b;color:#fff;font-weight:900;letter-spacing:.04em;text-transform:uppercase;padding:13px 24px;border:0}
+.service-row .action:nth-child(n+2){background:#000}
+.service .section-note{color:#e6e2f5}
+footer.wrap{display:none}
+.big-footer{width:100%;margin:0;padding:34px 5% 26px;border-radius:0;border:0;background:var(--mauve);grid-template-columns:repeat(4,1fr);gap:26px}
+.foot-col h3{color:#fff;font-size:17px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:14px}
+.foot-link{color:#f0eef8;font-size:15px;padding:5px 0}
+.foot-link:hover{color:#fff;text-decoration:underline}
+.foot-legal{width:100%;margin:0;padding:16px 5% 96px;background:var(--mauve);color:#d9d4ee;text-align:left}
+/* ---- Floaters GG/Party + nav bas ---- */
+.floater-search{width:64px;height:64px;background:var(--party);color:#fff;border:0}
+.floater-ask{background:#fff;color:#111;border-radius:999px 999px 999px 6px;padding:14px 22px;font-weight:1000}
+#bottomNav{background:var(--party2);border-top:0}
+.bottom-item{color:#b9b3d9;font-size:12px}
+.bottom-item.active{color:#fff}
+.bottom-item.active .bottom-icon{background:none;box-shadow:none}
+@media(max-width:780px){
+  .bar{height:64px}.brand{font-size:20px}
+  .guest-on,.signup-paused{height:42px;padding:0 13px;font-size:13px;border-radius:12px}
+  #refill .wallet-label{display:none}
+  #catRail{top:64px}
+  .cat-tile{min-width:96px;min-height:96px;font-size:13px}
+  #filters{top:178px}
+  .rail-track .poster{flex-basis:112px}
+  .big-footer{grid-template-columns:1fr 1fr}
+  .streamer-cards{grid-template-columns:1fr}
+  #floaters{bottom:86px}
+}
+@media(min-width:1100px){
+  .rail-track .poster{flex-basis:176px}
+  .cat-tile{min-width:118px;min-height:110px}
+  .hero{min-height:380px}
+}
+@media(max-width:780px){
+  .utilities #refill,.utilities #sound{display:none}
+  .guest-on,.signup-paused{padding:0 10px;font-size:12px;height:40px}
+  .brand{font-size:18px}
+  #c4lang button{padding:4px 5px!important;font-size:11px}
+  .foot-col h3{font-size:15px}
+}

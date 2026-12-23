@@ -274,7 +274,7 @@
   function rules(g){
     const banner=el('div','rules-banner'),art=el('span');A.art(art,g);
     const chips=el('div','rules-chips');
-    chips.append(el('span','',A.types[g.type]),el('span','','RTP '+rate(g)),
+    chips.append(el('span','',A.types[g.type]),
       el('span','',pick('Max win','Gain max','Premio máx.')+' '+maxWin(g)));
     banner.append(art,el('strong','',g.title),chips);
     const content=[banner,sub(pick('How to win','Comment gagner','Cómo ganar')),para(howToWin(g)),para(A[gameTypes[g.type][1]](g))];
@@ -345,7 +345,7 @@
     [...chipMenu.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===stakeIndex)));
     if(wallet.active)hideChips();
     $('credits').textContent=window.C4HideBalance?'•••':fmt(wallet.balance);document.dispatchEvent(new CustomEvent('c4:hud'));
-    if(game)$('rtp').textContent='RTP '+rate(game)+' · '+pick('Max win','Gain max','Premio máx.')+' '+maxWin(game);
+    if(game)$('rtp').textContent=pick('Max win','Gain max','Premio máx.')+' '+maxWin(game);
     $('amount').textContent=stake();
     $('refill').disabled=wallet.active;
     $('up').disabled=wallet.active||stakeIndex===stakes.length-1;
@@ -607,8 +607,8 @@
     },true);
     go.disabled=free?!c.tickets:wallet.balance<cost;
     const toClub=button('Missions & free pass',clubMain);
-    tip.textContent=free?'1 in 8 for the local jackpot · '+fmt(c.jackpot)+' credits':'Credit wheel · RTP 95% · '+(cost===40?'Two independent spins':'One spin');
-    clubBody.replaceChildren(heading,choices,box,tip,go,toClub,para('Eight equally likely sectors. All amounts are free credits with no cash value.'));
+    tip.textContent=free?pick('Local jackpot','Jackpot local','Jackpot local')+' · '+fmt(c.jackpot)+' '+pick('credits','crédits','créditos'):pick('Credit wheel','Roue à crédits','Rueda de créditos')+' · '+(cost===40?pick('Two independent spins','Deux tours indépendants','Dos giros independientes'):pick('One spin','Un tour','Un giro'));
+    clubBody.replaceChildren(heading,choices,box,tip,go,toClub,para(pick('All amounts are free credits with no cash value.','Tous les montants sont des crédits gratuits sans valeur monétaire.','Todos los importes son créditos gratis sin valor monetario.')));
   }
   function confettiBurst(host,count=90){
     if(!motion)return;
@@ -660,7 +660,7 @@
     const badge=badgeFor(g);
     a.append(art,launch);
     if(badge)a.append(el('span','tile-badge badge-'+badge.toLowerCase(),badge));
-    a.append(el('h3','',g.title),el('small','',A.types[g.type]+' · RTP '+rate(g)));
+    a.append(el('h3','',g.title),el('small','',A.types[g.type]));
     a.addEventListener('click',()=>lastFocus=g.id);
     fav.append(icon('heart'));mark(fav,g);fav.onclick=()=>like(fav,g);
     card.append(a,fav);return card;
@@ -778,7 +778,7 @@
     $('player').style.setProperty('--accent',game.accent);
     syncClub();$('player').dataset.game=game.id;
     $('player').dataset.kind=game.type;
-    $('rtp').textContent='RTP '+rate(game)+' · '+pick('Max win','Gain max','Premio máx.')+' '+maxWin(game);
+    $('rtp').textContent=pick('Max win','Gain max','Premio máx.')+' '+maxWin(game);
     const bg=el('div');
     if(game.id==='fortune-sakura')bg.className='sakura-view';else if(game.id==='war-battle-slot')bg.className='war-theatre';
     else A.art(bg,game);

@@ -248,6 +248,12 @@
       pick('Stream your session on Twitch, YouTube, Kick or Facebook with Streamer Mode: private balance, hidden cards, muted notifications and 5% virtual-credit cashback on wagered amounts.',
         'Stream ta session sur Twitch, YouTube, Kick ou Facebook avec le Mode Streamer : solde privé, cartes cachées, notifications coupées et cashback 5 % en crédits virtuels sur les mises.',
         'Transmite tu sesión en Twitch, YouTube, Kick o Facebook con el Modo Streamer: saldo privado, cartas ocultas, notificaciones silenciadas y cashback 5 % en créditos virtuales sobre lo apostado.'));
+    const socials = el('div', 'social-row');
+    for (const name of ['Instagram','Facebook','Reddit','YouTube','X','Twitch','Telegram']) {
+      const b = el('button', 'social-circle', name[0]); b.title = name; b.setAttribute('aria-label', name);
+      b.onclick = streamerPanel; socials.append(b);
+    }
+    s.append(socials);
     const cards = el('div', 'streamer-cards'); cards.id = 'streamersSection';
     const honest = el('article', 'streamer-card honest');
     honest.append(el('h3', '', pick('Streamers', 'Streamers', 'Streamers')),
@@ -320,7 +326,7 @@
        'Abre cualquier juego y toca Reglas: reglas completas, tabla de pagos, RTP del modo elegido y premio máximo antes de apostar.')]
   ];
   function faq() {
-    const s = section('faqSection', 'faq', 'FAQ');
+    const s = section('faqSection', 'faq', pick('Frequently Asked Questions (FAQs)','Questions fréquentes (FAQ)','Preguntas frecuentes (FAQ)'));
     for (const [q, a] of FAQ) {
       const d = el('details', 'faq-item');
       d.append(el('summary', '', q()), el('p', '', a()));
@@ -364,6 +370,12 @@
       return c;
     };
     foot.append(
+      col(pick('Customer support', 'Service client', 'Atención al cliente'), [
+        [pick('Contact us', 'Nous contacter', 'Contáctanos'), null, () => $('serviceSection')?.scrollIntoView({ behavior: 'smooth' })],
+        ['Ask C4', null, askC4],
+        ['FAQ', null, () => $('faqSection')?.scrollIntoView({ behavior: 'smooth' })],
+        [pick('Safe play', 'Jeu responsable', 'Juego responsable'), null, () => api()?.protection()]
+      ]),
       col(pick('Our games', 'Nos jeux', 'Nuestros juegos'), [
         [pick('Slots · 37', 'Machines à sous · 37', 'Tragamonedas · 37'), null, () => goCategory('slots', 'slots')],
         ['Blackjack · 5', null, () => goCategory('blackjack', 'blackjack')],
@@ -417,7 +429,7 @@
       } else if (game) {
         const go = el('a', 'action primary', pick('Play ', 'Jouer à ', 'Jugar a ') + game.title);
         go.href = '#' + game.id;
-        answer.append(el('p', '', game.title + ' · ' + window.Arcade.types[game.type] + ' · RTP ' + a.rate(game)), go);
+        answer.append(el('p', '', game.title + ' · ' + window.Arcade.types[game.type]), go);
       } else if (/stream|cashback|live|direct/.test(q)) {
         const b = a.button(pick('Open Streamer panel', 'Ouvrir le panneau streamer', 'Abrir panel streamer'), streamerPanel, true);
         answer.append(el('p', '', pick('Streamer Mode: privacy + 5% virtual-credit cashback on wagered amounts, cap 500/round, paid at settlement.',
