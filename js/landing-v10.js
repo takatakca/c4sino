@@ -1,7 +1,7 @@
 /* C4SINO landing v10 — Matt 2026-12-23 02:04 EST.
    His 65 games only (fake/third-party tiles removed), AI creator winners in
    virtual credits, cinematic popup: games on top, FR/EN/ES choice, honest
-   email capture (saved on this device only, no account created, guest on). */
+   guest access only (registration paused). */
 (() => {
   'use strict';
   const GAMES = [["Fortune Sakura", "slots"], ["Jungle Fury", "slots"], ["Win Storm 10", "slots"], ["Jester Powers", "slots"], ["Vegas Nights", "slots"], ["Jelly Sevens", "slots"], ["WAR Battle Slot", "slots"], ["Golden Pharaoh", "slots"], ["Pirate Treasure", "slots"], ["Dragon Fire", "slots"], ["Ocean Pearl", "slots"], ["Space Rockets", "slots"], ["Wild West Gold", "slots"], ["Candy Carnival", "slots"], ["Diamond Rush", "slots"], ["Fruit Fiesta", "slots"], ["Lucky Lantern", "slots"], ["Thunder Zeus", "slots"], ["Ice Queen", "slots"], ["Samurai Honor", "slots"], ["Mermaid Gold", "slots"], ["Buffalo Plains", "slots"], ["Neon Tokyo", "slots"], ["Aztec Temple", "slots"], ["Royal Crown", "slots"], ["Astral Globe", "slots"], ["Victory Cup", "slots"], ["Lab Accident", "slots"], ["Obsidian Claw", "slots"], ["Mind Current", "slots"], ["After Hours", "slots"], ["Midnight Organ", "slots"], ["Titan Lift", "slots"], ["Ruby Heist", "slots"], ["Lion's Reserve", "slots"], ["Vault Millionaire", "slots"], ["Atlantean Treasures", "slots"], ["Golden Stream Crash", "crash"], ["Rocket Crash", "crash"], ["Meteor Crash", "crash"], ["Turbo Crash", "crash"], ["Avalanche Crash", "crash"], ["VIP Blackjack", "blackjack"], ["Classic Blackjack", "blackjack"], ["Speed Blackjack", "blackjack"], ["Double Exposure BJ", "blackjack"], ["Perfect Pairs BJ", "blackjack"], ["Live Roulette", "roulette"], ["European Roulette", "roulette"], ["Lightning Roulette", "roulette"], ["Speed Roulette", "roulette"], ["French Roulette", "roulette"], ["Baccarat Royal", "tables"], ["Dragon Tiger", "tables"], ["Casino Poker", "tables"], ["Three Card Poker", "tables"], ["Caribbean Stud", "tables"], ["Plinko Gold", "instant"], ["Mines Treasure", "instant"], ["Dice Duel", "instant"], ["Wheel of Fortune C4", "instant"], ["Keno Lucky", "instant"], ["Gilded Scratch", "lottery"], ["Pick 3", "lottery"], ["Aurora 6/49", "lottery"]];
@@ -9,27 +9,21 @@
   const T = {
     fr: { play: 'Jouer', credits: 'crédits virtuels', example: 'EXEMPLE · CRÉDITS VIRTUELS',
       kicker: 'C4SINO · 65 JEUX GRATUITS', title: 'Bienvenue au casino.',
-      sub: 'Choisis ta langue, laisse ton courriel pour être avisé à l’ouverture des inscriptions, et joue tout de suite en mode invité.',
-      email: 'ton@courriel.ca', go: 'Me prévenir',
-      fine: 'Honnête : ton courriel est gardé sur cet appareil seulement pour l’instant. Aucun compte créé, inscription en pause, aucun achat. 18+ Québec.',
+      sub: 'Choisis ta langue et joue en mode invité.',
+      fine: 'Aucun compte créé, inscription en pause, aucun achat. 18+ Québec.',
       guest: '▶ Jouer en invité — gratuit',
-      done: '✓ Noté sur cet appareil. À toi de jouer, invité !',
       winnersNote: 'Exemples illustratifs avec nos créateurs IA — gains en crédits virtuels gratuits, aucune valeur en argent.' },
     en: { play: 'Play', credits: 'virtual credits', example: 'EXAMPLE · VIRTUAL CREDITS',
       kicker: 'C4SINO · 65 FREE GAMES', title: 'Welcome to the casino.',
-      sub: 'Pick your language, leave your email to be notified when registration opens, and play right away as guest.',
-      email: 'you@email.com', go: 'Notify me',
-      fine: 'Honest: your email is kept on this device only for now. No account created, registration paused, no purchases. 18+ Québec.',
+      sub: 'Pick your language and use guest mode.',
+      fine: 'No account created, registration paused, no purchases. 18+ Québec.',
       guest: '▶ Play as guest — free',
-      done: '✓ Saved on this device. Your move, guest!',
       winnersNote: 'Illustrative examples with our AI creators — wins in free virtual credits, no cash value.' },
     es: { play: 'Jugar', credits: 'créditos virtuales', example: 'EJEMPLO · CRÉDITOS VIRTUALES',
       kicker: 'C4SINO · 65 JUEGOS GRATIS', title: 'Bienvenido al casino.',
-      sub: 'Elige tu idioma, deja tu correo para avisarte cuando abra el registro y juega ahora como invitado.',
-      email: 'tu@correo.com', go: 'Avísame',
-      fine: 'Honesto: tu correo se guarda solo en este dispositivo por ahora. Sin cuenta creada, registro en pausa, sin compras. 18+ Quebec.',
+      sub: 'Elige tu idioma y usa el modo invitado.',
+      fine: 'Sin cuenta creada, registro en pausa, sin compras. 18+ Quebec.',
       guest: '▶ Jugar como invitado — gratis',
-      done: '✓ Guardado en este dispositivo. ¡A jugar, invitado!',
       winnersNote: 'Ejemplos ilustrativos con nuestros creadores IA — premios en créditos virtuales gratis, sin valor en dinero.' },
   };
   const idOf = n => n.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-');
@@ -140,7 +134,6 @@
     '<button type="button" data-l="fr">🇫🇷 Français</button>' +
     '<button type="button" data-l="en">🇬🇧 English</button>' +
     '<button type="button" data-l="es">🇪🇸 Español</button></div>' +
-    '<form><input type="email" required autocomplete="email"><button class="go" type="submit"></button></form>' +
     '<p class="fine"></p><a class="guest" href="arcade/"></a>' +
     '</div></div>';
   const strip = pop.querySelector('.v10-pop-games');
@@ -152,8 +145,6 @@
     pop.querySelector('.v10-pop-kicker').textContent = t.kicker;
     pop.querySelector('h2').textContent = t.title;
     pop.querySelector('.sub').textContent = t.sub;
-    pop.querySelector('input').placeholder = t.email;
-    pop.querySelector('.go').textContent = t.go;
     pop.querySelector('.fine').textContent = t.fine;
     pop.querySelector('.guest').textContent = t.guest;
     pop.querySelectorAll('.v10-langs button').forEach(b => b.classList.toggle('on', b.dataset.l === l));
@@ -168,12 +159,5 @@
   pop.querySelector('.x').addEventListener('click', close);
   pop.addEventListener('click', e => { if (e.target === pop) close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-  pop.querySelector('form').addEventListener('submit', e => {
-    e.preventDefault();
-    const email = pop.querySelector('input').value.trim();
-    try { localStorage.setItem('c4.notifyEmail', email); } catch { /* ignore */ }
-    pop.querySelector('form').innerHTML = '<span class="done">' + T[lang()].done + '</span>';
-    setTimeout(() => { close(); location.href = 'arcade/'; }, 900); /* v12 Matt: subscription -> GAME page */
-  });
   setTimeout(() => { if (!document.querySelector('.modal.open')) pop.classList.add('open'); }, 1400);
 })();
