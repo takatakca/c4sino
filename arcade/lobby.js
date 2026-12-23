@@ -517,11 +517,17 @@
        placeholder YouTube/TikTok links clearly temporary, simple subscribe. */
     const dash = el('div', 'streamer-v7');
     const left = el('div', 'v7-left');
-    left.append(el('h3', '', pick('Streamers on C4SINO','Streamers sur C4SINO','Streamers en C4SINO')),
-      el('p', '', pick('Watch creators play, then subscribe and post your own clips here.',
-        'Regarde les créateurs jouer, puis inscris-toi et publie tes clips ici.',
-        'Mira a los creadores jugar, luego suscríbete y publica tus clips aquí.')));
+    left.append(el('h3', '', pick('JOIN THE C4SINO CREATOR & AFFILIATE PROGRAM','REJOINS LE PROGRAMME CRÉATEURS & AFFILIÉS C4SINO','ÚNETE AL PROGRAMA DE CREADORES Y AFILIADOS C4SINO')),
+      el('p', '', pick('Content creators, influencers, or affiliates with their own link to bring players: this program is for you.',
+        'Créateurs de contenu, influenceurs, ou affiliés avec leur propre lien pour amener des joueurs : ce programme est pour toi.',
+        'Creadores de contenido, influencers o afiliados con su propio enlace para traer jugadores: este programa es para ti.')));
     const form = el('form', 'v7-form');
+    const profile = el('select','v8-profile');
+    [['creator',pick('Content creator','Créateur de contenu','Creador de contenido')],
+     ['influencer',pick('Influencer','Influenceur','Influencer')],
+     ['affiliate',pick('Affiliate — my own link','Affilié — mon propre lien','Afiliado — mi propio enlace')]]
+     .forEach(([v,t])=>{const o=el('option','',t);o.value=v;profile.append(o);});
+    profile.setAttribute('aria-label',pick('Your profile','Ton profil','Tu perfil'));
     const handle = el('input'); handle.required = true; handle.maxLength = 60;
     handle.placeholder = pick('Your @handle (YouTube / TikTok)','Ton @pseudo (YouTube / TikTok)','Tu @usuario (YouTube / TikTok)');
     handle.setAttribute('aria-label', handle.placeholder);
@@ -529,8 +535,10 @@
     const subMsg = el('p', 'v7-msg'); subMsg.setAttribute('role','status');
     const saved = () => { try { return JSON.parse(localStorage.getItem('c4free.streamerSignup') || 'null'); } catch { return null; } };
     const showSaved = () => { const v = saved(); if (v) subMsg.textContent = pick('Subscribed: ','Inscrit : ','Suscrito: ') + (v.handle || v.name || ''); };
-    form.append(handle, subBtn); form.onsubmit = e => { e.preventDefault();
-      localStorage.setItem('c4free.streamerSignup', JSON.stringify({handle:handle.value.trim(), at:Date.now()})); showSaved(); };
+    form.append(profile, handle, subBtn); form.onsubmit = e => { e.preventDefault();
+      const code=handle.value.trim().replace(/^@/,'').toLowerCase().replace(/[^a-z0-9_-]+/g,'-');
+      localStorage.setItem('c4free.streamerSignup', JSON.stringify({handle:handle.value.trim(), profile:profile.value, code, at:Date.now()})); showSaved();
+      subMsg.textContent += ' · ' + pick('Your tracking link: ','Ton lien de tracking : ','Tu enlace de seguimiento: ') + 'c4sino.ca/arcade/?ref=' + code; };
     showSaved();
     const toggle = el('button', 'action streamer-cta', streamLabel());
     toggle.onclick = () => setStreamer(!S.on);
@@ -568,7 +576,38 @@
       rail.append(a);
     });
     dash.append(left, phone, rail);
-    cards.append(dash);
+    /* v8 Bet99-style informational (Matt 2026-12-23 01:03): WHY JOIN,
+       HOW IT WORKS, 3 profiles. Honest: virtual credits, no fake gains. */
+    const info = el('div','v8-info');
+    const why = el('div','v8-why');
+    why.append(el('h3','',pick('WHY JOIN THE C4SINO PROGRAM?','POURQUOI REJOINDRE LE PROGRAMME C4SINO ?','¿POR QUÉ UNIRTE AL PROGRAMA C4SINO?')));
+    const whyList = el('ul','v8-checks');
+    [[ '65 free games to create content with, guest mode, no download','65 jeux gratuits pour créer ton contenu, mode invité, aucun téléchargement','65 juegos gratis para crear contenido, modo invitado, sin descarga'],
+     ['Your own unique tracking link and code','Ton lien et code de tracking uniques','Tu enlace y código de seguimiento únicos'],
+     ['Streamer Mode: private balance, hidden cards, muted notifications','Mode Streamer : solde privé, cartes cachées, notifications coupées','Modo Streamer: saldo privado, cartas ocultas, notificaciones silenciadas'],
+     ['5% cashback in virtual credits on your wagers while streaming','Cashback 5 % en crédits virtuels sur tes mises en stream','Cashback 5 % en créditos virtuales sobre tus apuestas en directo'],
+     ['Verified missions and bonus wheel, FR / EN / ES','Missions vérifiées et roue bonus, FR / EN / ES','Misiones verificadas y rueda bonus, FR / EN / ES'],
+     ['Free to join — virtual credits only, no real-money promises','Gratuit — crédits virtuels seulement, aucune promesse d’argent réel','Gratis — solo créditos virtuales, sin promesas de dinero real']]
+     .forEach(t=>whyList.append(el('li','',pick(t[0],t[1],t[2]))));
+    why.append(whyList);
+    const how = el('div','v8-how');
+    how.append(el('h3','',pick('HOW IT WORKS','COMMENT ÇA MARCHE','CÓMO FUNCIONA')));
+    const steps = el('ol','v8-steps');
+    [['1 · JOIN FOR FREE','1 · INSCRIS-TOI GRATUITEMENT','1 · ÚNETE GRATIS','Pick your profile above and subscribe with your @handle.','Choisis ton profil ci-dessus et inscris-toi avec ton @pseudo.','Elige tu perfil arriba y suscríbete con tu @usuario.'],
+     ['2 · SPREAD THE WORD','2 · PARTAGE TON LIEN','2 · COMPARTE TU ENLACE','Post your clips and share your unique tracking link everywhere.','Publie tes clips et partage ton lien de tracking unique partout.','Publica tus clips y comparte tu enlace único en todas partes.'],
+     ['3 · BRING PLAYERS','3 · AMÈNE DES JOUEURS','3 · TRAE JUGADORES','Players arriving through your link are tracked to you. Terms for rewards are confirmed with our team before any payout.','Les joueurs arrivés par ton lien te sont attribués. Les conditions de récompense sont confirmées avec notre équipe avant tout versement.','Los jugadores que lleguen por tu enlace se te atribuyen. Las condiciones de recompensa se confirman con nuestro equipo antes de cualquier pago.']]
+     .forEach(t=>{const li=el('li');li.append(el('strong','',pick(t[0],t[1],t[2])),el('p','',pick(t[3],t[4],t[5])));steps.append(li);});
+    how.append(steps);
+    const profiles = el('div','v8-profiles');
+    [['🎬','Content creator','Créateur de contenu','Creador de contenido','You film short videos (TikTok, YouTube, Instagram, Facebook) playing our games. We feature your clips here.','Tu filmes des vidéos courtes (TikTok, YouTube, Instagram, Facebook) sur nos jeux. On met tes clips en vedette ici.','Grabas videos cortos (TikTok, YouTube, Instagram, Facebook) jugando. Destacamos tus clips aquí.'],
+     ['⭐','Influencer','Influenceur','Influencer','You stream live and bring your community. Streamer Mode protects your balance and cards on screen.','Tu stream en direct et tu amènes ta communauté. Le Mode Streamer protège ton solde et tes cartes à l’écran.','Transmitas en vivo y traes a tu comunidad. El Modo Streamer protege tu saldo y tus cartas.'],
+     ['🔗','Affiliate','Affilié','Afiliado','No camera needed: share your own tracking link and bring players to C4SINO.','Pas de caméra requise : partage ton propre lien de tracking et amène des joueurs sur C4SINO.','Sin cámara: comparte tu enlace de seguimiento y trae jugadores a C4SINO.']]
+     .forEach(t=>{const c=el('article','v8-profile-card');c.append(el('span','v8-profile-icon',t[0]),el('h4','',pick(t[1],t[2],t[3])),el('p','',pick(t[4],t[5],t[6])));profiles.append(c);});
+    info.append(why, how, profiles,
+      el('p','v8-fine',pick('18+ Québec · Free play · Virtual credits only · Placeholder creator links are temporary until real channels are added.',
+        '18+ Québec · Jeu gratuit · Crédits virtuels seulement · Les liens créateurs temporaires seront remplacés par les vrais channels.',
+        '18+ Quebec · Juego gratis · Solo créditos virtuales · Los enlaces temporales se reemplazarán por canales reales.')));
+    cards.append(dash, info);
     s.append(cards);
 
     /* Honest ticker: real features only, no winners/viewers invented */
