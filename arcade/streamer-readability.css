@@ -1,0 +1,280 @@
+/* Shared streamer controls in the lobby and at the table. */
+.streamer-bar, #streamersSection, #streamerBoxes, .clip-replay {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.streamer-mid { min-width: min(18rem, 100%); gap: 6px }
+.streamer-title-row { gap: 6px 12px }
+.streamer-state, .switch-label, .streamer-stat small {
+  color: #dbe2f3;
+  font-size: .8125rem;
+  line-height: 1.35;
+  letter-spacing: .035em;
+}
+.streamer-note { color: #e3e8f1; font-size: .9375rem; line-height: 1.5 }
+.streamer-stat { flex-wrap: wrap; min-width: 0; gap: 2px 7px }
+.streamer-stat b { font-size: 1.0625rem }
+.streamer-actions { min-width: 0 }
+.streamer-switch, .streamer-panel-btn, .streamer-reveal { min-height: 44px }
+.streamer-panel-btn, .streamer-reveal {
+  font-size: .9375rem;
+  line-height: 1.3;
+  white-space: normal;
+}
+.streamer-bar.on .streamer-state, .streamer-panel-btn {
+  background: linear-gradient(#c81031, #9a0015);
+  color: white;
+}
+
+/* Leave room for the masthead, category rail, and sticky filters. */
+#streamersSection { scroll-margin-top: 16.5rem }
+#streamersSection > *, .streamer-hero-body > *, .content-grid > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.community .social-circle { width: auto; height: auto; border-radius: 12px }
+.community .social-name { font-size: .8125rem; color: #f7ecff }
+.community .social-note { font-size: .9375rem; color: #eee3ff; line-height: 1.55 }
+.streamer-card { padding: 0 }
+.streamer-card:hover, .streamer-card:hover .card-art { transform: none }
+.streamer-card::after { display: none }
+.streamer-hero {
+  grid-template-columns: 36% minmax(0, 1fr);
+  align-items: stretch;
+}
+.streamer-hero .card-art {
+  min-width: 0;
+  min-height: 0;
+  object-position: left center;
+  /* Let the text size the row, not the wide source image. */
+  contain: size;
+}
+.streamer-hero-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  align-content: center;
+  gap: 1rem;
+  padding: clamp(1.25rem, 2.5vw, 2.25rem);
+}
+.streamer-hero-body > :not(.streamer-badge, .streamer-play) { grid-column: 1/-1 }
+.streamer-badge {
+  position: static;
+  justify-self: start;
+  background: linear-gradient(160deg, #c1084a, #8b0236);
+  font-size: .8125rem;
+  line-height: 1.35;
+  letter-spacing: .07em;
+}
+.streamer-play { margin: 0; width: 52px; height: 52px }
+.streamer-hero-body h3 { line-height: 1.12; text-wrap: balance }
+.streamer-hero-body p, .streamer-steps li, .content-boxes-head p {
+  color: #f4edff;
+  font-size: clamp(1rem, 1.2vw, 1.125rem);
+  line-height: 1.55;
+}
+.feature-chips { margin: 0; gap: 8px }
+.feature-chips span {
+  font-size: .9rem;
+  line-height: 1.4;
+  color: #fff2fa;
+  background: #3e244d;
+  text-wrap: pretty;
+}
+.streamer-card .action, .streamer-boxes .action {
+  justify-self: start;
+  max-width: 100%;
+  padding: 13px 20px;
+  font-size: 1rem;
+  line-height: 1.35;
+  white-space: normal;
+}
+.streamer-hero-body .action { margin-top: 0 }
+.streamer-card-body { padding: clamp(1rem, 2vw, 1.75rem) }
+.streamer-steps li { min-height: 32px }
+.streamer-card-body .streamer-fine {
+  font-size: .9375rem !important;
+  color: #dfd5ee !important;
+}
+
+/* Never use an image's intrinsic width for the label or caption track. */
+.content-boxes { padding: clamp(12px, 2vw, 24px) }
+.content-grid {
+  --thumb: clamp(118px, 14vw, 172px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.content-box {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 8px;
+}
+.content-thumb { height: var(--thumb); min-width: 0 }
+.content-play {
+  top: calc(var(--thumb) / 2);
+  transform: translate(-50%, -50%);
+  background: #a70548;
+  border: 1px solid #ffffffa8;
+}
+.content-box strong { font-size: 1.0625rem; line-height: 1.25; margin-top: 4px }
+.content-box small { color: #e6def9; font-size: .9375rem; line-height: 1.45 }
+.content-add { align-content: center; padding-inline: 0 }
+.content-box:is(:hover, :focus-visible) { border-color: #ffda87; background-color: #321b53 }
+.gg-boxes { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+.gg-box { min-width: 0; gap: 8px }
+.gg-box:hover { transform: none }
+.gg-box small { font-size: .875rem; color: #e2caff; letter-spacing: .06em }
+.gg-box strong { font-size: clamp(1.5rem, 2.1vw, 2rem); line-height: 1.18; text-wrap: balance }
+.gg-box span { opacity: 1; color: #f3edff }
+.clip-replay { overflow: auto; grid-template-columns: minmax(0, 1fr) }
+.clip-replay strong { font-size: clamp(2.5rem, 10vw, 6rem); line-height: 1.12 }
+
+/* Streamer settings share a dialog with unrelated arcade tools. */
+#details:has(.streamer-privacy) { width: min(94%, 38rem); overscroll-behavior: contain }
+#details:has(.streamer-privacy) .dialogbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #121d25;
+  padding-block: 8px;
+  border-bottom: 1px solid #ffffff30;
+}
+#details:has(.streamer-privacy) #copy { color: #e8f0f8; font-size: 1rem; font-variant-numeric: tabular-nums }
+#details:has(.streamer-privacy) h3 { font-size: 1.125rem; margin-top: 1.25rem }
+#details:has(.streamer-privacy) .action { min-height: 44px; line-height: 1.4; font-size: 1rem }
+#details .streamer-privacy[aria-pressed="true"] { color: #b0ffe1; background: #103632; border-color: #5bc9ae }
+
+@media (max-width: 960px) {
+  .gg-boxes { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+@media (max-width: 760px) {
+  #streamersSection { scroll-margin-top: 15.5rem }
+  .streamer-hero { grid-template-columns: minmax(0, 1fr) }
+  .streamer-hero .card-art { height: auto; aspect-ratio: 2/1; max-height: 240px }
+  .streamer-hero-body { padding: 18px; gap: 14px }
+  .streamer-hero-body h3 { font-size: clamp(1.75rem, 7vw, 2rem) }
+  .content-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
+  .content-box strong, .content-box small { padding-inline: 10px }
+  .content-box strong { font-size: 1rem }
+  .content-box small { font-size: .9rem }
+  .gg-box { padding: 14px }
+  .streamer-card .action, .streamer-boxes .action { width: 100% }
+}
+@media (max-width: 640px) {
+  .streamer-mid { min-width: 0; flex: 1 }
+  .streamer-title { font-size: 1.125rem }
+  .streamer-avatar { align-self: flex-start }
+  .streamer-actions { flex-basis: 100%; gap: 8px }
+  .streamer-reveal { flex: 1 0 100% }
+  .streamer-panel-btn { flex: 1 1 8rem; padding-inline: 10px }
+  .streamer-bar.on .streamer-mid { display: contents }
+  .streamer-bar.on .streamer-title-row { flex: 1 }
+  .streamer-stats, .streamer-bar.on .streamer-note { flex-basis: 100% }
+}
+@media (max-width: 374px) {
+  .content-grid, .gg-boxes { grid-template-columns: minmax(0, 1fr) }
+  .streamer-badge { padding-inline: 9px }
+}
+
+/* The two floating shortcuts sit over the copy and the bottom-right card. */
+body.reading-streamer #floaters:not(:focus-within) { visibility: hidden }
+
+/* Keep the language selector and the two guest controls in their own rows
+   where the translated labels no longer fit side by side. */
+@media (min-width: 781px) and (max-width: 1050px) {
+  .mast .bar { gap: 6px }
+  .mast .guest-actions button {
+    white-space: normal;
+    text-wrap: balance;
+    line-height: 1.2;
+    font-size: .8125rem;
+    padding-inline: 10px;
+  }
+  .mast .utilities { flex: none }
+  .mast #c4lang button { padding-inline: 6px !important }
+}
+@media (max-width: 620px) {
+  .mast .bar {
+    display: grid;
+    height: 96px;
+    grid-template: 40px 40px / auto minmax(0, 1fr) auto;
+    gap: 4px 8px;
+    padding-block: 6px;
+  }
+  .mast .guest-actions { grid-area: 2 / 1 / 3 / -1; margin: 0 }
+  .mast .guest-actions button {
+    flex: 1;
+    min-width: 0;
+    white-space: normal;
+    line-height: 1.2;
+    text-wrap: balance;
+    padding-inline: 5px;
+  }
+  .mast #c4lang button {
+    min-width: 34px;
+    min-height: 34px;
+    font-size: .8125rem !important;
+  }
+  #catRail { top: 96px }
+  #filters { top: 194px }
+  #streamersSection { scroll-margin-top: 16.5rem }
+}
+/* Keep text from peeking through the gap between the two sticky rails. */
+@media (min-width: 621px) and (max-width: 780px) {
+  body.reading-streamer #filters { top: 162px }
+}
+@media (min-width: 781px) {
+  body.reading-streamer #filters { top: 170px }
+}
+@media (min-width: 900px) {
+  body.reading-streamer #filters { top: 176px }
+}
+@media (max-height: 500px) {
+  body.reading-streamer :is(#filters, #catRail) { position: static }
+  #streamersSection { scroll-margin-top: 6.5rem }
+}
+
+/* The same refill action is available in the lobby and at the table.
+   The wallet renders its own privacy mask when Streamer Mode is active. */
+@media (max-width: 780px) {
+  .mast .utilities #refill {
+    display: flex;
+    height: 40px;
+    min-width: 0;
+    gap: 5px;
+    padding: 0 4px 0 8px;
+    font-size: .875rem;
+  }
+  .mast #refill .wallet-label {
+    display: flex;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: #fff4d7;
+  }
+  .mast #refill .plus { flex: none; width: 26px; height: 26px }
+  .mast #refill .token { display: none }
+  .mast .utilities { justify-content: flex-end }
+  .mast #c4lang { flex: none }
+}
+@media (max-width: 620px) {
+  .mast .bar { grid-template-columns: auto auto minmax(0, 1fr); column-gap: 5px }
+  .mast .utilities { min-width: 0; gap: 5px }
+}
+@media (max-width: 389px) {
+  .mast .brand svg { display: none }
+  .mast #burger { width: 32px }
+  .mast #c4lang button { min-width: 30px }
+}
+@media (min-width: 621px) and (max-width: 780px) {
+  .mast .bar { gap: 5px }
+  .mast .guest-actions button {
+    white-space: normal;
+    text-wrap: balance;
+    line-height: 1.2;
+    padding-inline: 7px;
+  }
+  .mast .utilities { flex: none }
+}
+@media (max-width: 420px) {
+  .mast #credits { font-size: .8125rem; text-wrap: balance }
+  .mast .utilities #refill { gap: 3px; padding-left: 5px }
+}

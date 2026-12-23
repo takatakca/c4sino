@@ -1,9 +1,8 @@
 /* ============================================================
    C4SINO — landing interactions (HÉRITAGE — ancien entonnoir)
    Non livré dans le paquet (voir scripts/build_package.py).
-   Pop-up d'accueil : offre inscrite conservée telle quelle
-   (80 chances pour 1 $, 1 000 000 $) ; formulation humanisée
-   le 2026-12-07, décision de Matt (« moins IA »).
+   Pop-up d'accueil : vérité free-play (chantier 1, 2026-12-22) —
+   aucun bonus actif, crédits virtuels, 18+ Québec.
    ============================================================ */
 (function () {
   const $ = (s, r = document) => r.querySelector(s);
@@ -166,7 +165,7 @@
       const a = document.createElement("a");
       a.href = "signup.html"; a.className = "prog-card";
       a.style.background = `linear-gradient(155deg, ${j.g})`;
-      a.innerHTML = `<div class="pot">$${j.pot.toLocaleString("en-US")}</div><span class="sym">${j.sym}</span><div class="pname">${j.name}</div>`;
+      a.innerHTML = `<div class="pot">${j.pot.toLocaleString("en-US")} credits</div><span class="sym">${j.sym}</span><div class="pname">${j.name}</div>`;
       prog.appendChild(a);
     });
   }
@@ -178,12 +177,12 @@
   if (wc) {
     /* Illustrative winner cards — stylised avatars + novelty cheques, NOT real people. */
     const wins = [
-      { name: "J.T.", amt: "$8,300,000",  date: "04/14", game: "C4 Mega Money Wheel" },
-      { name: "R.H.", amt: "$10,000,000", date: "07/29", game: "C4 Mega Jackpot" },
-      { name: "S.B.", amt: "$1,000,000",  date: "10/17", game: "Win Storm 10" },
-      { name: "G.M.", amt: "$3,900,000",  date: "08/30", game: "Vault Millionaire" },
-      { name: "M.G.", amt: "$4,200,000",  date: "01/21", game: "The Shining Globe Deluxe" },
-      { name: "A.E.", amt: "$2,450,000",  date: "11/03", game: "Jester Powers" },
+      { name: "J.T.", amt: "8,300,000 credits",  date: "04/14", game: "C4 Mega Money Wheel" },
+      { name: "R.H.", amt: "10,000,000 credits", date: "07/29", game: "C4 Mega Jackpot" },
+      { name: "S.B.", amt: "1,000,000 credits",  date: "10/17", game: "Win Storm 10" },
+      { name: "G.M.", amt: "3,900,000 credits",  date: "08/30", game: "Vault Millionaire" },
+      { name: "M.G.", amt: "4,200,000 credits",  date: "01/21", game: "The Shining Globe Deluxe" },
+      { name: "A.E.", amt: "2,450,000 credits",  date: "11/03", game: "Jester Powers" },
     ];
     wins.forEach((w, i) => {
       const d = document.createElement("div");
@@ -191,11 +190,11 @@
       const floor = `assets/winners/floor${(i % 3) + 1}.jpg`;
       d.innerHTML =
         `<div class="photo" data-bg="${floor}">` +
-          `<div class="wtag">★ Jackpot Winner</div>` +
+          `<div class="wtag">★ Illustrative · credits</div>` +
           `<div class="avatar"></div>` +
           `<div class="cheque">` +
-            `<div class="ch-top"><span class="ch-brand">C4<b>SINO</b></span><span class="ch-stamp">WINNER</span></div>` +
-            `<div class="ch-pay">Pay to the order of</div>` +
+            `<div class="ch-top"><span class="ch-brand">C4<b>SINO</b></span><span class="ch-stamp">CREDITS</span></div>` +
+            `<div class="ch-pay">Illustrative example —</div>` +
             `<div class="ch-name">${w.name}</div>` +
             `<div class="ch-amt">${w.amt}</div>` +
             `<div class="ch-bot"><span class="sig">${w.game}</span><span>${w.date}</span></div>` +
@@ -239,7 +238,7 @@
   const rw = $("#recentWinners");
   if (rw) {
     const gnames = ["Eruption Blaze Cashingo", "Kingfisher Hack&Stack", "Book of Rewards", "Big Bass Bash", "Queens of Ra", "Area Link Ultimate Luck", "Lucky Leprechaun Clusters", "Raging Gods: Olympus 3", "Amazing Legends Pyromania", "Divine Diamonds"];
-    const cur = ["CA$", "$"];
+    const cur = ["", ""];
     const today = new Date();
     const d = `${today.getDate()} ${today.toLocaleString("en-US", { month: "short" })}`;
     for (let i = 0; i < 12; i++) {
@@ -274,8 +273,8 @@
         badgeEl.textContent = "";
         if (eyebrowEl) eyebrowEl.textContent = "Not this time";
         titleEl.textContent = "No win this time";
-        prizeEl.textContent = "The welcome offer is still the same";
-        subEl.textContent = "80 chances for $1 — that is the offer as listed, nothing added.";
+        prizeEl.textContent = "Free play · Virtual credits only";
+        subEl.textContent = "Free play only: virtual credits, no active bonus.";
       }
       revealModal();
     }
@@ -295,15 +294,14 @@
       claim.setAttribute("aria-hidden", "true");
       if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (_) {} lastFocus = null; }
     }
-    // Welcome offer, as listed — shown automatically on load. No fake win:
-    // the $1 offer below is the one already on file, wording humanized
-    // 2026-12-07 (Matt: less AI-sounding). Registration stays unavailable.
+    // Free-play truth popup — no fake win, no active bonus (2026-12-22).
+    // Registration stays paused; guest mode is the way in.
     function openWelcome() {
       badgeEl.textContent = "";
       if (eyebrowEl) eyebrowEl.textContent = "Welcome";
-      titleEl.textContent = "80 chances for $1";
-      prizeEl.textContent = "80 Chances to win $1,000,000";
-      subEl.textContent = "That is the welcome offer as listed: 80 chances for $1. Registration is unavailable right now.";
+      titleEl.textContent = "Free play · Virtual credits";
+      prizeEl.textContent = "No active bonus · No purchases or withdrawals";
+      subEl.textContent = "Play as guest with virtual credits. Registration is paused right now.";
       revealModal();
     }
 
