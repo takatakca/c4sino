@@ -410,6 +410,50 @@
     return b;
   }
 
+
+  /* Content/video boxes: streamer posts stick to the site (Matt 2026-12-22 23:00).
+     Honest slots: real local clip replay + clearly-labelled empty boxes ready
+     for streamer posts. No fake streamer, viewers or wins. */
+  function contentBoxes() {
+    const box = el('article', 'streamer-card content-boxes');
+    const head = el('div', 'content-boxes-head');
+    head.append(el('h3', '', pick('Streamer wall', 'Mur des streamers', 'Muro de streamers')),
+      el('p', '', pick('Clips and posts from C4SINO streamers land here.',
+        'Les clips et publications des streamers C4SINO atterrissent ici.',
+        'Los clips y publicaciones de los streamers de C4SINO llegan aquí.')));
+    box.append(head);
+    const grid = el('div', 'content-grid');
+    const ses = sessionStats();
+    const mine = el('button', 'content-box content-mine'); mine.type = 'button';
+    mine.append(el('span', 'content-thumb content-thumb-war'),
+      el('span', 'content-play', '▶'),
+      el('strong', '', pick('Your clip', 'Ton clip', 'Tu clip')),
+      el('small', '', ses.rounds
+        ? pick('Replay your best round this session', 'Revois ta meilleure manche de la session', 'Revive tu mejor ronda de la sesión')
+        : pick('Play a round, your clip appears here', 'Joue une manche, ton clip apparaît ici', 'Juega una ronda, tu clip aparece aquí')));
+    mine.onclick = () => replayBiggest(sessionStats());
+    grid.append(mine);
+    [['WAR', 'art/collection1.webp'], ['Fortune Sakura', 'art/collection2.webp'],
+     ['Golden Stream', 'art/collection3.webp'], ['VIP Blackjack', 'art/collection4.webp']
+    ].forEach(([name, img]) => {
+      const b = el('button', 'content-box content-slot'); b.type = 'button';
+      const im = el('img', 'content-thumb'); im.src = img; im.alt = ''; im.loading = 'lazy';
+      b.append(im, el('span', 'content-play', '▶'),
+        el('strong', '', name),
+        el('small', '', pick('Streamer post coming here', 'Publication streamer bientôt ici', 'Publicación streamer pronto aquí')));
+      b.onclick = streamerPanel;
+      grid.append(b);
+    });
+    const add = el('button', 'content-box content-add'); add.type = 'button';
+    add.append(el('span', 'content-plus', '+'),
+      el('strong', '', pick('Post your clip', 'Publie ton clip', 'Publica tu clip')),
+      el('small', '', pick('Turn on Streamer Mode to start', 'Allume le Mode Streamer pour commencer', 'Enciende el Modo Streamer para empezar')));
+    add.onclick = streamerPanel;
+    grid.append(add);
+    box.append(grid);
+    return box;
+  }
+
   function community() {
     const s = section('communitySection', 'community');
     /* Decorative casino light field (CSS only, aria-hidden) */
@@ -533,7 +577,7 @@
         'Solo créditos virtuales: sin valor monetario, sin retiro. Abierto a todos los invitados en esta vista previa.')));
     how.append(howImg, howBody);
 
-    cards.append(hero, feed, how);
+    cards.append(hero, contentBoxes(), how);
     s.append(cards);
 
     /* Honest ticker: real features only, no winners/viewers invented */
@@ -645,7 +689,15 @@
     /* ----- Téléphone 3D incliné, WAR vivant dedans ----- */
     const phoneWrap = el('div', 'cine-phone-wrap');
     const phone = el('div', 'cine-phone');
-    const screen = el('div', 'wardemo-screen'); screen.setAttribute('aria-hidden', 'true');
+    const screen = el('div', 'wardemo-screen v4-real-war'); screen.setAttribute('aria-hidden', 'true');
+    const warVid = el('video', 'v4-war-video');
+    warVid.src = '../assets/video/slot-phone.mp4';
+    warVid.poster = '../assets/video/slot-phone.jpg';
+    warVid.muted = true; warVid.defaultMuted = true; warVid.autoplay = true; warVid.loop = true;
+    warVid.addEventListener('canplay', () => { warVid.play().catch(() => {}); });
+    warVid.playsInline = true; warVid.preload = 'metadata';
+    warVid.setAttribute('aria-hidden', 'true');
+    screen.append(warVid);
 
     const status = el('div', 'wardemo-status');
     status.append(el('span', 'wardemo-brand', 'C4SINO'), el('i', 'wardemo-notch'),
