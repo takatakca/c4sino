@@ -94,3 +94,34 @@ section[id],#streamersSection,#heroJackpot,#bigFooter{scroll-margin-top:150px}
  body{padding-bottom:86px}
  .section-head h2,.sec-title{position:static!important}
 }
+
+/* v9.1 finalisation (Matt 01:41) */
+/* 1 Carousel: label always readable, no cut */
+.loop-stage{height:470px!important;overflow:visible}
+.loop-card{width:min(270px,60vw)!important}
+.loop-cap{z-index:5;background:linear-gradient(transparent,rgba(5,0,15,.95) 55%)!important;padding-top:52px!important}
+.loop-cap strong{font-size:24px!important;line-height:1.15;color:#fff}
+.loop-dots{position:relative;z-index:6;padding:14px 0 4px}
+@media(max-width:560px){.loop-stage{height:410px!important}.loop-card{width:min(240px,62vw)!important}}
+/* 2 Game card names: big bold white on dark strip, everywhere */
+.card .card-name,.game-card strong,.cards strong{color:#fff;font-weight:900}
+/* 3 Nav tiles fill full width, no empty blue */
+#catRail{width:100%}
+.cat-inner{display:flex!important;width:100%;box-sizing:border-box}
+.cat-tile{flex:1 1 0!important;min-width:0!important}
+/* 4 Tab bar sticky glued, no gap */
+#catRail{position:sticky!important;top:0!important;z-index:28;margin:0!important}
+#filters{position:static!important}
+.mast{margin-bottom:0!important}
+/* 5 Support + search fixed bottom-right always, compact */
+#floaters{display:grid!important;position:fixed!important;right:14px;bottom:18px;z-index:45;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+body.reading-streamer #floaters{visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+@media(max-width:760px){#floaters{display:grid!important;bottom:92px;right:10px;transform:scale(.82);transform-origin:bottom right}}
+/* Footer alignment final */
+.big-footer .foot-col{text-align:left!important;justify-items:start!important}
+.big-footer .foot-link{text-align:left!important;justify-self:start}
+@media(max-width:760px){
+ .cat-inner{overflow-x:auto!important;scrollbar-width:none}
+ .cat-tile{flex:0 0 78px!important;min-width:78px!important}
+ #floaters{transform:scale(.68);bottom:86px;right:6px}
+}
