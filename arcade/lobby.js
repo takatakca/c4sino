@@ -460,6 +460,10 @@
           : pick('Streamer panel', 'Panneau streamer', 'Panel streamer')));
       b.onclick = name === 'WAR' ? () => {
         const phone = document.querySelector('#appSection .cine-phone');
+        if (phone?.querySelector('video')?.getAttribute('src') === 'war-video/war.mp4') {
+          document.querySelector('#appSection .war-film-switch')?.click();
+          return;
+        }
         phone?.scrollIntoView({block:'center', behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
         phone?.querySelector('button')?.focus({preventScroll:true});
       } : streamerPanel;
@@ -627,25 +631,26 @@
     const phone = el('div', 'cine-phone');
     const screen = el('div', 'wardemo-screen v4-real-war');
     const video = el('video', 'v4-war-video');
-    video.poster = 'art/war.webp';
     video.defaultMuted = video.muted = video.loop = video.playsInline = true;
     video.preload = 'none';
-    video.setAttribute('aria-label', pick('WAR gameplay', 'Partie de WAR', 'Partida de WAR'));
-    /* Vrai video WAR facade original Matt 720x1280, jamais substitut BAR:
-       chunks base64 repo assembles en blob. */
-    (async () => { try {
-      const parts = [];
-      for (let i = 1; i <= 28; i++) {
-        const r = await fetch('war-video/' + String(i).padStart(3, '0') + '.b64');
-        if (!r.ok) return;
-        parts.push(await r.text());
-      }
-      const bin = atob(parts.join(''));
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      video.src = URL.createObjectURL(new Blob([bytes], { type: 'video/mp4' }));
-      sync();
-    } catch (e) { label(); } })();
+    // Both films are served as native MP4s. The trailer is the lossless
+    // concatenation + base64 decode of Taktak’s original 28 source parts.
+    // Only request it on an explicit click, never 28 fetches at lobby startup.
+    const alternate = el('button', 'glass war-film-switch');
+    alternate.type = 'button';
+    let trailer = false;
+    function selectFilm(showTrailer) {
+      trailer = showTrailer;
+      video.poster = trailer ? 'art/war.webp' : '../assets/video/slot-phone.jpg';
+      video.src = trailer ? 'war-video/war.mp4' : '../assets/video/slot-phone.mp4';
+      video.setAttribute('aria-label', trailer
+        ? pick('WAR trailer', 'Bande-annonce de WAR', 'Tráiler de WAR')
+        : pick('WAR gameplay', 'Partie de WAR', 'Partida de WAR'));
+      alternate.textContent = trailer
+        ? pick('▶ Watch gameplay', '▶ Voir la partie', '▶ Ver la partida')
+        : pick('▶ WAR trailer', '▶ Bande-annonce WAR', '▶ Tráiler de WAR');
+    }
+    selectFilm(false);
     screen.append(video);
     const control = el('button','wardemo-spin');
     control.type = 'button';
@@ -658,6 +663,14 @@
     const sync = () => {
       if (!inView || document.hidden || paused || !s.isConnected) video.pause();
       else video.play().catch(label);
+    };
+    alternate.onclick = () => {
+      selectFilm(!trailer);
+      paused = false;
+      inView = true;
+      sync();
+      phone.scrollIntoView({block:'center', behavior:reduced.matches ? 'instant' : 'smooth'});
+      control.focus({preventScroll:true});
     };
     video.onplay = video.onpause = label;
     control.onclick = () => {
@@ -691,7 +704,9 @@
     stage.append(phoneWrap);
     const play = el('button', 'action primary big-play', pick('Play WAR as a guest', 'Jouer à WAR en invité', 'Jugar a WAR como invitado'));
     play.onclick = () => { location.hash = 'war-battle-slot'; };
-    s.append(stage, play, el('p', 'section-note', pick(
+    const actions = el('div', 'war-film-actions');
+    actions.append(alternate, play);
+    s.append(stage, actions, el('p', 'section-note', pick(
       'Recorded gameplay. The credits in the video belong to that game session.',
       'Partie enregistrée. Les crédits à l’écran sont ceux de la partie filmée.',
       'Partida grabada. Los créditos del video pertenecen a esa sesión.')));

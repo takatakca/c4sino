@@ -63,6 +63,12 @@ test('WAR uses the same complete local video and poster on both pages', () => of
     assert.deepEqual(await movie.evaluate(e => [e.videoWidth,e.videoHeight]), [720,1280]);
     await phone.locator('button').click();
     assert.ok(await movie.evaluate(e => e.paused));
+    const alternate = page.locator('.war-film-switch');
+    await alternate.click();
+    await page.waitForFunction(() => document.querySelector('.cine-phone video').currentTime > .05);
+    assert.equal(await movie.evaluate(e => e.src), entry('war-video/war.mp4'));
+    await alternate.click();
+    assert.equal(await movie.evaluate(e => e.src), source);
   }
 }));
 
@@ -94,3 +100,10 @@ test('Mobile streamer settings stay readable and agree with the masked credit co
   await page.keyboard.press('Escape');
   await page.locator('.clip-replay').waitFor({state:'detached'});
 }));
+
+test('The optional WAR trailer preserves all 28 original pieces byte for byte', () => {
+  const {readFileSync} = require('node:fs');
+  const from = name => readFileSync(join(__dirname,'..','war-video', name));
+  const parts = Array.from({length:28}, (_,i) => from(String(i+1).padStart(3,'0') + '.b64').toString());
+  assert.ok(from('war.mp4').equals(Buffer.from(parts.join(''), 'base64')));
+});

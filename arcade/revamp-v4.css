@@ -140,3 +140,9 @@ body #streamersSection {scroll-margin-top:7rem}
   .cine-stage .cine-phone-wrap {width:min(300px,100%,max(174px,calc((100svh - 208px) * .5625 + 22px)))}
   .cine-stage .cine-phone {scroll-margin:0 0 75px}
 }
+.war-film-actions {
+  display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:12px;
+  margin:20px auto 0; position:relative; z-index:6;
+}
+.war-film-actions .war-film-switch {min-height:46px; height:auto; padding:12px 18px}
+.app-showcase.cine .war-film-actions .big-play {margin-top:0}
