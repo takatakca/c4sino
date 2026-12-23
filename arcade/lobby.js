@@ -170,7 +170,7 @@
         const b = el('i'); b.style.setProperty('--i', i);
         b.style.setProperty('--a', (i * 30) + 'deg'); ring.append(b);
       }
-      stage.append(disc, ring, el('span', 'hero-wheel-pointer'));
+      stage.append(disc, ring, el('span', 'hero-wheel-ball-orbit'), el('span', 'hero-wheel-pointer'));
       const copy = el('span', 'hero-wheel-copy');
       copy.append(
         el('strong', 'hero-wheel-title', pick('Bonus wheel', 'Roue bonus', 'Rueda bonus')),
@@ -546,33 +546,52 @@
       el('p','v7-fine', pick('Free · virtual credits only · saved on this device for now.',
         'Gratuit · crédits virtuels seulement · sauvegardé sur cet appareil pour le moment.',
         'Gratis · solo créditos virtuales · guardado en este dispositivo por ahora.')));
-    /* Phone with streamer clips */
-    const phone = el('div', 'v7-phone'); phone.setAttribute('aria-label', pick('Streamer clips','Clips de streamers','Clips de streamers'));
-    const screen = el('div', 'v7-screen');
+    /* v9 creator phones (Matt 2026-12-23 01:21): HD AI creators in C4SINO
+       shirts, one per platform, live look with floating hearts/likes.
+       Example content, clearly labelled; real channels replace placeholders. */
+    const phone = el('div', 'v7-phone v9-phone'); phone.setAttribute('aria-label', pick('Creator clips','Clips de créateurs','Clips de creadores'));
+    const screen = el('div', 'v7-screen v9-screen');
     const clips = [
-      ['WAR','art/war.webp','YouTube'],['Fortune Sakura','art/sakura.webp','TikTok'],
-      ['Golden Stream','art/collection3.webp','YouTube'],['VIP Blackjack','art/collection4.webp','TikTok']];
+      ['TikTok','art/creator-tiktok.webp','https://www.tiktok.com/','@c4sino.creator',
+       'POV: you found 65 free casino games 🎰','POV : tu trouves 65 jeux de casino gratuits 🎰','POV: encuentras 65 juegos de casino gratis 🎰'],
+      ['Instagram','art/creator-facebook.webp','https://www.instagram.com/','@c4sino.creator',
+       'Live from the jackpot marquee ✨','En direct devant le jackpot ✨','En vivo frente al jackpot ✨'],
+      ['Facebook','art/creator-youtube.webp','https://www.facebook.com/','@c4sino.creator',
+       'WAR night with the community 🔴','Soirée WAR avec la communauté 🔴','Noche WAR con la comunidad 🔴'],
+      ['X','art/creator-x.webp','https://x.com/','@c4sino',
+       'Your link. Your players. Your dashboard.','Ton lien. Tes joueurs. Ton tableau.','Tu enlace. Tus jugadores. Tu panel.'],
+      ['YouTube','art/creator-youtube.webp','https://www.youtube.com/','@c4sino.creator',
+       'Streamer Mode ON — balance private 🎥','Mode Streamer ACTIF — solde privé 🎥','Modo Streamer ACTIVO — saldo privado 🎥']];
     let ci = 0;
-    const cimg = el('img','v7-clip-img'); cimg.alt='';
-    const cname = el('strong','v7-clip-name'); const cplat = el('span','v7-clip-plat');
-    const showClip = () => { const c = clips[ci % clips.length]; cimg.src = c[1]; cname.textContent = c[0]; cplat.textContent = c[2] + ' · ' + pick('example','exemple','ejemplo'); };
+    const cimg = el('img','v7-clip-img v9-clip-img'); cimg.alt='';
+    const cname = el('strong','v7-clip-name v9-caption'); const cplat = el('span','v7-clip-plat v9-handle');
+    const badge = el('span','v9-platform');
+    const hearts = el('span','v9-hearts'); hearts.setAttribute('aria-hidden','true');
+    for (let i=0;i<9;i++){ const h=el('i','', i%3?'♥':'👍'); h.style.setProperty('--i',i); hearts.append(h); }
+    const actions = el('span','v9-actions'); actions.setAttribute('aria-hidden','true');
+    actions.append(el('i','','♥'),el('i','','💬'),el('i','','↗'));
+    const showClip = () => { const c = clips[ci % clips.length];
+      badge.textContent = c[0]; cimg.className='v7-clip-img v9-clip-img img-'+c[1].split('/')[1].replace('.webp','');
+      cname.textContent = pick(c[4],c[5],c[6]);
+      cplat.textContent = c[3] + ' · ' + pick('example','exemple','ejemplo'); };
     showClip();
     const playBtn = el('button','v7-play','▶'); playBtn.type='button';
     playBtn.setAttribute('aria-label', pick('Next clip','Clip suivant','Clip siguiente'));
     playBtn.onclick = () => { ci++; showClip(); };
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
       setInterval(() => { if (!document.hidden && phone.isConnected) { ci++; showClip(); } }, 4000);
-    screen.append(cimg, el('span','v7-live', pick('CREATORS','CRÉATEURS','CREADORES')), cname, cplat, playBtn);
+    screen.append(cimg, el('span','v7-live v9-live', '● LIVE · ' + pick('EXAMPLE','EXEMPLE','EJEMPLO')), badge, hearts, actions, cname, cplat, playBtn);
     phone.append(screen);
-    /* Cards small -> big, placeholder links */
-    const rail = el('div', 'v7-rail');
-    clips.forEach(([name, img, plat], i) => {
-      const a = el('a', 'v7-card v7-card-' + (i+1));
-      a.href = plat === 'YouTube' ? 'https://www.youtube.com/' : 'https://www.tiktok.com/';
-      a.target = '_blank'; a.rel = 'noopener noreferrer';
-      const im = el('img'); im.src = img; im.alt=''; im.loading='lazy';
-      a.append(im, el('span','v7-card-play','▶'), el('strong','',name),
-        el('small','', plat + ' · ' + pick('placeholder — real channel coming','temporaire — vrai channel à venir','temporal — canal real pronto')));
+    /* Platform cards small -> big, placeholder links */
+    const rail = el('div', 'v7-rail v9-rail');
+    clips.slice(0,4).forEach((c, i) => {
+      const a = el('a', 'v7-card v9-card v7-card-' + (i+1));
+      a.href = c[2]; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      const im = el('img'); if(c[1].includes('creator-')) im.className='img-'+c[1].split('/')[1].replace('.webp',''); else im.src=c[1]; im.alt=''; im.loading='lazy';
+      const mini = el('span','v9-mini-hearts'); mini.setAttribute('aria-hidden','true'); mini.textContent='♥ ♥ ♥';
+      a.append(im, el('span','v9-card-plat',c[0]), el('span','v7-card-play','▶'), mini,
+        el('strong','',pick(c[4],c[5],c[6])),
+        el('small','', c[0] + ' · ' + pick('placeholder — real channel coming','temporaire — vrai channel à venir','temporal — canal real pronto')));
       rail.append(a);
     });
     dash.append(left, phone, rail);
@@ -599,10 +618,10 @@
      .forEach(t=>{const li=el('li');li.append(el('strong','',pick(t[0],t[1],t[2])),el('p','',pick(t[3],t[4],t[5])));steps.append(li);});
     how.append(steps);
     const profiles = el('div','v8-profiles');
-    [['🎬','Content creator','Créateur de contenu','Creador de contenido','You film short videos (TikTok, YouTube, Instagram, Facebook) playing our games. We feature your clips here.','Tu filmes des vidéos courtes (TikTok, YouTube, Instagram, Facebook) sur nos jeux. On met tes clips en vedette ici.','Grabas videos cortos (TikTok, YouTube, Instagram, Facebook) jugando. Destacamos tus clips aquí.'],
-     ['⭐','Influencer','Influenceur','Influencer','You stream live and bring your community. Streamer Mode protects your balance and cards on screen.','Tu stream en direct et tu amènes ta communauté. Le Mode Streamer protège ton solde et tes cartes à l’écran.','Transmitas en vivo y traes a tu comunidad. El Modo Streamer protege tu saldo y tus cartas.'],
-     ['🔗','Affiliate','Affilié','Afiliado','No camera needed: share your own tracking link and bring players to C4SINO.','Pas de caméra requise : partage ton propre lien de tracking et amène des joueurs sur C4SINO.','Sin cámara: comparte tu enlace de seguimiento y trae jugadores a C4SINO.']]
-     .forEach(t=>{const c=el('article','v8-profile-card');c.append(el('span','v8-profile-icon',t[0]),el('h4','',pick(t[1],t[2],t[3])),el('p','',pick(t[4],t[5],t[6])));profiles.append(c);});
+    [['art/creator-tiktok.webp','🎬','Content creator','Créateur de contenu','Creador de contenido','You film short videos (TikTok, YouTube, Instagram, Facebook) playing our games. We feature your clips here.','Tu filmes des vidéos courtes (TikTok, YouTube, Instagram, Facebook) sur nos jeux. On met tes clips en vedette ici.','Grabas videos cortos (TikTok, YouTube, Instagram, Facebook) jugando. Destacamos tus clips aquí.'],
+     ['art/creator-facebook.webp','⭐','Influencer','Influenceur','Influencer','You stream live and bring your community. Streamer Mode protects your balance and cards on screen.','Tu stream en direct et tu amènes ta communauté. Le Mode Streamer protège ton solde et tes cartes à l’écran.','Transmitas en vivo y traes a tu comunidad. El Modo Streamer protege tu saldo y tus cartas.'],
+     ['art/creator-x.webp','🔗','Affiliate','Affilié','Afiliado','No camera needed: share your own tracking link and bring players to C4SINO.','Pas de caméra requise : partage ton propre lien de tracking et amène des joueurs sur C4SINO.','Sin cámara: comparte tu enlace de seguimiento y trae jugadores a C4SINO.']]
+     .forEach(t=>{const c=el('article','v8-profile-card v9-profile-card');const im=el('img','v9-profile-img img-'+t[0].split('/')[1].replace('.webp',''));im.alt='';im.loading='lazy';const body=el('div','v9-profile-body');body.append(el('span','v8-profile-icon',t[1]),el('h4','',pick(t[2],t[3],t[4])),el('p','',pick(t[5],t[6],t[7])));c.append(im,body);profiles.append(c);});
     info.append(why, how, profiles,
       el('p','v8-fine',pick('18+ Québec · Free play · Virtual credits only · Placeholder creator links are temporary until real channels are added.',
         '18+ Québec · Jeu gratuit · Crédits virtuels seulement · Les liens créateurs temporaires seront remplacés par les vrais channels.',
@@ -855,21 +874,34 @@
     paint();restart(); s.append(stage,dots); return s;
   }
   function streamerBoxes(){
-    const s=section('streamerBoxes','streamer-boxes',pick('Streamer highlights','Moments streamers','Momentos de streamers'),
-      pick('Your results on this device, in virtual credits.', 'Tes résultats sur cet appareil, en crédits virtuels.', 'Tus resultados en este dispositivo, en créditos virtuales.'));
-    const hist=api()?api().wallet.history.filter(h=>h.id):[];
-    const wins=hist.filter(h=>h.delta>0); const best=wins.reduce((b,h)=>!b||h.delta>b.delta?h:b,null);
-    const boxes=[
-      [pick('Rounds played','Manches jouées','Rondas jugadas'),String(hist.length),pick('on this device','sur cet appareil','en este dispositivo')],
-      [pick('Biggest win','Plus gros gain','Mayor ganancia'),best?('+'+fmt(best.delta)):'—',best?best.label:pick('Your first win lands here','Ton premier gain arrive ici','Tu primera ganancia llega aquí')],
-      [pick('Cashback paid','Cashback versé','Cashback pagado'),fmt(api()?api().wallet.streamer.paid:0),pick('virtual credits · 5% streamer','crédits virtuels · 5 % streamer','créditos virtuales · 5 % streamer')],
-      [pick('Local jackpot','Cagnotte locale','Bote local'),'GRAND '+fmt(api().wallet.tiers.pots[3]),pick('virtual credits','crédits virtuels','créditos virtuales')]
-    ];
-    const grid=el('div','gg-boxes');
-    boxes.forEach(([k,v,sub],i)=>{const b=el('article','gg-box gg-'+i);
-      b.append(el('small','',k),el('strong','',v),el('span','',sub));grid.append(b);});
-    const btn=el('button','action primary',pick('Open Streamer Mode','Ouvrir le Mode Streamer','Abrir Modo Streamer'));
-    btn.onclick=streamerPanel; s.append(grid,btn); return s;
+    /* v9 (Matt 2026-12-23 01:21): streamer highlight removed, replaced by
+       GGPoker-style creator content tiles. Example/placeholder, honest. */
+    const s=section('streamerBoxes','streamer-boxes v9-content',
+      pick('Creator content','Contenu des créateurs','Contenido de creadores'),
+      pick('Clips from the C4SINO community — example tiles until real channels are added.',
+           'Clips de la communauté C4SINO — tuiles exemples jusqu’aux vrais channels.',
+           'Clips de la comunidad C4SINO — ejemplos hasta añadir canales reales.'));
+    const tiles=[
+      ['art/creator-tiktok.webp','TikTok','0:42','POV: 65 free games','POV : 65 jeux gratuits','POV: 65 juegos gratis'],
+      ['art/creator-youtube.webp','YouTube','12:08','WAR night — Streamer Mode','Soirée WAR — Mode Streamer','Noche WAR — Modo Streamer'],
+      ['art/creator-facebook.webp','Facebook','1:15','Jackpot marquee live','Jackpot en direct','Jackpot en vivo'],
+      ['art/war.webp','YouTube','0:58','WAR Battle Slot round','Partie WAR Battle Slot','Partida WAR Battle Slot'],
+      ['art/sakura.webp','Instagram','0:37','Fortune Sakura spin','Tour Fortune Sakura','Giro Fortune Sakura'],
+      ['art/creator-x.webp','X','0:29','Affiliate dashboard tour','Visite du tableau affilié','Tour del panel de afiliado']];
+    const grid=el('div','v9-tiles');
+    tiles.forEach(([img,plat,dur,en,fr,es])=>{
+      const a=el('a','v9-tile'); a.href='#streamersSection';
+      const thumb=el('span','v9-tile-thumb');
+      const im=el('img'); if(img.includes('creator-')) im.className='img-'+img.split('/')[1].replace('.webp',''); else im.src=img; im.alt=''; im.loading='lazy';
+      thumb.append(im, el('span','v9-tile-play','▶'), el('span','v9-tile-dur',dur), el('span','v9-tile-plat',plat));
+      const meta=el('span','v9-tile-meta');
+      meta.append(el('strong','',pick(en,fr,es)),
+        el('small','',plat+' · '+pick('example · views coming with real channels','exemple · vues avec les vrais channels','ejemplo · vistas con canales reales')));
+      a.append(thumb,meta); grid.append(a);
+    });
+    const btn=el('button','action primary',pick('Join as a creator','Rejoindre comme créateur','Unirse como creador'));
+    btn.onclick=()=>$('streamersSection')?.scrollIntoView({behavior:'smooth'});
+    s.append(grid,btn); return s;
   }
 
   // Do not let floating buttons cover the streamer copy. Reuse the observer
@@ -887,8 +919,8 @@
     watchSections.disconnect();
     reading.clear();
     document.body.classList.remove('reading-streamer', 'reading-showcase');
-    $('lobbySections').replaceChildren(loopCarousel(), community(), streamerBoxes(), appSection(), faq(), service());
-    for (const id of ['streamerBar', 'communitySection', 'streamerBoxes', 'appSection']) {
+    $('lobbySections').replaceChildren(community(), loopCarousel(), streamerBoxes(), appSection(), faq(), service());
+    for (const id of ['streamerBar', 'communitySection', 'streamerBoxes', 'appSection', 'heroJackpot', 'bigFooter']) {
       const node = $(id);
       if (node) watchSections.observe(node);
     }

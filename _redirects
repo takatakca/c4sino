@@ -1,0 +1,3 @@
+/arcades /arcade/ 301
+/arcades/ /arcade/ 301
+/arcades/* /arcade/:splat 301
