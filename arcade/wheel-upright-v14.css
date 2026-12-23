@@ -1,0 +1,23 @@
+/* C4SINO v14 — REVERT v13 (faute Taktak, Matt 2026-12-23 02:50 EST).
+   Roue d'avant (v12) restauree telle quelle, jackpot GRAND/MAJOR/MINOR/MINI
+   intact. Seul changement: angle debout droit face aux yeux, zero tilt
+   avant/arriere, poteau debout, arriere qui tourne tout seul, petite
+   boule blanche qui tourne autour. Jamais voir par en avant un angle. */
+.hero-wheel-stage,.hero-wheel:hover .hero-wheel-stage{
+  transform:none!important;
+  transform-style:flat!important;
+}
+.hero-wheel{perspective:none!important;position:relative}
+/* Poteau debout sous la roue */
+.hero-wheel-stage::before{transform:none!important}
+.hero-wheel-disc{transform-origin:50% 50%}
+.hero-wheel-photo{background-position:center!important;background-size:cover!important}
+/* Petite boule blanche qui tourne autour, dans le plan droit de la roue */
+.hero-wheel-ball-orbit{animation:v9-ball-orbit 3.4s linear infinite reverse}
+.hero-wheel-ball-orbit::before{
+  background:radial-gradient(circle at 32% 28%,#fff 0 45%,#e8e8f0 70%,#9a9ab0 100%)!important;
+  box-shadow:0 2px 6px rgba(0,0,0,.8),0 0 10px rgba(255,255,255,.6)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-wheel-ball-orbit{animation:none!important}
+}
