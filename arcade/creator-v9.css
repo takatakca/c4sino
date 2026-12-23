@@ -120,3 +120,8 @@ body.reading-streamer #floaters{visibility:visible!important;opacity:1!important
 /* Footer alignment final */
 .big-footer .foot-col{text-align:left!important;justify-items:start!important}
 .big-footer .foot-link{text-align:left!important;justify-self:start}
+@media(max-width:760px){
+ .cat-inner{overflow-x:auto!important;scrollbar-width:none}
+ .cat-tile{flex:0 0 78px!important;min-width:78px!important}
+ #floaters{transform:scale(.68);bottom:86px;right:6px}
+}
