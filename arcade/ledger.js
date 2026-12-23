@@ -26,7 +26,13 @@
   A.tierSpec=TIERS.map(t=>({name:t.name,seed:t.seed/100,cap:t.cap/100,rate:t.rate/10}));
   const tierThreshold=t=>t.seed+Math.floor((t.cap-t.seed)/4)+A.rand(Math.floor((t.cap-t.seed)*3/4)+1);
   const initialTiers=()=>({net:0,pots:TIERS.map(t=>t.seed),thresholds:TIERS.map(tierThreshold),carry:[0,0,0,0],awards:0,last:null});
-  const fresh=()=>({version:3,balance:100000,rounds:0,refills:0,net:0,pending:null,stats:{},history:[],pots:{},tiers:initialTiers()});
+  const fresh=()=>({version:3,balance:100000,rounds:0,refills:0,net:0,pending:null,stats:{},history:[],pots:{},tiers:initialTiers(),streamer:initialStreamer()});
+  // Chantier 10 streamer cashback (Matt 2026-12-22): 5% of the amount actually
+  // wagered on rounds settled while Streamer Mode is ON, credited immediately at
+  // settlement in virtual credits, cap 500 credits per round, no wagering, no
+  // expiry, no cash value, no withdrawal. Journal kept for verification.
+  const STREAMER_RATE=5,STREAMER_CAP=50000; // percent, cap in hundredths
+  const initialStreamer=()=>({net:0,wagered:0,paid:0,rounds:0,journal:[]});
   const initialClub=()=>({net:0,tickets:1,since:Date.now(),bank:25000,claimed:[],pass:false,tour:null,scores:[],events:0});
   const missions=[
     ['Opening night','Finish one game',s=>s.rounds>=1],
@@ -74,15 +80,19 @@
         tr.thresholds[i]>=t.seed+Math.floor((t.cap-t.seed)/4)&&tr.thresholds[i]<=t.cap&&tr.pots[i]<tr.thresholds[i]))return false;
     const a=s.pending;
     if(a&&(!A.byId(a.game)||a.id!==s.rounds+1||!whole(a.cost)||!whole(a.risk)||!a.risk||a.risk>a.cost))return false;
-    return count===s.rounds&&diff===s.net&&s.balance===100000*(1+s.refills)+s.net+c.net+tr.net-(a?.cost||0);
+    const st=s.streamer;
+    if(!st||!Number.isSafeInteger(st.net)||![st.wagered,st.paid,st.rounds].every(whole)||!Array.isArray(st.journal)||st.journal.length>50||
+      !st.journal.every(e=>e&&whole(e.time)&&typeof e.game==='string'&&whole(e.wagered)&&whole(e.amount)))return false;
+    return count===s.rounds&&diff===s.net&&s.balance===100000*(1+s.refills)+s.net+c.net+tr.net+st.net-(a?.cost||0);
   }
   // The browser holds an exclusive Web Lock while a writer is connected. The
   // snapshot guard also refuses edits from stale pages restored by back/forward.
   A.wallet = (storage=null) => {
-    let raw=storage?.getItem(KEY)??null;
+    let raw=storage?.getItem(KEY)??null,streamerOn=false;
     let state=raw===null?fresh():JSON.parse(raw),fault='';
     if(state&&state.club===undefined)state.club=initialClub();
     if(state&&state.tiers===undefined)state.tiers=initialTiers();
+    if(state&&state.streamer===undefined)state.streamer=initialStreamer();
     if(!valid(state))throw Error('The local credits file is inconsistent.');
     function commit(next){
       if(fault||!valid(next))return false;
@@ -119,12 +129,16 @@
       });
       tiers.net+=tierAward;
       tiers.last=tierAward?{names:tierNames,amount:tierAward/100,round:id}:state.tiers.last;
-      const next={...state,rounds:id,balance:state.balance+returned+tierAward,net:state.net+delta,pending:null,tiers};
+      let cashback=0;const streamer={...state.streamer,journal:state.streamer.journal.slice()};
+      if(streamerOn){cashback=Math.min(STREAMER_CAP,Math.floor(risk*STREAMER_RATE/100));
+        streamer.net+=cashback;streamer.wagered+=risk;streamer.paid+=cashback;streamer.rounds++;
+        streamer.journal=[{time:Date.now(),game:a.game,wagered:risk,amount:cashback},...streamer.journal].slice(0,50);}
+      const next={...state,rounds:id,balance:state.balance+returned+tierAward+cashback,net:state.net+delta,pending:null,tiers,streamer};
       next.club=progress(state,risk,paid);
       const prev=state.stats[a.game]||{cost:0,paid:0,n:0};
       next.stats={...state.stats,[a.game]:{cost:prev.cost+risk,paid:prev.paid+paid,n:prev.n+1}};
       if(pot!=null)next.pots={...state.pots,[a.game+'/'+a.stake]:pot};
-      next.history=record(next,{id,label:A.byId(a.game).title,cost:risk/100,paid:(paid+tierAward)/100,delta:(delta+tierAward)/100,message:(String(message)+(tierAward?' · Progressive '+tierNames.join(' + ')+' credits':'')).slice(0,600)});
+      next.history=record(next,{id,label:A.byId(a.game).title,cost:risk/100,paid:(paid+tierAward+cashback)/100,delta:(delta+tierAward+cashback)/100,message:(String(message)+(tierAward?' · Progressive '+tierNames.join(' + ')+' credits':'')+(cashback?' · Streamer cashback '+(cashback/100)+' credits (5% wagered)':'')).slice(0,600)});
       return commit(next);
     }
     // An interrupted game cannot replay a draw or forfeit unused reservations.
@@ -168,6 +182,8 @@
         next.history=record(next,{label,message:'Cost '+fee/100+' · Returned '+picks.map(i=>dial[i]).join(' + ')+' credits',delta:delta/100});
         return commit(next)?{dial,picks,label,paid:paid/100,net:delta/100}:null;
       },
+      get streamer(){const st=state.streamer;return {net:st.net/100,wagered:st.wagered/100,paid:st.paid/100,rounds:st.rounds,rate:STREAMER_RATE,cap:STREAMER_CAP/100,journal:st.journal.map(e=>({...e,wagered:e.wagered/100,amount:e.amount/100}))};},
+      setStreamer(on){streamerOn=!!on;return streamerOn;},
       get tiers(){const tr=state.tiers;return {pots:tr.pots.map(x=>x/100),awards:tr.awards,last:tr.last?{...tr.last}:null};},
       get fault(){return fault;},
       get interrupted(){return !!pending;},

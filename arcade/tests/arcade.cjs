@@ -42,14 +42,16 @@ async function layout(p) {
 async function lobby(p) {
   await p.locator('#cards .poster>a').first().waitFor();
   const result = await p.evaluate(async()=>{
-    const links=[...document.querySelectorAll('#cards .poster>a')];
+    // Chantier 9 rails: a game may appear in several rails; check each once.
+    // Peek tiles legitimately sit partly offscreen inside their rail track.
+    const seen=new Set(), links=[...document.querySelectorAll('#cards .poster>a')].filter(a=>!seen.has(a.hash)&&seen.add(a.hash));
     const urls=new Set(), keys=new Set(), errors=[];
     if(document.documentElement.scrollWidth>innerWidth+1) errors.push('lobby horizontal overflow');
     for(const a of links) {
       const art=a.closest('.poster').querySelector('.artwork'), text=a.querySelector('h3');
       const id=a.hash.slice(1), r=a.getBoundingClientRect(), t=text?.getBoundingClientRect();
       if(!text || !art || !t.width || t.left<r.left-1 || t.right>r.right+1 || t.bottom>r.bottom+1 ||
-        r.width<90 || r.height<100 || r.left<-1 || r.right>innerWidth+1) errors.push('poster '+id);
+        r.width<90 || r.height<100) errors.push('poster '+id);
       if(!art) continue;
       const style=getComputedStyle(art);
       const url=style.backgroundImage.match(/^url\("(.+)"\)$/)?.[1];
@@ -116,7 +118,7 @@ async function play(p,{type,variant:v}) {
 }
 
 async function round(p,game,first,width) {
-  const launch=p.locator('#cards .poster>a[href="#'+game.id+'"]');
+  const launch=p.locator('#cards .poster>a[href="#'+game.id+'"]').first();
   await launch.scrollIntoViewIfNeeded();
   const start=await p.evaluate(()=>performance.now());
   await launch.click();

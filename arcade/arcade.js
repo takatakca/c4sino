@@ -139,7 +139,7 @@
     $('sound').setAttribute('aria-pressed',String(soundOn));
     $('sound').setAttribute('aria-label',$('sound').title=soundOn?'Mute sound':'Enable sound');
   };
-  function toast(message){clearTimeout(noticeTimer);$('notice').textContent=message;$('notice').hidden=false;noticeTimer=setTimeout(()=>$('notice').hidden=true,3100);}
+  function toast(message){if(window.C4StreamerOn)return;clearTimeout(noticeTimer);$('notice').textContent=message;$('notice').hidden=false;noticeTimer=setTimeout(()=>$('notice').hidden=true,3100);}
   const dialog=$('details'),copy=$('copy');
   function present(heading,...children){
     $('heading').textContent=heading;copy.replaceChildren(...children);dialog.showModal();dialog.scrollTop=0;
@@ -299,7 +299,7 @@
     syncClub();syncTiers();chipLabel.disabled=wallet.active;
     [...chipMenu.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===stakeIndex)));
     if(wallet.active)hideChips();
-    $('credits').textContent=fmt(wallet.balance);
+    $('credits').textContent=window.C4HideBalance?'•••':fmt(wallet.balance);document.dispatchEvent(new CustomEvent('c4:hud'));
     if(game)$('rtp').textContent='RTP '+rate(game)+' · '+pick('Max win','Gain max','Premio máx.')+' '+maxWin(game);
     $('amount').textContent=stake();
     $('refill').disabled=wallet.active;
@@ -533,7 +533,7 @@
     const big=entry.paid>=10*entry.cost;
     sound(big?'big':'win');
     if(!motion)return;
-    const overlay=el('div','game-salute'+(big?' elite':'')),num=el('strong','',signedClub(entry.delta));
+    const overlay=el('div','game-salute'+(big?' elite':'')+(window.C4StreamerOn?' streamer-salute':'')),num=el('strong','',signedClub(entry.delta));
     overlay.setAttribute('aria-hidden','true');
     overlay.append(el('span','',big?'Big win':'Net win'),num,el('small','','Free credits'));
     if(big)for(let k=0;k<36;k++){
@@ -552,22 +552,61 @@
   const category={all:'All games',lottery:'Lottery',slots:'Slots',blackjack:'Blackjack',roulette:'Roulette',crash:'Crash',tables:'Tables',instant:'Instant',favourites:'Favourites'};
   const picks=[0,1,9,42,47,37,64,62,63,6,33,57,24,18,61,51,11,2,49,53,60,7,20,59,36,32,38,43];
   const order=[...new Set([...picks,...A.games.map(g=>g.art)])].map(i=>A.games[i]);
+  const EXCLUSIVE=['war-battle-slot','golden-stream-crash','fortune-sakura'];
+  function badgeFor(g){
+    if(EXCLUSIVE.includes(g.id))return pick('Exclusive','Exclusif','Exclusivo');
+    if(g.id==='wheel-of-fortune-c4')return 'Bonus';
+    if(g.type==='slots')return 'Jackpot';
+    return '';
+  }
+  function tile(g){
+    const card=el('article','poster'),a=el('a'),art=el('span'),launch=el('span','launch'),fav=el('button','favorite');
+    a.href='#'+g.id;a.setAttribute('aria-label',pick('Play ','Jouer à ','Jugar a ')+g.title);A.art(art,g);
+    launch.append(icon('play'));
+    const badge=badgeFor(g);
+    a.append(art,launch);
+    if(badge)a.append(el('span','tile-badge badge-'+badge.toLowerCase(),badge));
+    a.append(el('h3','',g.title),el('small','',A.types[g.type]+' · RTP '+rate(g)));
+    a.addEventListener('click',()=>lastFocus=g.id);
+    fav.append(icon('heart'));mark(fav,g);fav.onclick=()=>like(fav,g);
+    card.append(a,fav);return card;
+  }
+  function rail(title,games,key){
+    const sec=el('section','rail');sec.dataset.rail=key||title;
+    const head=el('div','rail-head');head.append(el('h2','',title));
+    const all=button(pick('See all','Voir tout','Ver todo'),()=>{if(key&&category[key])select(key);$('collection').scrollIntoView({behavior:motion?'smooth':'auto'});});
+    all.className='rail-all';head.append(all);
+    const track=el('div','rail-track');track.append(...games.map(tile));
+    sec.append(head,track);return sec;
+  }
   function render(){
     const q=$('search').value.toLowerCase().trim();
     const list=order.filter(g=>(filter==='all'||g.type===filter||filter==='favourites'&&likes.has(g.id))&&[g.title,g.original,g.id,A.types[g.type]].some(x=>x.toLowerCase().includes(q)));
-    $('collection').textContent=q?'Results':category[filter];$('count').textContent=list.length;
+    $('collection').textContent=q?pick('Results','Résultats','Resultados'):category[filter];$('count').textContent=list.length;
     $('home').classList.toggle('selected',filter!=='favourites');$('saved').classList.toggle('selected',filter==='favourites');
     for(const b of $('filters').children)b.setAttribute('aria-pressed',String(b.dataset.type===filter));
-    $('cards').replaceChildren(...list.map(g=>{
-      const card=el('article','poster'),a=el('a'),art=el('span'),launch=el('span','launch'),fav=el('button','favorite');
-      a.href='#'+g.id;a.setAttribute('aria-label','Play '+g.title);A.art(art,g);
-      launch.append(icon('play'));a.append(art,launch,el('h3','',g.title),el('small','',A.types[g.type]));
-      a.addEventListener('click',()=>lastFocus=g.id);
-      fav.append(icon('heart'));mark(fav,g);fav.onclick=()=>like(fav,g);
-      card.append(a,fav);return card;
-    }));
+    const cards=$('cards');
+    if(filter==='all'&&!q){
+      cards.className='rails';
+      const byType=t=>order.filter(g=>g.type===t);
+      cards.replaceChildren(
+        rail(pick('Most popular','Les plus populaires','Los más populares'),order.slice(0,14),'all'),
+        rail(pick('C4SINO exclusives','Exclusifs C4SINO','Exclusivos C4SINO'),EXCLUSIVE.map(id=>A.byId(id)).concat([A.byId('aurora-6-49')]),'all'),
+        rail(pick('Slots','Machines à sous','Tragamonedas')+' · 37',byType('slots'),'slots'),
+        rail('Blackjack · 5',byType('blackjack'),'blackjack'),
+        rail('Roulette · 5',byType('roulette'),'roulette'),
+        rail(pick('Crash & arcade','Crash et arcade','Crash y arcade')+' · 5',byType('crash'),'crash'),
+        rail(pick('Tables','Tables','Mesas')+' · 5',byType('tables'),'tables'),
+        rail('Insta Play · 5',byType('instant'),'instant'),
+        rail(pick('Lottery','Loterie','Lotería')+' · 3',byType('lottery'),'lottery')
+      );
+    }else{
+      cards.className='grid';
+      cards.replaceChildren(...list.map(tile));
+    }
     $('empty').hidden=list.length!==0;
-    $('empty').querySelector('p').textContent=q?'No games match that search.':'Select a heart to save a favourite.';
+    $('empty').querySelector('p').textContent=q?pick('No games match that search.','Aucun jeu ne correspond à cette recherche.','Ningún juego coincide con esa búsqueda.'):pick('Select a heart to save a favourite.','Touche un cœur pour enregistrer un favori.','Toca un corazón para guardar un favorito.');
+    document.dispatchEvent(new CustomEvent('c4:render',{detail:{filter,q,count:list.length}}));
   }
   function select(key){
     filter=key;$('search').value='';render();
@@ -633,7 +672,7 @@
     if(!game&&next)saveY=scrollY;
     if(dispose)dispose();dispose=null;epoch++;game=next;
     $('table').replaceChildren();$('scene').replaceChildren();
-    $('lobby').hidden=!!game;$('player').hidden=!game;
+    $('lobby').hidden=!!game;$('player').hidden=!game;document.body.classList.toggle('in-game',!!game);document.dispatchEvent(new CustomEvent('c4:route',{detail:{game:game?game.id:null}}));
     if(!game){
       document.title='C4SINO | Free arcade';render();scrollTo(0,saveY);
       if(lastFocus)$('cards').querySelector('a[href="#'+lastFocus+'"]')?.focus({preventScroll:true});
@@ -670,6 +709,7 @@
   });
   setInterval(()=>{if(!wallet.active&&!dialog.open&&game)protection();},1800000);
   addEventListener('beforeunload',e=>{if(wallet.active){e.preventDefault();e.returnValue='';}});
+  window.C4LobbyAPI={wallet,fmt,pick,signed,select,render,rate,goHome,present,para,sub,button,toast,icon,el,likes,protection,log,rules,game:()=>game,filter:()=>filter};
   updateHUD();route();
   if(!persistent)toast('Browser storage unavailable · Credits last for this visit only');
   else if(wallet.interrupted)toast('Previous round recorded · See Round history for the result.');

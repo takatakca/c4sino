@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="cards.css">
 <link rel="stylesheet" href="wheel.css">
 <link rel="stylesheet" href="instant.css">
+<link rel="stylesheet" href="lobby.css">
 <script defer src="../js/i18n.js"></script>
 <script defer src="catalog.js"></script>
 <script defer src="ledger.js"></script>
@@ -20,12 +21,18 @@
 <script defer src="wheel.js"></script>
 <script defer src="instant.js"></script>
 <script defer src="arcade.js"></script>
+<script defer src="lobby.js"></script>
 </head>
 <body>
 <header class="mast">
   <div class="wrap bar">
+    <button id="burger" class="round" aria-label="Menu" aria-expanded="false" aria-controls="drawer"><span class="burger-lines" aria-hidden="true"></span></button>
     <a href="#" class="brand" aria-label="C4SINO arcade"><svg viewBox="0 0 40 40" width="36" height="36" fill="currentColor" aria-hidden="true"><path d="M20 0 27 10 20 21 13 10Z M11 12 18 23 11 33 4 23Z M29 12 36 23 29 33 22 23Z M20 26 27 36H13Z"/></svg><b>C<span>4</span>SINO</b></a>
     <nav aria-label="Arcade"><button id="home" class="selected">Games</button><button id="saved">Favourites</button><button id="history">History</button></nav>
+    <div class="guest-actions">
+      <button id="guestBtn" class="guest-on" type="button"></button>
+      <button id="signupBtn" class="signup-paused" type="button"></button>
+    </div>
     <div class="utilities">
       <button class="safe" id="safe" data-icon="shield" aria-label="Safe play" title="Safe play"><span>Safe play</span></button>
       <button id="sound" class="round" data-icon="muted" title="Enable sound" aria-label="Enable sound" aria-pressed="false"></button>
@@ -33,6 +40,8 @@
     </div>
   </div>
 </header>
+<div id="drawer" hidden></div>
+<nav id="catRail" aria-label="Categories"></nav>
 <main class="wrap">
   <section id="lobby">
     <div class="hero">
@@ -43,13 +52,16 @@
         <p>Pick six numbers. Watch the draw under the northern lights.</p>
         <div class="featureActions"><a class="playNow" href="#aurora-6-49" data-icon="play">Play free</a><button id="drawRules" class="glass" data-icon="info">How to play</button></div>
       </div>
+      <div id="heroJackpot"></div>
     </div>
+    <div id="streamerBar"></div>
     <div class="tools"><h2 id="collection">All games</h2><span id="count"></span>
       <label class="search" data-icon="search"><input id="search" type="search" placeholder="Search" maxlength="72" aria-label="Search games"></label>
     </div>
     <div id="filters" role="group" aria-label="Categories"></div>
     <div id="cards"></div>
     <div id="empty" hidden><p></p><button class="action">Show all games</button></div>
+    <div id="lobbySections"></div>
   </section>
   <section id="player" hidden aria-labelledby="title">
     <div class="playerbar">
@@ -67,6 +79,7 @@
         <div id="change"><span>Net result</span><strong id="net">—</strong></div>
       </div>
     </div>
+    <div id="streamerGameBar"></div>
     <div class="session"><strong id="rtp"></strong><span id="clock"></span><button data-icon="history" id="recent">Round history</button><button id="pause" data-icon="shield">Take a break</button></div>
   </section>
   <noscript><h2>Game directory</h2>
@@ -140,6 +153,9 @@
   </ul></noscript>
 </main>
 <footer class="wrap"><strong>18+ Québec</strong><span>Free play only. Virtual credits have no cash value. No purchases or withdrawals.</span><nav aria-label="Legal"><a href="../terms.html">Terms</a> · <a href="../privacy.html">Privacy</a> · <a href="../fair-play.html">Fair Play</a> · <a href="../responsible-gambling.html">Responsible gambling</a></nav><button id="safety">Player protection</button></footer>
+<div id="bigFooter"></div>
+<div id="floaters"></div>
+<nav id="bottomNav" aria-label="Mobile"></nav>
 <dialog id="details" aria-labelledby="heading"><div class="box">
   <div class="dialogbar"><h2 id="heading"></h2><button id="dismiss" class="round" data-icon="close" aria-label="Close"></button></div>
   <div id="copy"></div>
