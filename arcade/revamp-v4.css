@@ -49,3 +49,100 @@
 .content-plus{font-size:40px;line-height:1;color:#ffd166}
 @media(max-width:760px){.content-grid{grid-template-columns:1fr 1fr}.content-thumb{height:104px}.content-play{top:32px}}
 @media(max-width:760px){.hero-wheel{--ws:92px;padding:10px}.hero-wheel-copy{min-width:0}.hero-wheel-title{font-size:17px!important;white-space:normal}.hero-wheel-sub{display:none}}
+
+/* ===== v5 correction Matt 2026-12-22 23:13-23:16 =====
+   Marquise JACKPOT aimee: intacte. Roue seulement mieux.
+   Vrai video WAR facade plein cadre, streamer riche lisible. */
+/* 1. Vrai WAR plein telephone: aucun overlay, aucun crop */
+.cine-phone{width:min(330px,88vw)}
+.wardemo-screen.v4-real-war{padding:0!important;aspect-ratio:9/16;background:#05030d}
+.v4-war-video{object-fit:contain!important;background:#05030d}
+.v4-real-war .wardemo-status,.v4-real-war .wardemo-jp,.v4-real-war .wardemo-popup,.v4-real-war .wardemo-glass{display:none!important}
+.wardemo-spin{bottom:14px}
+/* 2. Roue bonus seulement: metal casino cinematographique, segments profonds, pegs, lumiere */
+.hero-wheel-disc{
+ background:
+  radial-gradient(circle at 50% 50%,transparent 52%,rgba(0,0,0,.42) 74%,rgba(0,0,0,.78) 100%),
+  conic-gradient(from -15deg,#7d0d24 0 30deg,#8a5a00 30deg 60deg,#17356e 60deg 90deg,#075c43 90deg 120deg,#5d1f73 120deg 150deg,#7c2d00 150deg 180deg,#7d0d24 180deg 210deg,#8a5a00 210deg 240deg,#17356e 240deg 270deg,#075c43 270deg 300deg,#5d1f73 300deg 330deg,#7c2d00 330deg 360deg);
+ border:8px solid #4a2f00;outline:3px solid #ffdf8a;outline-offset:-12px;
+ box-shadow:inset 0 0 0 2px rgba(255,240,200,.65),inset 0 18px 30px rgba(255,255,255,.34),inset 0 -26px 40px rgba(0,0,0,.78),inset 14px 0 28px rgba(0,0,0,.35),inset -14px 0 28px rgba(255,255,255,.14),0 20px 44px rgba(0,0,0,.72),0 0 52px rgba(255,190,70,.42);
+ animation-duration:26s}
+.hero-wheel-disc::before{background:
+ repeating-conic-gradient(rgba(255,238,190,.95) 0 1.4deg,rgba(0,0,0,.55) 1.4deg 2.4deg,transparent 2.4deg 30deg),
+ radial-gradient(circle at 28% 18%,rgba(255,255,255,.62),transparent 40%),
+ radial-gradient(circle at 78% 88%,rgba(0,0,0,.52),transparent 52%)}
+.hero-wheel-disc::after{content:'';position:absolute;inset:6%;border-radius:50%;
+ background:repeating-conic-gradient(rgba(255,246,214,.95) 0 2deg,transparent 2deg 30deg);
+ -webkit-mask:radial-gradient(circle,transparent 88%,#000 89%,#000 96%,transparent 97%);
+ mask:radial-gradient(circle,transparent 88%,#000 89%,#000 96%,transparent 97%);opacity:.9}
+.hero-wheel-hub{font-size:calc(var(--ws)*.2);letter-spacing:.04em}
+.hero-wheel-pointer{border-top-color:#ffe9a8;filter:drop-shadow(0 4px 6px rgba(0,0,0,.75)) drop-shadow(0 0 12px rgba(255,200,80,.95))}
+/* 3. Streamer riche lisible: art reel visible, fond lumineux, gros texte */
+.streamer-hero{background:radial-gradient(120% 160% at 0% 0%,rgba(255,45,120,.34),transparent 52%),radial-gradient(100% 140% at 100% 100%,rgba(124,92,255,.38),transparent 55%),linear-gradient(125deg,#241040,#12071f 62%,#0b0416);border-color:rgba(255,209,102,.38);box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 44px rgba(255,45,120,.16)}
+.streamer-hero .card-art{min-height:300px;object-position:center 28%;filter:saturate(1.12) contrast(1.05)}
+.streamer-hero-body{padding:30px 32px;gap:14px}
+.streamer-hero-body h3{font-size:clamp(30px,3.4vw,44px);line-height:1.05;color:#fff;text-shadow:0 3px 18px rgba(0,0,0,.55)}
+.streamer-hero-body p{font-size:16.5px;line-height:1.62;color:#f1eaff}
+.streamer-play{width:64px;height:64px}
+.feature-chips span{font-size:13.5px;padding:8px 13px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22)}
+.content-boxes{background:radial-gradient(110% 150% at 0% 0%,rgba(255,209,102,.16),transparent 50%),linear-gradient(160deg,#20103d,#0d0518);border-color:rgba(255,209,102,.3)}
+.content-boxes-head h3{font-size:27px;color:#fff}
+.content-box strong{font-size:16px;color:#fff}
+.content-box small{font-size:13px}
+.content-thumb{height:150px}
+@media(max-width:760px){
+ .streamer-hero .card-art{min-height:210px;max-height:240px}
+ .streamer-hero-body{padding:22px 20px 26px}
+ .streamer-hero-body h3{font-size:31px}
+ .streamer-hero-body p{font-size:15.5px}
+ .content-thumb{height:118px}
+ .content-grid{grid-template-columns:1fr 1fr}
+}
+/* v5.1 lisibilite mobile: roue plus grande claire, telephone droit plein */
+@media(max-width:760px){
+ .hero-wheel{--ws:96px!important;gap:10px}
+ .hero-wheel-disc{filter:brightness(1.28) saturate(1.25)}
+ .cine-phone{transform:none!important;width:min(318px,90vw)}
+ .cine-phone-wrap{animation:none!important}
+ .wardemo-spin{position:relative!important;left:auto;right:auto;bottom:auto;width:calc(100% - 24px);margin:12px}
+}
+.hero-wheel-disc{filter:brightness(1.18) saturate(1.18)}
+
+/* Measure the original phone from its screen, including the playback button.
+   The stage vignette and chips stay behind the phone. */
+.cine-stage {display:grid;place-items:center;padding:30px 8px}
+.cine-stage .cine-phone-wrap {
+  position:relative;inset:auto;z-index:7;transform:none;animation:none;
+  width:min(330px,100%);min-width:0;
+}
+.cine-stage .cine-phone {width:100%;transform:none;box-sizing:border-box;border-radius:32px}
+.cine-stage .wardemo-screen.v4-real-war {
+  border-radius:18px;aspect-ratio:auto;overflow:hidden;padding:6px 0!important;
+}
+.cine-stage .v4-war-video {
+  display:block;position:static;width:100%;height:auto;aspect-ratio:9/16;object-fit:contain
+}
+.cine-stage .wardemo-spin {
+  display:block;position:relative;inset:auto;width:calc(100% - 24px);margin:10px auto 2px;
+  min-height:44px;height:auto;line-height:1.25;font-size:1rem;letter-spacing:.02em;padding:12px 6px;
+  animation:none;
+}
+/* Once past the game catalogue, release its two sticky filter rows so that
+   the phone and streamer cards can use the full space between both bars. */
+.reading-showcase:not(.in-game) :is(#catRail, #filters) {position:relative;top:auto}
+body #streamersSection {scroll-margin-top:7rem}
+.cine-stage .cine-phone-wrap {
+  width:min(330px,100%,max(174px,calc((100svh - 292px) * .5625 + 22px)));
+}
+.cine-stage .cine-phone {scroll-margin-top:32px}
+@media (max-height: 600px) {
+  .reading-showcase:not(.in-game) .mast {position:relative}
+  .cine-stage .cine-phone-wrap {width:min(300px,100%,max(174px,calc((100svh - 208px) * .5625 + 22px)))}
+  .cine-stage .cine-phone {scroll-margin:0 0 75px}
+}
+.war-film-actions {
+  display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:12px;
+  margin:20px auto 0; position:relative; z-index:6;
+}
+.war-film-actions .war-film-switch {min-height:46px; height:auto; padding:12px 18px}
+.app-showcase.cine .war-film-actions .big-play {margin-top:0}

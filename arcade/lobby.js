@@ -214,17 +214,14 @@
     heroJP.raf = requestAnimationFrame(step);
   }
 
-  /* ---------- Streamer bars (lobby + game) ---------- */
-  function streamerSwitch() {
-    const wrap = el('label', 'streamer-switch');
-    const input = el('input'); input.type = 'checkbox'; input.checked = S.on;
-    input.setAttribute('aria-label', pick('Streamer Mode', 'Mode Streamer', 'Modo Streamer'));
-    input.onchange = () => setStreamer(input.checked);
-    wrap.append(input, el('span', 'switch-track'), el('span', 'switch-label',
-      pick('Streamer Mode', 'Mode Streamer', 'Modo Streamer') + (S.on ? ' · ON' : '')));
-    return wrap;
+  function streamLabel() {
+    return S.on ? pick('Turn Streamer Mode off', 'Éteindre le Mode Streamer', 'Apagar Modo Streamer')
+                : pick('Turn Streamer Mode on', 'Allumer le Mode Streamer', 'Encender Modo Streamer');
   }
-    /* ---------- Streamer bars (lobby + game) — GGPoker-style, honest state ---------- */
+  function streamBadge() {
+    return S.on ? pick('STREAMER MODE · ON', 'MODE STREAMER · ACTIF', 'MODO STREAMER · ACTIVO')
+                : pick('STREAMER MODE', 'MODE STREAMER', 'MODO STREAMER');
+  }
   function streamerSwitch() {
     const wrap = el('label', 'streamer-switch');
     const input = el('input'); input.type = 'checkbox'; input.checked = S.on;
@@ -235,6 +232,11 @@
     return wrap;
   }
   function renderStreamerBars() {
+    document.body.classList.remove('cards-revealed');
+    const badge = document.querySelector('.streamer-badge');
+    const toggle = document.querySelector('.streamer-how .streamer-cta');
+    if (badge) badge.textContent = streamBadge();
+    if (toggle) toggle.textContent = streamLabel();
     for (const id of ['streamerBar', 'streamerGameBar']) {
       const host = $(id); if (!host) continue;
       host.replaceChildren();
@@ -269,8 +271,11 @@
           stats.append(cell);
         });
         mid.append(stats,
-          el('span', 'streamer-note', pick('Balance & notifications private',
-            'Solde et notifications privés', 'Saldo y notificaciones privados')));
+          el('span', 'streamer-note', [
+            S.hideBalance ? pick('Balance hidden', 'Solde masqué', 'Saldo oculto') : pick('Balance visible', 'Solde visible', 'Saldo visible'),
+            S.hideCards ? pick('Cards hidden', 'Cartes masquées', 'Cartas ocultas') : pick('Cards visible', 'Cartes visibles', 'Cartas visibles'),
+            pick('Notifications muted', 'Notifications coupées', 'Notificaciones silenciadas')
+          ].join(' · ')));
       } else {
         mid.append(el('span', 'streamer-note', pick(
           'Private balance · hidden cards · 5% virtual-credit cashback on wagers',
@@ -279,12 +284,16 @@
       }
 
       const actions = el('div', 'streamer-actions');
-      if (S.on) {
+      if (S.on && S.hideCards && id === 'streamerGameBar') {
         const reveal = el('button', 'streamer-reveal',
           pick('Hold to reveal cards', 'Maintenir pour révéler les cartes', 'Mantén para revelar cartas'));
         const show = on => document.body.classList.toggle('cards-revealed', on);
         reveal.addEventListener('pointerdown', () => show(true));
         ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => reveal.addEventListener(ev, () => show(false)));
+        reveal.addEventListener('keydown', e => {
+          if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); show(true); }
+        });
+        for (const ev of ['keyup','blur','lostpointercapture']) reveal.addEventListener(ev, () => show(false));
         actions.append(reveal);
       }
       const panel = el('button', 'streamer-panel-btn',
@@ -316,6 +325,7 @@
     const mins = S.startedAt ? Math.max(0, Math.floor((Date.now() - S.startedAt) / 60000)) : 0;
     const toggle = (label, key) => {
       const b = a.button(label + ' · ' + (S[key] ? 'ON' : 'OFF'), () => { S[key] = !S[key]; saveS(); applyStreamer(); streamerPanel(); });
+      b.classList.add('streamer-privacy');
       b.setAttribute('aria-pressed', String(S[key])); return b;
     };
     const clip = a.button(pick('Clip / replay biggest win', 'Clip / rejouer le plus gros gain', 'Clip / repetir la mayor ganancia'), () => replayBiggest(ses));
@@ -326,9 +336,9 @@
           'Aucun cashback versé pour le moment. Active le Mode Streamer et termine une manche.',
           'Aún no hay cashback pagado. Activa el Modo Streamer y termina una ronda.'))];
     a.present(pick('Streamer panel', 'Panneau streamer', 'Panel streamer'),
-      a.para(pick('Open to every guest in this preview. Your name and email are never shown. No stream is connected here, so no LIVE badge is displayed.',
-        'Ouvert à tous les invités dans cette preview. Ton nom et ton courriel ne sont jamais affichés. Aucun stream n’est branché ici, donc aucun badge EN DIRECT n’est affiché.',
-        'Abierto a todos los invitados en esta vista previa. Tu nombre y correo nunca se muestran. Ningún stream está conectado aquí, así que no se muestra insignia EN VIVO.')),
+      a.para(pick('No stream is connected. These settings only affect what appears on this screen.',
+        'Aucun stream n’est branché. Ces réglages changent uniquement ce qui apparaît sur cet écran.',
+        'Ningún stream está conectado. Estos ajustes solo cambian lo que se ve en esta pantalla.')),
       a.sub(pick('Session', 'Session', 'Sesión')),
       a.para((S.on ? pick('Streaming session', 'Session de stream', 'Sesión de stream') + ' · ' + mins + ' min · ' : pick('Streamer Mode is off. ', 'Mode Streamer éteint. ', 'Modo Streamer apagado. ')) +
         ses.rounds + ' ' + pick('rounds', 'manches', 'rondas') + ' · ' + pick('wagered', 'misé', 'apostado') + ' ' + fmt(ses.wagered) +
@@ -358,14 +368,19 @@
   }
   function replayBiggest(ses) {
     const best = ses.rows.reduce((b, h) => (!b || h.delta > b.delta) ? h : b, null);
-    const overlay = el('div', 'clip-replay');
+    const details = $('details');
+    if (details?.open) details.close();
+    const overlay = el('button', 'clip-replay');
+    overlay.type = 'button';
     overlay.append(
       el('span', 'clip-kicker', pick('CLIP REPLAY', 'REPLAY DU CLIP', 'REPETICIÓN DEL CLIP')),
       el('strong', '', best ? (best.delta > 0 ? '+' : '') + fmt(best.delta) : '—'),
       el('small', '', best ? best.label + ' · ' + pick('wagered', 'misé', 'apostado') + ' ' + fmt(best.cost) + ' · ' + pick('returned', 'retourné', 'devuelto') + ' ' + fmt(best.paid)
                            : pick('No settled round this session yet.', 'Aucune manche réglée cette session.', 'Ninguna ronda liquidada en esta sesión.')));
     overlay.onclick = () => overlay.remove();
+    overlay.onkeydown = e => { if (e.key === 'Escape') overlay.remove(); };
     document.body.append(overlay);
+    overlay.focus({preventScroll:true});
     setTimeout(() => overlay.remove(), 4200);
   }
 
@@ -418,36 +433,46 @@
     const box = el('article', 'streamer-card content-boxes');
     const head = el('div', 'content-boxes-head');
     head.append(el('h3', '', pick('Streamer wall', 'Mur des streamers', 'Muro de streamers')),
-      el('p', '', pick('Clips and posts from C4SINO streamers land here.',
-        'Les clips et publications des streamers C4SINO atterrissent ici.',
-        'Los clips y publicaciones de los streamers de C4SINO llegan aquí.')));
+      el('p', '', pick('See your best round or watch a recorded game of WAR.',
+        'Revois le résultat de ta meilleure manche ou regarde une partie de WAR.',
+        'Revisa el resultado de tu mejor ronda o mira una partida de WAR.')));
     box.append(head);
     const grid = el('div', 'content-grid');
     const ses = sessionStats();
     const mine = el('button', 'content-box content-mine'); mine.type = 'button';
     mine.append(el('span', 'content-thumb content-thumb-war'),
       el('span', 'content-play', '▶'),
-      el('strong', '', pick('Your clip', 'Ton clip', 'Tu clip')),
+      el('strong', '', pick('Best round', 'Ta meilleure manche', 'Tu mejor ronda')),
       el('small', '', ses.rounds
-        ? pick('Replay your best round this session', 'Revois ta meilleure manche de la session', 'Revive tu mejor ronda de la sesión')
-        : pick('Play a round, your clip appears here', 'Joue une manche, ton clip apparaît ici', 'Juega una ronda, tu clip aparece aquí')));
+        ? pick('View result', 'Voir le résultat', 'Ver resultado')
+        : pick('Play a round to see the result', 'Joue une manche pour voir ton résultat', 'Juega una ronda para ver el resultado')));
     mine.onclick = () => replayBiggest(sessionStats());
     grid.append(mine);
-    [['WAR', 'art/collection1.webp'], ['Fortune Sakura', 'art/collection2.webp'],
+    [['WAR', 'art/war.webp'], ['Fortune Sakura', 'art/pagoda.webp'],
      ['Golden Stream', 'art/collection3.webp'], ['VIP Blackjack', 'art/collection4.webp']
     ].forEach(([name, img]) => {
       const b = el('button', 'content-box content-slot'); b.type = 'button';
       const im = el('img', 'content-thumb'); im.src = img; im.alt = ''; im.loading = 'lazy';
       b.append(im, el('span', 'content-play', '▶'),
         el('strong', '', name),
-        el('small', '', pick('Streamer post coming here', 'Publication streamer bientôt ici', 'Publicación streamer pronto aquí')));
-      b.onclick = streamerPanel;
+        el('small', '', name === 'WAR'
+          ? pick('Watch gameplay', 'Voir la partie', 'Ver la partida')
+          : pick('Streamer panel', 'Panneau streamer', 'Panel streamer')));
+      b.onclick = name === 'WAR' ? () => {
+        const phone = document.querySelector('#appSection .cine-phone');
+        if (phone?.querySelector('video')?.getAttribute('src') === 'war-video/war.mp4') {
+          document.querySelector('#appSection .war-film-switch')?.click();
+          return;
+        }
+        phone?.scrollIntoView({block:'center', behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+        phone?.querySelector('button')?.focus({preventScroll:true});
+      } : streamerPanel;
       grid.append(b);
     });
     const add = el('button', 'content-box content-add'); add.type = 'button';
     add.append(el('span', 'content-plus', '+'),
-      el('strong', '', pick('Post your clip', 'Publie ton clip', 'Publica tu clip')),
-      el('small', '', pick('Turn on Streamer Mode to start', 'Allume le Mode Streamer pour commencer', 'Enciende el Modo Streamer para empezar')));
+      el('strong', '', pick('My settings', 'Mes réglages', 'Mis ajustes')),
+      el('small', '', pick('Privacy and cashback', 'Confidentialité et cashback', 'Privacidad y cashback')));
     add.onclick = streamerPanel;
     grid.append(add);
     box.append(grid);
@@ -477,9 +502,9 @@
     SOCIAL_ICONS.forEach(icon => socials.append(socialButton(icon)));
     head.append(socials,
       el('p', 'social-note', pick(
-        'No C4SINO account is linked on these networks yet — every icon opens your Streamer panel, never a fake profile.',
-        'Aucun compte C4SINO n’est encore lié sur ces réseaux — chaque icône ouvre ton panneau Streamer, jamais un faux profil.',
-        'Aún no hay cuenta C4SINO vinculada en estas redes: cada icono abre tu panel Streamer, nunca un perfil falso.')));
+        'These shortcuts open your Streamer panel. They do not start a broadcast.',
+        'Ces raccourcis ouvrent ton panneau streamer. Ils ne lancent aucune diffusion.',
+        'Estos accesos abren tu panel de streamer. No inician una transmisión.')));
     s.append(head);
 
     const cards = el('div', 'streamer-cards');
@@ -488,7 +513,7 @@
     /* Card 1 — hero streamer card (art + real feature chips, no LIVE claim) */
     const hero = el('article', 'streamer-card streamer-hero');
     const heroImg = el('img', 'card-art');
-    heroImg.src = 'art/collection1.webp'; heroImg.alt = ''; heroImg.loading = 'lazy';
+    heroImg.src = 'art/war.webp'; heroImg.alt = ''; heroImg.loading = 'lazy';
     heroImg.setAttribute('aria-hidden', 'true');
     const heroBody = el('div', 'streamer-hero-body');
     const play = el('button', 'streamer-play');
@@ -497,20 +522,18 @@
     play.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>';
     play.onclick = streamerPanel;
     heroBody.append(
-      el('span', 'streamer-badge', S.on
-        ? pick('STREAMER MODE · ON', 'MODE STREAMER · ACTIF', 'MODO STREAMER · ACTIVO')
-        : pick('STREAMER MODE', 'MODE STREAMER', 'MODO STREAMER')),
+      el('span', 'streamer-badge', streamBadge()),
       play,
       el('h3', '', pick('Your stream, your rules', 'Ton stream, tes règles', 'Tu stream, tus reglas')),
       el('p', '', pick(
-        'No stream is connected to this preview yet, so there is no LIVE rail and no invented viewer count. Your session panel, privacy tools and cashback journal work right now.',
-        'Aucun stream n’est branché à cette preview pour le moment, donc aucun rail EN DIRECT et aucun compteur de spectateurs inventé. Ton panneau de session, ta confidentialité et ton journal de cashback fonctionnent dès maintenant.',
-        'Ningún stream está conectado a esta vista previa todavía, así que no hay carril EN VIVO ni conteo de espectadores inventado. Tu panel de sesión, privacidad y registro de cashback funcionan ahora.')));
+        'Choose what to hide before sharing your screen. Review your rounds and virtual credits in the Streamer panel.',
+        'Choisis ce que tu veux masquer avant de partager ton écran. Consulte tes manches et tes crédits virtuels dans le panneau streamer.',
+        'Elige qué ocultar antes de compartir la pantalla. Revisa tus rondas y créditos virtuales en el panel de streamer.')));
     const chips = el('div', 'feature-chips');
-    [pick('5% cashback on wagers', 'Cashback 5 % sur les mises', 'Cashback 5 % sobre apuestas'),
-     pick('Balance hidden', 'Solde masqué', 'Saldo oculto'),
-     pick('Cards hidden until reveal', 'Cartes cachées avant révélation', 'Cartas ocultas hasta revelar'),
-     pick('Notifications muted', 'Notifications coupées', 'Notificaciones silenciadas')
+    [pick('5% virtual cashback', '5 % en crédits virtuels', '5 % en créditos virtuales'),
+     pick('Balance privacy', 'Solde confidentiel', 'Privacidad del saldo'),
+     pick('Card privacy', 'Cartes privées', 'Cartas privadas'),
+     pick('Silent mode', 'Mode silencieux', 'Modo silencioso')
     ].forEach(t => chips.append(el('span', '', t)));
     heroBody.append(chips);
     const heroBtn = el('button', 'action primary streamer-cta',
@@ -519,37 +542,7 @@
     heroBody.append(heroBtn);
     hero.append(heroImg, heroBody);
 
-    /* Card 2 — real local wins only (this device), never invented winners */
-    const feed = el('article', 'streamer-card wins-feed');
-    const feedImg = el('img', 'card-art card-art-top');
-    feedImg.src = 'art/collection2.webp'; feedImg.alt = ''; feedImg.loading = 'lazy';
-    feedImg.setAttribute('aria-hidden', 'true');
-    const feedBody = el('div', 'streamer-card-body');
-    feedBody.append(el('h3', '', pick('Your recent wins on this device',
-      'Tes gains récents sur cet appareil', 'Tus ganancias recientes en este dispositivo')));
-    const wins = api() ? api().wallet.history.filter(h => h.id && h.delta > 0).slice(0, 5) : [];
-    if (wins.length) {
-      wins.forEach((h, i) => {
-        const row = el('p', 'win-row');
-        row.append(el('span', 'win-rank', String(i + 1)),
-          el('span', 'win-game', h.label),
-          el('span', 'win-amount', '+' + fmt(h.delta) + ' ' + pick('credits', 'crédits', 'créditos')));
-        feedBody.append(row);
-      });
-    } else {
-      feedBody.append(el('p', 'wins-empty', pick(
-        'No settled win yet on this device. Your real wins will light up here — never invented ones.',
-        'Aucun gain réglé pour le moment sur cet appareil. Tes vrais gains s’allumeront ici — jamais des gains inventés.',
-        'Ninguna ganancia liquidada aún en este dispositivo. Tus ganancias reales se encenderán aquí, nunca inventadas.')));
-    }
-    const ses = sessionStats();
-    if (S.on) feedBody.append(el('p', 'session-line',
-      pick('This session: ', 'Cette session : ', 'Esta sesión: ') + ses.rounds + ' ' +
-      pick('rounds', 'manches', 'rondas') + ' · ' + pick('wagered', 'misé', 'apostado') + ' ' +
-      fmt(ses.wagered) + ' · ' + pick('biggest win', 'plus gros gain', 'mayor ganancia') + ' +' + fmt(ses.biggest)));
-    feed.append(feedImg, feedBody);
-
-    /* Card 3 — how it works, 3 real steps + one-tap toggle */
+    /* The middle card is the streamer wall. */
     const how = el('article', 'streamer-card streamer-how');
     const howImg = el('img', 'card-art card-art-top');
     howImg.src = 'art/aurora.webp'; howImg.alt = ''; howImg.loading = 'lazy';
@@ -558,18 +551,12 @@
     howBody.append(el('h3', '', pick('Live-ready in 3 taps', 'Prêt à streamer en 3 touches', 'Listo para transmitir en 3 toques')));
     const steps = el('ol', 'streamer-steps');
     [pick('Turn Streamer Mode on — lobby or any game.', 'Allume le Mode Streamer — lobby ou n’importe quel jeu.', 'Enciende el Modo Streamer: lobby o cualquier juego.'),
-     pick('Balance, cards and notifications go private.', 'Solde, cartes et notifications deviennent privés.', 'Saldo, cartas y notificaciones se vuelven privados.'),
+     pick('Choose whether to hide your balance and cards.', 'Choisis de masquer ou de montrer ton solde et tes cartes.', 'Elige si ocultas tu saldo y tus cartas.'),
      pick('Cashback pays 5% of wagers at settlement, cap 500 credits a round.', 'Le cashback paie 5 % des mises au règlement, plafond 500 crédits par manche.', 'El cashback paga 5 % de las apuestas al liquidar, tope 500 créditos por ronda.')
     ].forEach(t => steps.append(el('li', '', t)));
     howBody.append(steps);
-    const toggle = el('button', 'action primary streamer-cta', S.on
-      ? pick('Turn Streamer Mode off', 'Éteindre le Mode Streamer', 'Apagar Modo Streamer')
-      : pick('Turn Streamer Mode on', 'Allumer le Mode Streamer', 'Encender Modo Streamer'));
-    toggle.onclick = () => {
-      setStreamer(!S.on);
-      lobbySections(); /* refresh badge/session line in place */
-      document.getElementById('streamersSection')?.scrollIntoView({ block: 'center' });
-    };
+    const toggle = el('button', 'action primary streamer-cta', streamLabel());
+    toggle.onclick = () => setStreamer(!S.on);
     howBody.append(toggle,
       el('p', 'streamer-fine', pick(
         'Virtual credits only — no cash value, no withdrawal. Open to every guest in this preview.',
@@ -594,54 +581,18 @@
     s.append(ticker);
     return s;
   }
-    /* ---------- App showcase cinématographique (Matt 2026-12-22 22:43) ----------
-     Téléphone 3D incliné, WAR animé dedans (aperçu étiqueté, gains démo),
-     tablette/ordinateur en arrière-plan avec l'art existant, lumières casino.
-     Pots GRAND/MAJOR/MINOR/MINI = vrais pots locaux. Missions = vraies missions
-     du club, montrées en aperçu. Transform/opacity seulement; pause hors écran. */
+  /* A single native video is shared with the homepage. Keep controls and
+     captions outside the phone screen so all five reels stay visible. */
+  let releasePreview;
   function appSection() {
+    if (releasePreview) releasePreview();
     const s = section('appSection', 'app-showcase cine',
       pick('C4SINO on every screen', 'C4SINO sur tous les écrans', 'C4SINO en todas las pantallas'),
-      pick('Your WAR game, alive on your phone: reels spinning, wins counting up, missions popping over the action. Same 65 free games on tablet and desktop, guest play, no download.',
-        'Ton jeu WAR, vivant sur ton téléphone : rouleaux qui défilent, gains qui montent, missions qui apparaissent par-dessus l’action. Les mêmes 65 jeux gratuits sur tablette et ordinateur, jeu invité, sans téléchargement.',
-        'Tu juego WAR, vivo en tu teléfono: rodillos girando, premios subiendo, misiones apareciendo sobre la acción. Los mismos 65 juegos gratis en tableta y computadora, juego invitado, sin descarga.'));
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    /* Scénarios de gain démo (aperçu étiqueté, jamais un vrai gain/solde). */
-    const SYMS = ['👑', '⭐', '⚔️', '🛡️', '♠️', '♥️', '♦️', '♣️', '🃏'];
-    const SCENES = [
-      { sym: '👑', win: 1250, label: () => pick('BIG WIN', 'GROS GAIN', 'GRAN PREMIO') },
-      { sym: '⭐', win: 750, label: () => pick('BIG WIN', 'GROS GAIN', 'GRAN PREMIO') },
-      { sym: '⚔️', win: 2500, label: () => pick('MEGA WIN', 'MÉGA GAIN', 'MEGA PREMIO') },
-      { sym: '🛡️', win: 500, label: () => pick('WIN', 'GAIN', 'PREMIO') }
-    ];
-    /* Vraies missions du club (ledger.js) + roue bonus, en aperçu seulement. */
-    const POPUPS = [
-      { icon: '🎯', pct: 0.66,
-        kicker: () => pick('Mission to unlock', 'Mission à débloquer', 'Misión por desbloquear'),
-        title: () => pick('Opening night', 'Première soirée', 'Noche de apertura'),
-        sub: () => pick('Finish one game · 1 ticket', 'Termine une partie · 1 ticket', 'Termina una partida · 1 ticket') },
-      { icon: '🎡', pct: 1,
-        kicker: () => pick('Bonus wheel', 'Roue bonus', 'Rueda bonus'),
-        title: () => pick('1 ticket = 1 spin', '1 ticket = 1 tour de roue', '1 ticket = 1 giro'),
-        sub: () => pick('Virtual credits only', 'Crédits virtuels seulement', 'Solo créditos virtuales') },
-      { icon: '🧭', pct: 0.33,
-        kicker: () => pick('Mission to unlock', 'Mission à débloquer', 'Misión por desbloquear'),
-        title: () => pick('Explorer', 'Explorateur', 'Explorador'),
-        sub: () => pick('Rounds in 3 titles · 1 ticket', 'Manches dans 3 titres · 1 ticket', 'Rondas en 3 títulos · 1 ticket') },
-      { icon: '🏆', pct: 0.8,
-        kicker: () => pick('GRAND · MAJOR · MINOR · MINI', 'GRAND · MAJOR · MINOR · MINI', 'GRAND · MAJOR · MINOR · MINI'),
-        title: () => pick('Permanent wheel', 'Roue permanente', 'Rueda permanente'),
-        sub: () => pick('Local pots, virtual credits', 'Pots locaux, crédits virtuels', 'Botes locales, créditos virtuales') }
-    ];
-
+      pick('Watch a round of WAR on mobile. Play as a guest with free credits.',
+        'Regarde une partie de WAR sur mobile. Joue en invité avec des crédits gratuits.',
+        'Mira una partida de WAR en el móvil. Juega como invitado con créditos gratis.'));
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const stage = el('div', 'cine-stage');
-    const sr = el('p', 'cine-sr', pick(
-      'Animated preview: the WAR slot game playing on a tilted phone, with a tablet and desktop behind it. Preview wins are a demo, not a real balance.',
-      'Aperçu animé : le jeu WAR en train de jouer sur un téléphone incliné, tablette et ordinateur derrière. Les gains de l’aperçu sont une démo, pas un vrai solde.',
-      'Vista previa animada: el juego WAR jugándose en un teléfono inclinado, con tableta y computadora detrás. Los premios de la vista previa son una demo, no un saldo real.'));
-    stage.append(sr);
-
     /* Fond : faisceaux, halos, étincelles, ampoules de marquee (décoratif). */
     const bg = el('div', 'cine-bg'); bg.setAttribute('aria-hidden', 'true');
     bg.append(el('i', 'cine-beam cine-beam-a'), el('i', 'cine-beam cine-beam-b'),
@@ -671,232 +622,94 @@
       backDevice('cine-desktop', 'art/collection1.webp'),
       backDevice('cine-tablet', 'art/collection2.webp'));
 
-    /* Jetons flottants + éclat de pièces au gain (décoratif). */
-    const coins = el('div', 'cine-coins'); coins.setAttribute('aria-hidden', 'true');
-    for (let i = 0; i < 14; i++) {
-      const c = el('i', 'cine-coin', '★');
-      c.style.setProperty('--x', ((i * 53) % 100 - 50) + 'px');
-      c.style.setProperty('--r', ((i * 47) % 260 - 130) + 'deg');
-      c.style.setProperty('--d', ((i % 7) * 0.045) + 's');
-      coins.append(c);
-    }
-    stage.append(coins);
     const chips = el('div', 'cine-chips'); chips.setAttribute('aria-hidden', 'true');
     [['cine-chip-a', '★'], ['cine-chip-b', '♠'], ['cine-chip-c', '♥']].forEach(([cls, t]) =>
       chips.append(el('i', 'cine-chip ' + cls, t)));
     stage.append(chips);
 
-    /* ----- Téléphone 3D incliné, WAR vivant dedans ----- */
     const phoneWrap = el('div', 'cine-phone-wrap');
     const phone = el('div', 'cine-phone');
-    const screen = el('div', 'wardemo-screen v4-real-war'); screen.setAttribute('aria-hidden', 'true');
-    const warVid = el('video', 'v4-war-video');
-    warVid.src = '../assets/video/slot-phone.mp4';
-    warVid.poster = '../assets/video/slot-phone.jpg';
-    warVid.muted = true; warVid.defaultMuted = true; warVid.autoplay = true; warVid.loop = true;
-    warVid.addEventListener('canplay', () => { warVid.play().catch(() => {}); });
-    warVid.playsInline = true; warVid.preload = 'metadata';
-    warVid.setAttribute('aria-hidden', 'true');
-    screen.append(warVid);
-
-    const status = el('div', 'wardemo-status');
-    status.append(el('span', 'wardemo-brand', 'C4SINO'), el('i', 'wardemo-notch'),
-      el('span', 'wardemo-live', pick('Animated preview', 'Aperçu animé', 'Vista previa animada')));
-    screen.append(status);
-
-    /* Barre GRAND/MAJOR/MINOR/MINI : vrais pots locaux, repli seeds officiels. */
-    const pots = (api() && api().wallet && api().wallet.tiers)
-      ? api().wallet.tiers.pots : [100, 500, 2500, 10000];
-    const jp = el('div', 'wardemo-jp');
-    [['GRAND', pots[3]], ['MAJOR', pots[2]], ['MINOR', pots[1]], ['MINI', pots[0]]]
-      .forEach(([name, val]) => {
-        const cell = el('span', 'wardemo-jp-cell wardemo-jp-' + name.toLowerCase());
-        cell.append(el('small', '', name),
-          el('strong', '', fmt(Math.round(val * 100) / 100)));
-        jp.append(cell);
-      });
-    screen.append(jp);
-
-    const title = el('div', 'wardemo-title');
-    title.append(el('span', 'wardemo-swords', '⚔️'), el('strong', '', 'WAR'),
-      el('span', 'wardemo-swords', '⚔️'));
-    screen.append(title,
-      el('p', 'wardemo-sub', pick('Battle slot · original game', 'Machine de bataille · jeu original', 'Tragamonedas de batalla · juego original')));
-
-    /* Reels 5×3 + ligne de gain. */
-    const frame = el('div', 'wardemo-frame');
-    const grid = el('div', 'wardemo-grid');
-    const reels = [], strips = [];
-    for (let i = 0; i < 5; i++) {
-      const reel = el('div', 'wardemo-reel');
-      const strip = el('div', 'wardemo-strip');
-      reel.append(strip); grid.append(reel);
-      reels.push(reel); strips.push(strip);
+    const screen = el('div', 'wardemo-screen v4-real-war');
+    const video = el('video', 'v4-war-video');
+    video.defaultMuted = video.muted = video.loop = video.playsInline = true;
+    video.preload = 'none';
+    // Both films are served as native MP4s. The trailer is the lossless
+    // concatenation + base64 decode of Taktak’s original 28 source parts.
+    // Only request it on an explicit click, never 28 fetches at lobby startup.
+    const alternate = el('button', 'glass war-film-switch');
+    alternate.type = 'button';
+    let trailer = false;
+    function selectFilm(showTrailer) {
+      trailer = showTrailer;
+      video.poster = trailer ? 'art/war.webp' : '../assets/video/slot-phone.jpg';
+      video.src = trailer ? 'war-video/war.mp4' : '../assets/video/slot-phone.mp4';
+      video.setAttribute('aria-label', trailer
+        ? pick('WAR trailer', 'Bande-annonce de WAR', 'Tráiler de WAR')
+        : pick('WAR gameplay', 'Partie de WAR', 'Partida de WAR'));
+      alternate.textContent = trailer
+        ? pick('▶ Watch gameplay', '▶ Voir la partie', '▶ Ver la partida')
+        : pick('▶ WAR trailer', '▶ Bande-annonce WAR', '▶ Tráiler de WAR');
     }
-    const winline = el('i', 'wardemo-winline');
-    frame.append(grid, winline, el('i', 'wardemo-marker wardemo-marker-l', '▶'),
-      el('i', 'wardemo-marker wardemo-marker-r', '◀'));
-    screen.append(frame);
-
-    /* Bandeau gain + compteur qui monte. */
-    const banner = el('div', 'wardemo-banner');
-    const bannerLabel = el('span', 'wardemo-banner-label', '');
-    const counter = el('strong', 'wardemo-counter', '+0');
-    const counterUnit = el('small', '', pick('demo credits', 'crédits démo', 'créditos demo'));
-    banner.append(bannerLabel, counter, counterUnit);
-    screen.append(banner);
-
-    /* Pop-up mission/bonus par-dessus l'écran. */
-    const popup = el('div', 'wardemo-popup');
-    const popIcon = el('span', 'wardemo-pop-icon', '🎯');
-    const popText = el('span', 'wardemo-pop-text');
-    const popKicker = el('small', 'wardemo-pop-kicker', '');
-    const popTitle = el('strong', 'wardemo-pop-title', '');
-    const popSub = el('small', 'wardemo-pop-sub', '');
-    const popBar = el('span', 'wardemo-pop-bar');
-    const popFill = el('i');
-    popBar.append(popFill);
-    popText.append(popKicker, popTitle, popSub, popBar);
-    popup.append(popIcon, popText);
-    screen.append(popup, el('i', 'wardemo-glass'));
-    phone.append(screen);
-
-    /* Bouton SPIN réel (hors zone aria-hidden) : ouvre les machines à sous. */
-    const spin = el('button', 'wardemo-spin',
-      pick('▶ Spin for real', '▶ Tourner pour vrai', '▶ Girar de verdad'));
-    spin.type = 'button';
-    spin.onclick = () => goCategory('slots', 'slots');
-    phone.append(spin, el('i', 'cine-phone-edge'));
+    selectFilm(false);
+    screen.append(video);
+    const control = el('button','wardemo-spin');
+    control.type = 'button';
+    let inView = false, paused = reduced.matches;
+    const label = () => {
+      control.textContent = video.paused
+        ? pick('▶ Play WAR video', '▶ Lire la vidéo WAR', '▶ Ver el video de WAR')
+        : pick('Ⅱ Pause', 'Ⅱ Pause', 'Ⅱ Pausar');
+    };
+    const sync = () => {
+      if (!inView || document.hidden || paused || !s.isConnected) video.pause();
+      else video.play().catch(label);
+    };
+    alternate.onclick = () => {
+      selectFilm(!trailer);
+      paused = false;
+      inView = true;
+      sync();
+      phone.scrollIntoView({block:'center', behavior:reduced.matches ? 'instant' : 'smooth'});
+      control.focus({preventScroll:true});
+    };
+    video.onplay = video.onpause = label;
+    control.onclick = () => {
+      if (video.error) { video.load(); paused = false; }
+      else paused = !video.paused;
+      inView = true;
+      sync();
+    };
+    video.onerror = () => {
+      control.textContent = pick('Retry video', 'Relancer la vidéo', 'Reintentar video');
+    };
+    label();
+    const observeMotion = () => { paused = reduced.matches; sync(); };
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting && entry.intersectionRatio >= .02;
+      sync();
+    }, {threshold: .02});
+    observer.observe(screen);
+    document.addEventListener('visibilitychange', sync);
+    reduced.addEventListener('change', observeMotion);
+    releasePreview = () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+      reduced.removeEventListener('change', observeMotion);
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    };
+    phone.append(screen, control, el('i', 'cine-phone-edge'));
     phoneWrap.append(phone);
     stage.append(phoneWrap);
-
-    const play = el('button', 'action primary big-play', pick('Play as guest', 'Jouer en invité', 'Jugar como invitado'));
-    play.onclick = () => { goCategory('home', 'all'); };
-    s.append(stage, play,
-      el('p', 'section-note', pick(
-        'Animated preview: the wins shown on the phone are a demo, not a real balance. No app download is offered: there is no installable app yet, and we will not promise one that does not exist.',
-        'Aperçu animé : les gains montrés sur le téléphone sont une démo, pas un vrai solde. Aucun téléchargement d’app n’est offert : il n’y a pas encore d’app installable, et on ne promettra pas ce qui n’existe pas.',
-        'Vista previa animada: los premios mostrados en el teléfono son una demo, no un saldo real. No se ofrece descarga de app: aún no hay app instalable y no prometeremos lo que no existe.')));
-
-    /* ----- Moteur d'animation (transform/opacity, pause hors écran) ----- */
-    let seed = 20261222;
-    const rand = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
-    const pickSym = except => {
-      let sym = SYMS[Math.floor(rand() * SYMS.length)];
-      if (sym === except) sym = SYMS[(SYMS.indexOf(sym) + 3) % SYMS.length];
-      return sym;
-    };
-    let prevFinal = ['♠️', '👑', '♥️', '⭐', '♦️']; // ligne du milieu affichée
-    const cell = sym => el('span', 'wardemo-cell', sym);
-
-    function setStatic(scene) {
-      strips.forEach((strip, i) => {
-        strip.replaceChildren(cell(pickSym(scene.sym)), cell(scene.sym), cell(pickSym(scene.sym)));
-        strip.style.transform = 'translateY(0)';
-        strip.children[1].classList.add('paying');
-      });
-      prevFinal = [scene.sym, scene.sym, scene.sym, scene.sym, scene.sym];
-    }
-    function showPopup(p) {
-      popIcon.textContent = p.icon;
-      popKicker.textContent = p.kicker();
-      popTitle.textContent = p.title();
-      popSub.textContent = p.sub();
-      popFill.style.transform = 'scaleX(0)';
-      popup.classList.add('show');
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        popFill.style.transform = 'scaleX(' + p.pct + ')';
-      }));
-    }
-    function countUp(target, ms) {
-      return new Promise(resolve => {
-        const t0 = performance.now();
-        const tick = now => {
-          if (!s.isConnected) return resolve();
-          const k = Math.min(1, (now - t0) / ms);
-          const eased = 1 - Math.pow(1 - k, 3);
-          counter.textContent = '+' + fmt(Math.round(target * eased));
-          if (k < 1) requestAnimationFrame(tick); else resolve();
-        };
-        requestAnimationFrame(tick);
-      });
-    }
-
-    setStatic(SCENES[0]); // premier rendu: couronnes déjà là, jamais d'écran vide
-    strips.forEach(strip => strip.children[1].classList.remove('paying'));
-    if (reduced) {
-      /* Image fixe gagnante, zéro mouvement. */
-      setStatic(SCENES[0]);
-      bannerLabel.textContent = SCENES[0].label();
-      counter.textContent = '+' + fmt(SCENES[0].win);
-      banner.classList.add('show');
-      winline.classList.add('on');
-      showPopup(POPUPS[0]);
-      return s;
-    }
-
-    let visible = false, started = false;
-    const sleep = ms => new Promise(r => setTimeout(r, ms));
-    async function waitVisible() {
-      while (s.isConnected && (!visible || document.hidden)) await sleep(300);
-      return s.isConnected;
-    }
-    async function spinReels(scene) {
-      const cellH = reels[0].clientHeight / 3;
-      const jobs = strips.map((strip, i) => {
-        const len = 15 + i * 3; // arrêts décalés, anticipation sur le dernier
-        const cells = [cell(pickSym(prevFinal[i])), cell(prevFinal[i]), cell(pickSym(prevFinal[i]))];
-        for (let j = 3; j < len - 3; j++) cells.push(cell(pickSym(null)));
-        cells.push(cell(pickSym(scene.sym)), cell(scene.sym), cell(pickSym(scene.sym)));
-        strip.replaceChildren(...cells);
-        strip.style.transform = 'translateY(0)';
-        const dist = (len - 3) * cellH;
-        const anim = strip.animate(
-          [{ transform: 'translateY(0)' }, { transform: 'translateY(' + (-dist) + 'px)' }],
-          { duration: 1350 + i * 340, easing: 'cubic-bezier(.12,.85,.18,1)', fill: 'forwards' });
-        return anim.finished.catch(() => {});
-      });
-      await Promise.all(jobs);
-      strips.forEach(strip => strip.children[strip.children.length - 2].classList.add('paying'));
-      prevFinal = [scene.sym, scene.sym, scene.sym, scene.sym, scene.sym];
-    }
-    async function loop() {
-      let n = 0;
-      while (s.isConnected) {
-        if (!await waitVisible()) break;
-        const scene = SCENES[n % SCENES.length];
-        const pop = POPUPS[n % POPUPS.length];
-        n++;
-        /* Reset doux, puis spin. */
-        popup.classList.remove('show');
-        banner.classList.remove('show');
-        winline.classList.remove('on');
-        counter.textContent = '+0';
-        await sleep(420);
-        if (!await waitVisible()) break;
-        await spinReels(scene);
-        if (!s.isConnected) break;
-        /* Gain : ligne flash, bandeau, pièces, compteur qui monte. */
-        winline.classList.add('on');
-        bannerLabel.textContent = scene.label();
-        banner.classList.add('show');
-        coins.classList.remove('burst');
-        void coins.offsetWidth; // relance l'éclat de pièces
-        coins.classList.add('burst');
-        await countUp(scene.win, 1300);
-        /* Pop-up mission/bonus par-dessus, puis tenue avant le prochain tour. */
-        showPopup(pop);
-        await sleep(2600);
-        popup.classList.remove('show');
-        await sleep(900);
-      }
-    }
-    const io = new IntersectionObserver(entries => {
-      visible = entries[0].isIntersecting;
-      if (visible && !started) { started = true; loop(); }
-      if (!s.isConnected) io.disconnect();
-    }, { threshold: 0.25 });
-    io.observe(stage);
+    const play = el('button', 'action primary big-play', pick('Play WAR as a guest', 'Jouer à WAR en invité', 'Jugar a WAR como invitado'));
+    play.onclick = () => { location.hash = 'war-battle-slot'; };
+    const actions = el('div', 'war-film-actions');
+    actions.append(alternate, play);
+    s.append(stage, actions, el('p', 'section-note', pick(
+      'Recorded gameplay. The credits in the video belong to that game session.',
+      'Partie enregistrée. Les crédits à l’écran sont ceux de la partie filmée.',
+      'Partida grabada. Los créditos del video pertenecen a esa sesión.')));
 
     /* Parallaxe souris douce (pointeur fin, transform seulement). */
     if (window.matchMedia('(pointer: fine)').matches) {
@@ -975,11 +788,12 @@
   }
 
   /* ---------- v3 WOW: loop carousel petit-grand-petit + containers streamers GG ---------- */
+  let carouselTimer;
   function loopCarousel(){
     const s=section('loopSection','loop-showcase',pick('Featured games','Jeux en vedette','Juegos destacados'),'');
     const ids=['war-battle-slot','fortune-sakura','golden-pharaoh','dragon-fire','vip-blackjack','live-roulette','golden-stream-crash','aurora-6-49'];
     const games=ids.map(id=>window.Arcade?.byId(id)).filter(Boolean);
-    const stage=el('div','loop-stage'); let cur=0,timer=null;
+    const stage=el('div','loop-stage'); let cur=0;
     const cards=games.map((g,i)=>{
       const a=el('a','loop-card'); a.href='#'+g.id; a.setAttribute('aria-label',g.title);
       const art=el('span','loop-art'); window.Arcade.art(art,g);
@@ -993,20 +807,20 @@
     function paint(){cards.forEach((c,i)=>{const o=(i-cur+games.length)%games.length;
       c.className='loop-card '+(o===0?'is-center':o===1?'is-right':o===games.length-1?'is-left':'is-hidden');});
       [...dots.children].forEach((b,i)=>b.classList.toggle('on',i===cur));}
-    function restart(){clearInterval(timer); if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-      timer=setInterval(()=>{if(!document.hidden&&!document.body.classList.contains('in-game')){cur=(cur+1)%games.length;paint();}},2800);}
+    function restart(){clearInterval(carouselTimer); if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+      carouselTimer=setInterval(()=>{if(!document.hidden&&!document.body.classList.contains('in-game')){cur=(cur+1)%games.length;paint();}},2800);}
     paint();restart(); s.append(stage,dots); return s;
   }
   function streamerBoxes(){
     const s=section('streamerBoxes','streamer-boxes',pick('Streamer highlights','Moments streamers','Momentos de streamers'),
-      pick('Real local session boxes. No invented viewers, no fake LIVE.','Boîtes de session locales réelles. Aucun spectateur inventé, aucun faux EN DIRECT.','Cajas de sesión locales reales. Sin espectadores inventados, sin EN VIVO falso.'));
+      pick('Your results on this device, in virtual credits.', 'Tes résultats sur cet appareil, en crédits virtuels.', 'Tus resultados en este dispositivo, en créditos virtuales.'));
     const hist=api()?api().wallet.history.filter(h=>h.id):[];
     const wins=hist.filter(h=>h.delta>0); const best=wins.reduce((b,h)=>!b||h.delta>b.delta?h:b,null);
     const boxes=[
       [pick('Rounds played','Manches jouées','Rondas jugadas'),String(hist.length),pick('on this device','sur cet appareil','en este dispositivo')],
       [pick('Biggest win','Plus gros gain','Mayor ganancia'),best?('+'+fmt(best.delta)):'—',best?best.label:pick('Your first win lands here','Ton premier gain arrive ici','Tu primera ganancia llega aquí')],
       [pick('Cashback paid','Cashback versé','Cashback pagado'),fmt(api()?api().wallet.streamer.paid:0),pick('virtual credits · 5% streamer','crédits virtuels · 5 % streamer','créditos virtuales · 5 % streamer')],
-      [pick('C4SINO takes down','C4SINO décroche','C4SINO se lleva'),pick('the 10,000 GRAND','le GRAND 10 000','el GRAND 10.000'),pick('local progressive · virtual credits','progressif local · crédits virtuels','progresivo local · créditos virtuales')]
+      [pick('Local jackpot','Cagnotte locale','Bote local'),'GRAND '+fmt(api().wallet.tiers.pots[3]),pick('virtual credits','crédits virtuels','créditos virtuales')]
     ];
     const grid=el('div','gg-boxes');
     boxes.forEach(([k,v,sub],i)=>{const b=el('article','gg-box gg-'+i);
@@ -1015,8 +829,26 @@
     btn.onclick=streamerPanel; s.append(grid,btn); return s;
   }
 
+  // Do not let floating buttons cover the streamer copy. Reuse the observer
+  // as the lobby is rebuilt, and never retain detached cards.
+  const reading = new Set();
+  const watchSections = new IntersectionObserver(entries => {
+    for (const item of entries) {
+      if (item.isIntersecting && item.target.isConnected) reading.add(item.target);
+      else reading.delete(item.target);
+    }
+    document.body.classList.toggle('reading-streamer', reading.size > 0);
+    document.body.classList.toggle('reading-showcase', [...reading].some(node => node.id !== 'streamerBar'));
+  });
   function lobbySections() {
+    watchSections.disconnect();
+    reading.clear();
+    document.body.classList.remove('reading-streamer', 'reading-showcase');
     $('lobbySections').replaceChildren(loopCarousel(), community(), streamerBoxes(), appSection(), faq(), service());
+    for (const id of ['streamerBar', 'communitySection', 'streamerBoxes', 'appSection']) {
+      const node = $(id);
+      if (node) watchSections.observe(node);
+    }
   }
 
   /* ---------- Big footer ---------- */
@@ -1169,10 +1001,20 @@
   /* ---------- Boot ---------- */
   function boot() {
     if (!api()) { setTimeout(boot, 60); return; }
+    window.addEventListener('blur', () => document.body.classList.remove('cards-revealed'));
     headerButtons(); catRail(); drawer(); heroJackpot();
     lobbySections(); bigFooter(); floaters(); bottomNav();
     applyStreamer();
-    document.addEventListener('c4:hud', () => { heroJackpot(); });
+    document.addEventListener('c4:hud', () => {
+      heroJackpot();
+      if (!S.on || !api()) return;
+      // Keep the live figures current without replacing a focused privacy control.
+      const ses = sessionStats();
+      const values = [String(ses.rounds), fmt(ses.wagered), '+' + fmt(api().wallet.streamer.paid)];
+      document.querySelectorAll('.streamer-stats').forEach(group => {
+        group.querySelectorAll('.streamer-stat b').forEach((cell,i) => { cell.textContent = values[i]; });
+      });
+    });
     document.addEventListener('c4:render', syncBottomNav);
     document.addEventListener('c4:route', () => { renderStreamerBars(); syncBottomNav(); if (!document.body.classList.contains('in-game')) lobbySections(); });
     setInterval(() => { if (!document.hidden && !document.body.classList.contains('in-game')) heroJackpot(); }, 5000);

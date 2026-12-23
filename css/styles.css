@@ -546,12 +546,36 @@ img { max-width: 100%; display: block; }
 
 /* ---------------- Mobile experience ---------------- */
 .mobile { text-align: center; }
-.phone { width: 300px; max-width: 86vw; margin: 24px auto 0; border-radius: 34px; border: 10px solid #1b1f26; background: #000; box-shadow: var(--shadow-lg); overflow: hidden; aspect-ratio: 9/16; position: relative; }
-.phone .screen { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 0%, #2a1550, #140a2c 60%, #0a0618); overflow: hidden; color: #fff; }
-.phone .screen .screen-vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
-.phone .screen .screen-ov { position: absolute; inset: 0; z-index: 1; pointer-events: none;
-    background: linear-gradient(180deg, rgba(0,0,0,.05) 0%, rgba(10,6,24,.0) 40%, rgba(10,6,24,.72) 100%); }
-.phone .screen .lbl { position: absolute; left: 0; right: 0; bottom: 16px; z-index: 2; text-align: center; font-weight: 800; letter-spacing: .5px; text-shadow: 0 2px 8px rgba(0,0,0,.7); }
+/* Keep the entire 9:16 WAR recording inside the original case.
+   The caption occupies the bottom bezel, outside the recording. */
+.phone { width: 300px; max-width: 86vw; margin: 24px auto 0; border-radius: 34px; border: 10px solid #1b1f26; background: #000; box-shadow: var(--shadow-lg); overflow: hidden; position: relative; }
+.phone .screen { position: relative; padding-top: 10px; color: #fff; }
+.phone .screen .screen-vid { display:block; width:100%; height:auto; aspect-ratio:9/16; object-fit:contain; }
+.phone .screen .screen-ov { display:none; }
+.phone .screen .lbl { padding: 8px 0; text-align:center; font-weight:800; letter-spacing:.5px; background:#080d18; }
+/* Constrain the existing logo and three lines to the gold hub.
+   Labels on the rotating dial remain outside it, including at 320px. */
+.wheel-box {container-type:inline-size}
+.wheel-box .wheel-center {
+  width:45%; aspect-ratio:1; display:grid; justify-items:center; align-content:center;
+  gap:1cqw; border-radius:50%;
+  background:radial-gradient(circle at 42% 20%,#2f3040,#10121c 60%,#07060c);
+  box-shadow:inset 0 0 2cqw #05020c,0 .8cqw 1.6cqw #0009;
+}
+.wheel-box .wheel-center::before {inset:0;background:linear-gradient(142deg,#ffffff2e,transparent 40%)}
+.wheel-box .wheel-center .hub {width:13cqw;margin:0}
+.wheel-box .wheel-center .c1 {font-size:3.5cqw;line-height:1.15}
+.wheel-box .wheel-center .c2 {font-size:3.65cqw;line-height:1.2;padding:1cqw 1.4cqw;margin:0}
+.wheel-box .wheel-center .c3 {font-size:3cqw;line-height:1.1;letter-spacing:.08cqw}
+.wheel-box .wheel-pointer { transform-origin: 50% 11px; }
+.wheel-box .wheel-pointer::before {
+  top: 8px; width: 30px; height: 35px; border: none;
+  background: linear-gradient(90deg, #713d00, #fffad7 12%, #fbbe39 25%, #fff4bb 49%, #ce770d 54%, #874312 86%, #ffd666);
+  clip-path: polygon(0 0,100% 0,85% 53%,50% 100%,15% 53%);
+}
+.wheel-box .wheel-pointer::after {
+  background: radial-gradient(circle at 36% 26%, #fff9ec 0, #ff6973 12%, #d20a29 36%, #750521 60%, #fcc158 64%, #fff0a6 70%, #8a4a0c);
+}
 
 /* ---------------- Progressive slot games ---------------- */
 .prog-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 26px; }
