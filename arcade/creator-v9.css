@@ -71,3 +71,8 @@
 
 .foot-col{justify-items:start;text-align:left}.foot-col h3,.foot-link{width:100%}
 .big-footer .foot-col h3{text-align:left!important;margin-left:0!important}
+
+/* Floaters never cover jackpot/wheel/content on mobile (Matt capture 01:31) */
+body.reading-streamer #floaters:not(:focus-within){visibility:hidden;opacity:0;pointer-events:none}
+#floaters{transition:opacity .25s}
+@media(max-width:640px){#floaters{bottom:158px;right:10px;transform:scale(.82);transform-origin:bottom right}}

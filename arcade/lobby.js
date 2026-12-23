@@ -570,8 +570,8 @@
     for (let i=0;i<9;i++){ const h=el('i','', i%3?'♥':'👍'); h.style.setProperty('--i',i); hearts.append(h); }
     const actions = el('span','v9-actions'); actions.setAttribute('aria-hidden','true');
     actions.append(el('i','','♥'),el('i','','💬'),el('i','','↗'));
-    const showClip = () => { const c = clips[ci % clips.length]; cimg.src = c[1];
-      badge.textContent = c[0];
+    const showClip = () => { const c = clips[ci % clips.length];
+      badge.textContent = c[0]; cimg.className='v7-clip-img v9-clip-img img-'+c[1].split('/')[1].replace('.webp','');
       cname.textContent = pick(c[4],c[5],c[6]);
       cplat.textContent = c[3] + ' · ' + pick('example','exemple','ejemplo'); };
     showClip();
@@ -587,7 +587,7 @@
     clips.slice(0,4).forEach((c, i) => {
       const a = el('a', 'v7-card v9-card v7-card-' + (i+1));
       a.href = c[2]; a.target = '_blank'; a.rel = 'noopener noreferrer';
-      const im = el('img'); im.src = c[1]; im.alt=''; im.loading='lazy';
+      const im = el('img'); if(c[1].includes('creator-')) im.className='img-'+c[1].split('/')[1].replace('.webp',''); else im.src=c[1]; im.alt=''; im.loading='lazy';
       const mini = el('span','v9-mini-hearts'); mini.setAttribute('aria-hidden','true'); mini.textContent='♥ ♥ ♥';
       a.append(im, el('span','v9-card-plat',c[0]), el('span','v7-card-play','▶'), mini,
         el('strong','',pick(c[4],c[5],c[6])),
@@ -621,7 +621,7 @@
     [['art/creator-tiktok.webp','🎬','Content creator','Créateur de contenu','Creador de contenido','You film short videos (TikTok, YouTube, Instagram, Facebook) playing our games. We feature your clips here.','Tu filmes des vidéos courtes (TikTok, YouTube, Instagram, Facebook) sur nos jeux. On met tes clips en vedette ici.','Grabas videos cortos (TikTok, YouTube, Instagram, Facebook) jugando. Destacamos tus clips aquí.'],
      ['art/creator-facebook.webp','⭐','Influencer','Influenceur','Influencer','You stream live and bring your community. Streamer Mode protects your balance and cards on screen.','Tu stream en direct et tu amènes ta communauté. Le Mode Streamer protège ton solde et tes cartes à l’écran.','Transmitas en vivo y traes a tu comunidad. El Modo Streamer protege tu saldo y tus cartas.'],
      ['art/creator-x.webp','🔗','Affiliate','Affilié','Afiliado','No camera needed: share your own tracking link and bring players to C4SINO.','Pas de caméra requise : partage ton propre lien de tracking et amène des joueurs sur C4SINO.','Sin cámara: comparte tu enlace de seguimiento y trae jugadores a C4SINO.']]
-     .forEach(t=>{const c=el('article','v8-profile-card v9-profile-card');const im=el('img','v9-profile-img');im.src=t[0];im.alt='';im.loading='lazy';const body=el('div','v9-profile-body');body.append(el('span','v8-profile-icon',t[1]),el('h4','',pick(t[2],t[3],t[4])),el('p','',pick(t[5],t[6],t[7])));c.append(im,body);profiles.append(c);});
+     .forEach(t=>{const c=el('article','v8-profile-card v9-profile-card');const im=el('img','v9-profile-img img-'+t[0].split('/')[1].replace('.webp',''));im.alt='';im.loading='lazy';const body=el('div','v9-profile-body');body.append(el('span','v8-profile-icon',t[1]),el('h4','',pick(t[2],t[3],t[4])),el('p','',pick(t[5],t[6],t[7])));c.append(im,body);profiles.append(c);});
     info.append(why, how, profiles,
       el('p','v8-fine',pick('18+ Québec · Free play · Virtual credits only · Placeholder creator links are temporary until real channels are added.',
         '18+ Québec · Jeu gratuit · Crédits virtuels seulement · Les liens créateurs temporaires seront remplacés par les vrais channels.',
@@ -892,7 +892,7 @@
     tiles.forEach(([img,plat,dur,en,fr,es])=>{
       const a=el('a','v9-tile'); a.href='#streamersSection';
       const thumb=el('span','v9-tile-thumb');
-      const im=el('img'); im.src=img; im.alt=''; im.loading='lazy';
+      const im=el('img'); if(img.includes('creator-')) im.className='img-'+img.split('/')[1].replace('.webp',''); else im.src=img; im.alt=''; im.loading='lazy';
       thumb.append(im, el('span','v9-tile-play','▶'), el('span','v9-tile-dur',dur), el('span','v9-tile-plat',plat));
       const meta=el('span','v9-tile-meta');
       meta.append(el('strong','',pick(en,fr,es)),
@@ -920,7 +920,7 @@
     reading.clear();
     document.body.classList.remove('reading-streamer', 'reading-showcase');
     $('lobbySections').replaceChildren(loopCarousel(), community(), streamerBoxes(), appSection(), faq(), service());
-    for (const id of ['streamerBar', 'communitySection', 'streamerBoxes', 'appSection']) {
+    for (const id of ['streamerBar', 'communitySection', 'streamerBoxes', 'appSection', 'heroJackpot', 'bigFooter']) {
       const node = $(id);
       if (node) watchSections.observe(node);
     }
