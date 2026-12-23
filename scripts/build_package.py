@@ -37,6 +37,9 @@ FILES = [
     "assets/apple-touch-icon.png", "assets/favicon-32.png",
     "assets/favicon-64.png", "assets/favicon.ico", "assets/logo-mark.png",
 ]
+# The archive has its own information-only root; the full site stays untouched.
+PACKAGE_SOURCES = {"index.html": "scripts/mochahost-index.html.in"}
+
 FORBIDDEN_PREFIXES = ("assets/games", "assets/winners", "assets/video", "supabase", "arcade/")
 ALLOWED_SCRIPTS = {"js/i18n.js", "js/main.js", "js/wheel.js", "js/celebrate.js", "js/config.js", "js/signup.js"}
 
@@ -47,7 +50,7 @@ def fail(msg):
 
 
 def build():
-    missing = [f for f in FILES if not os.path.isfile(os.path.join(ROOT, f))]
+    missing = [f for f in FILES if not os.path.isfile(os.path.join(ROOT, PACKAGE_SOURCES.get(f, f)))]
     if missing:
         fail(f"missing source files: {missing}")
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
@@ -59,7 +62,7 @@ def build():
             # Stored entries keep bytes identical across zlib implementations.
             info.create_system = 3
             info.external_attr = 0o644 << 16
-            with open(os.path.join(ROOT, f), "rb") as fh:
+            with open(os.path.join(ROOT, PACKAGE_SOURCES.get(f, f)), "rb") as fh:
                 z.writestr(info, fh.read())
 
 
