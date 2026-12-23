@@ -448,7 +448,7 @@
         : pick('Play a round to see the result', 'Joue une manche pour voir ton résultat', 'Juega una ronda para ver el resultado')));
     mine.onclick = () => replayBiggest(sessionStats());
     grid.append(mine);
-    [['WAR', 'art/war.webp'], ['Fortune Sakura', 'art/pagoda.webp'],
+    [['WAR', 'art/war.webp'], ['Fortune Sakura', 'art/sakura.webp'],
      ['Golden Stream', 'art/collection3.webp'], ['VIP Blackjack', 'art/collection4.webp']
     ].forEach(([name, img]) => {
       const b = el('button', 'content-box content-slot'); b.type = 'button';
@@ -510,61 +510,98 @@
     const cards = el('div', 'streamer-cards');
     cards.id = 'streamersSection';
 
-    /* Card 1 — hero streamer card (art + real feature chips, no LIVE claim) */
-    const hero = el('article', 'streamer-card streamer-hero');
-    const heroImg = el('img', 'card-art');
-    heroImg.src = 'art/war.webp'; heroImg.alt = ''; heroImg.loading = 'lazy';
-    heroImg.setAttribute('aria-hidden', 'true');
-    const heroBody = el('div', 'streamer-hero-body');
-    const play = el('button', 'streamer-play');
-    play.type = 'button';
-    play.setAttribute('aria-label', pick('Open the Streamer panel', 'Ouvrir le panneau Streamer', 'Abrir el panel Streamer'));
-    play.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>';
-    play.onclick = streamerPanel;
-    heroBody.append(
-      el('span', 'streamer-badge', streamBadge()),
-      play,
-      el('h3', '', pick('Your stream, your rules', 'Ton stream, tes règles', 'Tu stream, tus reglas')),
-      el('p', '', pick(
-        'Choose what to hide before sharing your screen. Review your rounds and virtual credits in the Streamer panel.',
-        'Choisis ce que tu veux masquer avant de partager ton écran. Consulte tes manches et tes crédits virtuels dans le panneau streamer.',
-        'Elige qué ocultar antes de compartir la pantalla. Revisa tus rondas y créditos virtuales en el panel de streamer.')));
-    const chips = el('div', 'feature-chips');
-    [pick('5% virtual cashback', '5 % en crédits virtuels', '5 % en créditos virtuales'),
-     pick('Balance privacy', 'Solde confidentiel', 'Privacidad del saldo'),
-     pick('Card privacy', 'Cartes privées', 'Cartas privadas'),
-     pick('Silent mode', 'Mode silencieux', 'Modo silencioso')
-    ].forEach(t => chips.append(el('span', '', t)));
-    heroBody.append(chips);
-    const heroBtn = el('button', 'action primary streamer-cta',
-      pick('Open Streamer Mode', 'Ouvrir le Mode Streamer', 'Abrir Modo Streamer'));
-    heroBtn.onclick = streamerPanel;
-    heroBody.append(heroBtn);
-    hero.append(heroImg, heroBody);
-
-    /* The middle card is the streamer wall. */
-    const how = el('article', 'streamer-card streamer-how');
-    const howImg = el('img', 'card-art card-art-top');
-    howImg.src = 'art/aurora.webp'; howImg.alt = ''; howImg.loading = 'lazy';
-    howImg.setAttribute('aria-hidden', 'true');
-    const howBody = el('div', 'streamer-card-body');
-    howBody.append(el('h3', '', pick('Live-ready in 3 taps', 'Prêt à streamer en 3 touches', 'Listo para transmitir en 3 toques')));
-    const steps = el('ol', 'streamer-steps');
-    [pick('Turn Streamer Mode on — lobby or any game.', 'Allume le Mode Streamer — lobby ou n’importe quel jeu.', 'Enciende el Modo Streamer: lobby o cualquier juego.'),
-     pick('Choose whether to hide your balance and cards.', 'Choisis de masquer ou de montrer ton solde et tes cartes.', 'Elige si ocultas tu saldo y tus cartas.'),
-     pick('Cashback pays 5% of wagers at settlement, cap 500 credits a round.', 'Le cashback paie 5 % des mises au règlement, plafond 500 crédits par manche.', 'El cashback paga 5 % de las apuestas al liquidar, tope 500 créditos por ronda.')
-    ].forEach(t => steps.append(el('li', '', t)));
-    howBody.append(steps);
+    /* Streamer dashboard v6 (Matt 2026-12-23): left to right, convince
+       streamers/influencers to subscribe and stay. Honest local signup +
+       creator board, short-video wall, no fake viewers/gains/LIVE. */
+    const dash = el('div', 'streamer-dashboard');
+    const col = (n, title, sub) => {
+      const c = el('article', 'dash-col');
+      c.append(el('span', 'dash-num', String(n)), el('h3', '', title), el('p', 'dash-sub', sub));
+      return c;
+    };
+    /* 1 — Subscribe */
+    const c1 = col(1, pick('Subscribe as a creator','Inscris-toi comme créateur','Suscríbete como creador'),
+      pick('One page for streamers and influencers. Sign up, keep your audience here, grow with C4SINO.',
+           'Une page pour streamers et influenceurs. Inscris-toi, garde ton audience ici, grandis avec C4SINO.',
+           'Una página para streamers e influencers. Suscríbete, mantén tu audiencia aquí, crece con C4SINO.'));
+    const form = el('form', 'dash-form');
+    const mkInput = (label, ph) => { const l = el('label', 'dash-field', label);
+      const i = el('input'); i.placeholder = ph; i.required = true; i.maxLength = 60; l.append(i); return [l, i]; };
+    const [nameL, nameI] = mkInput(pick('Creator name','Nom du créateur','Nombre del creador'), 'Ex. AlexPlayz');
+    const [handleL, handleI] = mkInput(pick('Handle / page','Pseudo / page','Usuario / página'), '@tonpseudo');
+    const platL = el('label', 'dash-field', pick('Main platform','Plateforme principale','Plataforma principal'));
+    const plat = el('select');
+    ['Instagram','Facebook','TikTok','Twitch','YouTube','Kick'].forEach(x => { const o = el('option','',x); o.value = x; plat.append(o); });
+    platL.append(plat);
+    const subBtn = el('button', 'action primary dash-subscribe', pick('Subscribe','Je m’inscris','Suscribirme'));
+    subBtn.type = 'submit';
+    const subMsg = el('p', 'dash-msg'); subMsg.setAttribute('role','status');
+    const saved = () => { try { return JSON.parse(localStorage.getItem('c4free.streamerSignup') || 'null'); } catch { return null; } };
+    const showSaved = () => { const v = saved(); if (v) subMsg.textContent = pick(
+      'Subscribed: ','Inscrit : ','Suscrito: ') + v.name + ' · ' + v.platform + ' · ' + v.handle; };
+    form.append(nameL, handleL, platL, subBtn, subMsg);
+    form.onsubmit = e => { e.preventDefault();
+      localStorage.setItem('c4free.streamerSignup', JSON.stringify(
+        {name:nameI.value.trim(), handle:handleI.value.trim(), platform:plat.value, at:Date.now()}));
+      showSaved(); };
+    showSaved();
+    c1.append(form, el('p','dash-fine', pick(
+      'Free. Virtual credits only, no cash value. Your signup is saved on this device in this preview.',
+      'Gratuit. Crédits virtuels seulement, aucune valeur monétaire. Inscription sauvegardée sur cet appareil dans cette preview.',
+      'Gratis. Solo créditos virtuales, sin valor monetario. Tu suscripción se guarda en este dispositivo en esta vista previa.')));
+    /* 2 — Why stay */
+    const c2 = col(2, pick('Why creators stay','Pourquoi les créateurs restent','Por qué se quedan los creadores'),
+      pick('Everything in one dashboard, so your content and your people stay together.',
+           'Tout dans un seul dashboard, pour que ton contenu et ton monde restent ensemble.',
+           'Todo en un solo panel, para que tu contenido y tu gente sigan juntos.'));
+    const benefits = el('ul', 'dash-benefits');
+    [pick('65 free games to stream, guest mode, no download','65 jeux gratuits à streamer, mode invité, aucun téléchargement','65 juegos gratis para transmitir, modo invitado, sin descarga'),
+     pick('Streamer Mode: hidden balance and cards, silent notifications','Mode Streamer : solde et cartes cachés, notifications coupées','Modo Streamer: saldo y cartas ocultos, notificaciones silenciadas'),
+     pick('5% virtual-credit cashback on your wagers','Cashback 5 % en crédits virtuels sur tes mises','Cashback 5 % en créditos virtuales sobre tus apuestas'),
+     pick('Missions and bonus wheel, verified by real play','Missions et roue bonus, vérifiées par le jeu réel','Misiones y rueda bonus, verificadas por juego real'),
+     pick('Your short videos live on the streamer wall','Tes vidéos courtes vivent sur le mur des streamers','Tus videos cortos viven en el muro de streamers')
+    ].forEach(t => benefits.append(el('li','',t)));
     const toggle = el('button', 'action primary streamer-cta', streamLabel());
     toggle.onclick = () => setStreamer(!S.on);
-    howBody.append(toggle,
-      el('p', 'streamer-fine', pick(
-        'Virtual credits only — no cash value, no withdrawal. Open to every guest in this preview.',
-        'Crédits virtuels seulement — aucune valeur monétaire, aucun retrait. Ouvert à tous les invités dans cette preview.',
-        'Solo créditos virtuales: sin valor monetario, sin retiro. Abierto a todos los invitados en esta vista previa.')));
-    how.append(howImg, howBody);
-
-    cards.append(hero, contentBoxes(), how);
+    c2.append(benefits, toggle);
+    /* 3 — Short videos IG/FB */
+    const c3 = col(3, pick('Short videos','Vidéos courtes','Videos cortos'),
+      pick('Instagram and Facebook clips, right on C4SINO. Post your best rounds where players already are.',
+           'Clips Instagram et Facebook, directement sur C4SINO. Publie tes meilleures manches là où les joueurs sont déjà.',
+           'Clips de Instagram y Facebook, directo en C4SINO. Publica tus mejores rondas donde ya están los jugadores.'));
+    c3.append(contentBoxes());
+    /* 4 — Community talk */
+    const c4 = col(4, pick('Creators together','Créateurs ensemble','Creadores juntos'),
+      pick('Streamers and influencers in one place, talking to each other.',
+           'Streamers et influenceurs au même endroit, qui se parlent entre eux.',
+           'Streamers e influencers en un solo lugar, hablando entre ellos.'));
+    const board = el('div', 'dash-board');
+    const msgs = el('ul', 'dash-msgs');
+    const loadMsgs = () => { try { return JSON.parse(localStorage.getItem('c4free.creatorBoard') || '[]'); } catch { return []; } };
+    const renderMsgs = () => { msgs.replaceChildren();
+      const list = loadMsgs();
+      if (!list.length) msgs.append(el('li','dash-empty', pick(
+        'Be the first creator to say hello.','Sois le premier créateur à dire bonjour.','Sé el primer creador en saludar.')));
+      list.slice(-8).forEach(m => msgs.append(el('li','', m.name + ' — ' + m.text))); };
+    const msgForm = el('form', 'dash-form');
+    const [msgL, msgI] = mkInput(pick('Message to creators','Message aux créateurs','Mensaje a los creadores'),
+      pick('Say hello…','Dis bonjour…','Saluda…'));
+    const postBtn = el('button', 'action primary', pick('Post','Publier','Publicar')); postBtn.type = 'submit';
+    msgForm.append(msgL, postBtn);
+    msgForm.onsubmit = e => { e.preventDefault();
+      const v = saved(); const list = loadMsgs();
+      list.push({name: v ? v.name : pick('Guest creator','Créateur invité','Creador invitado'),
+        text: msgI.value.trim().slice(0,140), at: Date.now()});
+      localStorage.setItem('c4free.creatorBoard', JSON.stringify(list.slice(-50)));
+      msgI.value = ''; renderMsgs(); };
+    renderMsgs();
+    board.append(msgs, msgForm, el('p','dash-fine', pick(
+      'Preview board saved on this device. No fake viewers, no fake LIVE.',
+      'Mur preview sauvegardé sur cet appareil. Aucun faux viewers, aucun faux LIVE.',
+      'Muro de vista previa guardado en este dispositivo. Sin espectadores falsos, sin LIVE falso.')));
+    c4.append(board);
+    dash.append(c1, c2, c3, c4);
+    cards.append(dash);
     s.append(cards);
 
     /* Honest ticker: real features only, no winners/viewers invented */
@@ -632,7 +669,7 @@
     const screen = el('div', 'wardemo-screen v4-real-war');
     const video = el('video', 'v4-war-video');
     video.defaultMuted = video.muted = video.loop = video.playsInline = true;
-    video.preload = 'none';
+    video.preload = 'auto'; video.autoplay = true;
     // Both films are served as native MP4s. The trailer is the lossless
     // concatenation + base64 decode of Taktak’s original 28 source parts.
     // Only request it on an explicit click, never 28 fetches at lobby startup.
