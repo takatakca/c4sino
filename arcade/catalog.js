@@ -28,7 +28,7 @@
       const id=original.toLowerCase().replace(/’/g,'').replace(/[^a-z0-9]+/g,'-');
       const title=({'live-roulette':'Studio Roulette','wheel-of-fortune-c4':'C4 Prize Wheel',
         'double-exposure-bj':'Double Exposure','perfect-pairs-bj':'Perfect Pairs',
-        'lightning-roulette':'Volt Roulette','win-storm-10':'Storm Ten','jester-powers':'Jester’s Court',
+        'lightning-roulette':'Volt Roulette','casino-poker':'Jacks or Better','keno-lucky':'Keno 5/40','pick-3':'Pick 3 · 960×','win-storm-10':'Storm Ten','jester-powers':'Jester’s Court',
         'jungle-fury':'Jade Jungle','jelly-sevens':'Crystal Sevens','war-battle-slot':'WAR',
         'golden-stream-crash':'Golden Stream','mines-treasure':'Emerald Mines'})[id] || original;
       A.games.push(Object.freeze({id,title,type,variant,art,accent:'#'+accents[art],original}));

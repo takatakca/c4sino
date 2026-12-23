@@ -13,32 +13,42 @@ const context = new Proxy({createLinearGradient:fakeGradient,createRadialGradien
 class Element {
   constructor(type) {
     this.typeName = type;
-    this.style = {};
+    this.style = {setProperty:noop,removeProperty:noop};
+    this.dataset = {};
     this.children = [];
     this.handlers = {};
     this.attrs = {};
     this.className = '';
     this.classList = {
       add: c => { this.className += ' '+c; },
-      remove: c => { this.className = this.className.split(' ').filter(x=>x!==c).join(' '); }
+      remove: c => { this.className = this.className.split(' ').filter(x=>x!==c).join(' '); },
+      toggle: (c,f) => { if(f) this.classList.add(c); else this.classList.remove(c); },
+      contains: c => this.className.split(' ').includes(c)
     };
   }
   setAttribute(key,value) { this.attrs[key] = String(value); }
   addEventListener(name,fn) { this.handlers[name] = fn; }
   getContext() { return Object.assign(Object.create(context), {canvas:this}); }
-  append(n) { n.parent = this; this.children.push(n); }
+  append(...ns) { ns.forEach(n=>{n.parent=this;this.children.push(n);}); }
+  prepend(...ns) { ns.forEach(n=>{n.parent=this;}); this.children.unshift(...ns); }
+  insertBefore(n,ref) { n.parent=this; const i=this.children.indexOf(ref); this.children.splice(i<0?this.children.length:i,0,n); }
+  replaceChildren(...ns) { this.children=[]; this.append(...ns); }
+  removeAttribute(k) { delete this.attrs[k]; }
+  focus() {}
+  getBoundingClientRect() { return {width:100,height:100,left:0,top:0}; }
   remove() { this.parent.children = this.parent.children.filter(n=>n!==this); }
   set textContent(value) { this.content = String(value); this.children = []; }
   get textContent() { return this.content || ''; }
   click() { if(!this.disabled) this.handlers.click(); }
   all() { return this.children.flatMap(c => [c, ...c.all()]); }
-  querySelectorAll(s) { return this.all().filter(c => s.split(',').includes(c.typeName)); }
+  querySelectorAll(s) { return this.all().filter(c => s.split(',').includes(c.typeName) || s.startsWith('.') && c.className.split(' ').includes(s.slice(1))); }
+  querySelector(s) { return this.querySelectorAll(s)[0] || null; }
 }
 const A = {};
 let frame;
 vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../instant.js'),'utf8'), {
   window:{Arcade:A}, document:{createElement:tag=>new Element(tag)}, performance:{now:()=>0},
-  requestAnimationFrame:fn=>{frame=fn;return 1;},cancelAnimationFrame:()=>{frame=null;}
+  requestAnimationFrame:fn=>{frame=fn;return 1;},cancelAnimationFrame:()=>{frame=null;},AbortController,
 });
 function fixture(i, opts={}) {
   const root = new Element('div');
@@ -175,12 +185,12 @@ test('Every scratch outcome yields the stated frequencies and only a real triple
 test('Animated lottery extraction cannot change awarded numbers or cause a second charge',()=>{
   const {click,find,ledger}=fixture(5,{motion:true});
   click('Quick pick'); click('Draw 6');
-  for(let k=0;k<6;k++) {
-    frame(100+Math.floor(k*2800/6));
-    assert.equal(find('ci-drawn').length,k);
+  // Aurora extraction runs 15.25 s; nothing is paid before it finishes.
+  for(const t of [100,3000,7000,11000,15000]) {
+    frame(t);
     assert.equal(ledger.paid.length,0);
   }
-  frame(2800);
+  frame(15250);
   assert.equal(find('ci-hit').length,6);
   assert.deepEqual(ledger.paid,[1000000]);
   find('action')[2].handlers.click({detail:2});
@@ -211,9 +221,9 @@ test('Reservation refusal generates no draw. Double input and stale frames canno
   const motion=fixture(3,{motion:true});
   motion.click('Spin wheel'); motion.find('action')[0].handlers.click();
   assert.equal(motion.ledger.started,1);
-  frame(700); frame(3000);
+  frame(700); frame(7000); // wheel spin is 6.78 s
   assert.deepEqual(motion.ledger.paid,[4]);
   motion.click('Spin wheel'); const delayed=frame;
-  motion.remove(); delayed(4000);
+  motion.remove(); delayed(14000);
   assert.deepEqual(motion.ledger.paid,[4]);
 });

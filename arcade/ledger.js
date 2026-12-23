@@ -11,7 +11,22 @@
   };
   const KEY='c4free.rounds.v3';
   const whole=n=>Number.isSafeInteger(n)&&n>=0;
-  const fresh=()=>({version:3,balance:100000,rounds:0,refills:0,net:0,pending:null,stats:{},history:[],pots:{}});
+  // Chantier 5 (Matt 2026-12-22): permanent GRAND/MAJOR/MINOR/MINI bar, WAR model.
+  // Local virtual-credit pots only (this browser, not shared). Seeds are house-funded
+  // free credits. Contribution is a % of the amount actually wagered each settled
+  // round; it is not deducted on top of the stake. Each tier drops in full to the
+  // player whose round pushes the pot to its secret must-drop threshold, drawn
+  // uniformly between 25% and 100% of the seed-to-cap range, then resets to seed.
+  const TIERS=[
+    {name:'MINI',seed:10000,cap:50000,rate:8},
+    {name:'MINOR',seed:50000,cap:250000,rate:6},
+    {name:'MAJOR',seed:250000,cap:1000000,rate:4},
+    {name:'GRAND',seed:1000000,cap:5000000,rate:2}
+  ]; // seed/cap in hundredths; rate in per-mille of wagered amount (0.8/0.6/0.4/0.2%)
+  A.tierSpec=TIERS.map(t=>({name:t.name,seed:t.seed/100,cap:t.cap/100,rate:t.rate/10}));
+  const tierThreshold=t=>t.seed+Math.floor((t.cap-t.seed)/4)+A.rand(Math.floor((t.cap-t.seed)*3/4)+1);
+  const initialTiers=()=>({net:0,pots:TIERS.map(t=>t.seed),thresholds:TIERS.map(tierThreshold),carry:[0,0,0,0],awards:0,last:null});
+  const fresh=()=>({version:3,balance:100000,rounds:0,refills:0,net:0,pending:null,stats:{},history:[],pots:{},tiers:initialTiers()});
   const initialClub=()=>({net:0,tickets:1,since:Date.now(),bank:25000,claimed:[],pass:false,tour:null,scores:[],events:0});
   const missions=[
     ['Opening night','Finish one game',s=>s.rounds>=1],
@@ -52,9 +67,14 @@
       count+=r.n;diff+=r.paid-r.cost;
     }
     for(const [id,p] of Object.entries(s.pots))if(A.byId(id.split('/')[0])?.type!=='slots'||!/^.+\/(1|2|5|10|20|50|100)$/.test(id)||!whole(p)||p<100000)return false;
+    const tr=s.tiers;
+    if(!tr||!Number.isSafeInteger(tr.net)||!whole(tr.awards)||!Array.isArray(tr.pots)||!Array.isArray(tr.thresholds)||
+      tr.pots.length!==4||tr.thresholds.length!==4||!Array.isArray(tr.carry)||tr.carry.length!==4||!tr.carry.every(x=>whole(x)&&x<1000)||
+      !TIERS.every((t,i)=>whole(tr.pots[i])&&tr.pots[i]>=t.seed&&whole(tr.thresholds[i])&&
+        tr.thresholds[i]>=t.seed+Math.floor((t.cap-t.seed)/4)&&tr.thresholds[i]<=t.cap&&tr.pots[i]<tr.thresholds[i]))return false;
     const a=s.pending;
     if(a&&(!A.byId(a.game)||a.id!==s.rounds+1||!whole(a.cost)||!whole(a.risk)||!a.risk||a.risk>a.cost))return false;
-    return count===s.rounds&&diff===s.net&&s.balance===100000*(1+s.refills)+s.net+c.net-(a?.cost||0);
+    return count===s.rounds&&diff===s.net&&s.balance===100000*(1+s.refills)+s.net+c.net+tr.net-(a?.cost||0);
   }
   // The browser holds an exclusive Web Lock while a writer is connected. The
   // snapshot guard also refuses edits from stale pages restored by back/forward.
@@ -62,6 +82,7 @@
     let raw=storage?.getItem(KEY)??null;
     let state=raw===null?fresh():JSON.parse(raw),fault='';
     if(state&&state.club===undefined)state.club=initialClub();
+    if(state&&state.tiers===undefined)state.tiers=initialTiers();
     if(!valid(state))throw Error('The local credits file is inconsistent.');
     function commit(next){
       if(fault||!valid(next))return false;
@@ -87,12 +108,23 @@
       const returned=Math.round(gross*100),paid=returned-(a.cost-risk);
       if(!whole(paid)||!whole(state.balance+returned))return false;
       const delta=paid-risk;
-      const next={...state,rounds:id,balance:state.balance+returned,net:state.net+delta,pending:null};
+      const tiers={...state.tiers,pots:state.tiers.pots.slice(),thresholds:state.tiers.thresholds.slice(),carry:state.tiers.carry.slice()};
+      let tierAward=0;const tierNames=[];
+      TIERS.forEach((t,i)=>{
+        const due=tiers.carry[i]+risk*t.rate;tiers.pots[i]+=Math.floor(due/1000);tiers.carry[i]=due%1000; // exact % even at stake 1
+        if(tiers.pots[i]>=tiers.thresholds[i]){
+          tierAward+=tiers.pots[i];tierNames.push(t.name+' '+(tiers.pots[i]/100));
+          tiers.pots[i]=t.seed;tiers.thresholds[i]=tierThreshold(t);tiers.awards++;
+        }
+      });
+      tiers.net+=tierAward;
+      tiers.last=tierAward?{names:tierNames,amount:tierAward/100,round:id}:state.tiers.last;
+      const next={...state,rounds:id,balance:state.balance+returned+tierAward,net:state.net+delta,pending:null,tiers};
       next.club=progress(state,risk,paid);
       const prev=state.stats[a.game]||{cost:0,paid:0,n:0};
       next.stats={...state.stats,[a.game]:{cost:prev.cost+risk,paid:prev.paid+paid,n:prev.n+1}};
       if(pot!=null)next.pots={...state.pots,[a.game+'/'+a.stake]:pot};
-      next.history=record(next,{id,label:A.byId(a.game).title,cost:risk/100,paid:paid/100,delta:delta/100,message:String(message).slice(0,600)});
+      next.history=record(next,{id,label:A.byId(a.game).title,cost:risk/100,paid:(paid+tierAward)/100,delta:(delta+tierAward)/100,message:(String(message)+(tierAward?' · Progressive '+tierNames.join(' + ')+' credits':'')).slice(0,600)});
       return commit(next);
     }
     // An interrupted game cannot replay a draw or forfeit unused reservations.
@@ -136,6 +168,7 @@
         next.history=record(next,{label,message:'Cost '+fee/100+' · Returned '+picks.map(i=>dial[i]).join(' + ')+' credits',delta:delta/100});
         return commit(next)?{dial,picks,label,paid:paid/100,net:delta/100}:null;
       },
+      get tiers(){const tr=state.tiers;return {pots:tr.pots.map(x=>x/100),awards:tr.awards,last:tr.last?{...tr.last}:null};},
       get fault(){return fault;},
       get interrupted(){return !!pending;},
       get balance(){return state.balance/100;},
@@ -166,7 +199,7 @@
           },
           resolve(gross,message,actual,pot){
             const a=state.pending;
-            if(!a||a.id!==id||a.resolved||!Number.isFinite(gross)||gross<0||typeof message!=='string')return false;
+            if(!a||a.id!==id||!Number.isFinite(gross)||gross<0||typeof message!=='string')return false; // resolve may be updated before settle (Mines collect value)
             return commit({...state,pending:{...a,resolved:[gross,message,actual??a.risk/100,pot??null]}});
           },
           settle:(gross,message,actual,pot)=>settle(id,gross,message,actual,pot)

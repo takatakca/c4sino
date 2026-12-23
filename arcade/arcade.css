@@ -201,3 +201,16 @@ dialog::backdrop{background:#01080ccb;backdrop-filter:blur(6px)}
 @keyframes prize-shower{from{transform:rotate(var(--a)) translateY(45px);opacity:0}18%{opacity:1}to{transform:translateY(85px) rotate(var(--a)) translateY(calc(90px + var(--s))) rotateY(650deg);opacity:0}}
 @media(max-width:670px){.club-bar{grid-template-columns:1fr 1.32fr 1fr;gap:2px;padding:3px}.club-bar button{padding:4px 2px;font-size:11px;gap:3px}.club-symbol{width:19px;height:19px}.club-bank small{font-size:8px;letter-spacing:.06em;flex-basis:100%}.club-pool{font-size:18px}.club-trophy:before{width:16px;height:16px}.club-body{padding-inline:15px}}
 @media(max-width:370px){.club-symbol,.club-trophy:before{display:none}.club-bar button{font-size:10px}}
+/* Chantier 5: permanent GRAND/MAJOR/MINOR/MINI bar + wheel (WAR model) */
+.tier-bar{display:grid;grid-template-columns:92px repeat(4,1fr);gap:6px;align-items:stretch;border-radius:17px;padding:8px;margin:0 0 9px;background:linear-gradient(100deg,#14101f,#2b1a33 45%,#101827);border:1px solid #edbd6e99;box-shadow:inset 0 1px 0 #fff1ac3f,0 6px 26px #0002;position:relative}
+.tier-wheel{position:relative;width:88px;height:88px;border-radius:50%;margin:auto;flex:none;background:repeating-conic-gradient(#8a1f3d 0 45deg,#b8860b 45deg 90deg,#3d2a7a 90deg 135deg,#0f5f52 135deg 180deg,#8a1f3d 180deg 225deg,#b8860b 225deg 270deg,#3d2a7a 270deg 315deg,#0f5f52 315deg 360deg);border:3px solid #ffdd92;box-shadow:0 0 16px #ffbf6a55}
+.tier-seg{position:absolute;left:50%;top:50%;margin:-7px 0 0 -26px;width:52px;text-align:center;font:800 9px/1.4 system-ui;letter-spacing:.08em;color:#fff3d6;text-shadow:0 1px 2px #000}
+.tier-hub{position:absolute;inset:37%;background:radial-gradient(circle,#fff2c4,#ecac37);border-radius:50%;border:2px solid #b6721c}
+.tier-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:12px;padding:6px 4px;background:#ffffff0a;border:1px solid #ffffff1f;color:#ffe9bb}
+.tier-cell:hover{background:#ffffff14}
+.tier-cell small{font:800 11px/1 system-ui;letter-spacing:.14em;text-transform:uppercase}
+.tier-grand small{color:#ff9db4}.tier-major small{color:#ffd378}.tier-minor small{color:#b7a6ff}.tier-mini small{color:#7fe8cf}
+.tier-amount{font:700 clamp(17px,2.2vw,27px)/1.1 Georgia,serif;color:#ffdf9e;font-variant-numeric:tabular-nums;text-shadow:0 0 14px #ffac3988}
+.tier-seed{font-size:10px;color:#c9b8a3}
+.tier-note{grid-column:1/-1;text-align:center;font-size:11px;color:#d8c9ae;letter-spacing:.04em}
+@media(max-width:670px){.tier-bar{grid-template-columns:64px repeat(4,1fr);gap:4px;padding:6px}.tier-wheel{width:60px;height:60px}.tier-seg{font-size:7px;width:40px;margin-left:-20px}.tier-amount{font-size:15px}.tier-seed{display:none}.tier-cell small{font-size:9px}}

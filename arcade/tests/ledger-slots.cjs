@@ -60,7 +60,7 @@ test('No scatter substitutes, wild direction, path count, hero and compass trigg
   assert.equal(score(matrix('88008'),0).bonus,true);
   assert.equal(score(matrix('44000'),4).wins[0].reverse,true);
   assert.equal(score(matrix('44000'),0).wins.some(w=>w.index===0),false);
-  assert.equal(score(matrix('07700'),1).wins[0].units,pay[0][2]*1.25);
+  assert.equal(score(matrix('07700'),1).wins[0].units,pay[0][2]*1.1); // variant 1 = Star charge: wild run +10%
   for(const g of games.filter(g=>g.type==='slots')){
     const board=Array.from({length:5},()=>[6,6,6]),r=score(board,g.variant);
     assert.equal(new Set(r.wins.map(w=>w.index)).size,counts[g.variant]);assert.equal(r.jackpot,true);

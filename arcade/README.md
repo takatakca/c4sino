@@ -6,6 +6,8 @@ This collection covers 50 catalog entries, 9 more themes from the image gallery,
 
 ## Player controls
 
+Chantiers 5-8 (2026-12-22): permanent GRAND/MAJOR/MINOR/MINI bar + wheel at the top of every game (local virtual pots, seeds 10,000/2,500/500/100, contributions 0.2/0.4/0.6/0.8% of amount wagered, secret must-drop threshold between 25% and 100% of seed-to-cap, reset to seed); honest names/disclaimers (Volt ≠ Lightning, Studio simulated, Keno 5/40, Pick 3 · 960×, Aurora 6/49, Jacks or Better, Speed one-decision); standard paytables (Dragon Tie 11:1 + Suited Tie 50:1, Three Card Pair Plus 97.68%, Caribbean no progressive side bet stated, French en prison 98.61% / la partage 98.65%, slot paytable units per line bet, slot feature OFF by default, Sakura/WAR/Golden Stream shown before redirect); disclosure (max win per game, selected-mode RTP, variable-RTP warnings, slot progressive 1 in 1,048,576 local uncapped pot, pause 15m/1h/24h + session loss limit + help line, Mines closing after a gem collects, wagering/expiry/cap: none).
+
 Confirm 18+ before the first round. Use **+** between rounds to add 1,000 free credits as often as needed. The stake starts at 10. The rules explain hand reserves, refunds, prize tables and exceptions. Audio starts muted. The history keeps the last 100 entries and distinguishes net play from free refills. The browser can block new rounds for a 15-minute break.
 
 ## Scope and limits

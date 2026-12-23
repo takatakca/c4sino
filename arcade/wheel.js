@@ -7,7 +7,9 @@
   const EU = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
   const US = [0,28,9,26,30,11,7,20,32,17,5,22,34,15,3,24,36,13,'00',1,27,10,25,29,12,8,19,31,18,6,21,33,16,4,23,35,14,2];
   const color = n => !n || n==='00' ? 'green' : RED.has(n) ? 'red' : 'black';
-  const dialNames = ['Double zero · simulated','Single zero','Electric draw','Quick spin','La partage'];
+  const dialNames = ['Double zero · simulated','Single zero','Electric draw','Quick spin','La partage · En prison'];
+  const lang = () => (typeof window !== 'undefined' && window.C4LANG) || 'en';
+  const pick = (en, fr, es) => lang() === 'fr' ? fr : lang() === 'es' ? es : en;
   function bets(v) {
     const book = [], add = (type,numbers,label) => book.push({
       type, numbers, label:label || numbers.join(' / '), gross:Math.floor(36/numbers.length)
@@ -47,9 +49,17 @@
     const left=range(37);
     return [37,36,35].map(length=>left.splice(rand(length),1)[0]);
   }
-  function pays(v,bet,n,bonus) {
+  // French roulette zero rule: prison === undefined means La partage (half
+  // back). Otherwise prison is the second spin: an imprisoned even-money bet
+  // returns its stake if the second spin wins for it, and loses otherwise
+  // (including a second zero). In this free simulation the second spin is
+  // drawn immediately in the same round; in a casino the bet stays in prison
+  // for the next spin.
+  function pays(v,bet,n,bonus,prison) {
     if (bet.numbers.includes(n)) return v===2 && bet.type==='Straight' ? (bonus.includes(n) ? 104 : 30) : bet.gross;
-    return v===4 && n===0 && bet.type==='Outside' ? .5 : 0;
+    if (v===4 && n===0 && bet.type==='Outside')
+      return prison === undefined ? .5 : bet.numbers.includes(prison) ? 1 : 0;
+    return 0;
   }
 
   // Racetrack calls expand into ordinary chips. No special payout path.
@@ -72,19 +82,20 @@
     }
     return combos;
   }
-  function betRTP(v,type) {
+  function betRTP(v,type,prisonMode=false) {
     // Boosted single hits also average 36×: (34·30 + 3·104) / 37.
     if(v===0) return (type==='Top five'?35:36)/38;
-    return (v===4 && type==='Outside'?36.5:36)/37;
+    if(v===4 && type==='Outside') return prisonMode ? (36+18/37)/37 : 36.5/37;
+    return 36/37;
   }
-  function ticket(v,book,chips,stake,result,bonus=[]) {
+  function ticket(v,book,chips,stake,result,bonus=[],prison) {
     if(!Array.isArray(chips) || !chips.length || chips.length>100 || chips.some(i=>!Number.isInteger(i) || !book[i])) throw new RangeError('Invalid chip list');
     let paid=0,hits=0,expected=0;
     for(const i of chips) {
-      const b=book[i], factor=pays(v,b,result,bonus);
+      const b=book[i], factor=pays(v,b,result,bonus,prison);
       if(factor) hits++;
       paid+=factor*stake;
-      expected+=betRTP(v,b.type);
+      expected+=betRTP(v,b.type,prison!==undefined);
     }
     return {paid,hits,expected:expected/chips.length,cost:stake*chips.length};
   }
@@ -169,7 +180,10 @@
         'A uniform draw from 1 to 1,000,000 sets the stop. Chance of reaching a fixed multiplier m is floor(980,000 ÷ m) in 1,000,000. A 2× target succeeds 49% of the time. Exactly 2% stop immediately. Returns include stake and round to the nearest 0.01 credit, half up.',
         'Theoretical return (RTP) is the chance of reaching a target times its gross multiplier. It describes many rounds, never a guaranteed result. The figures below assume automatic collection. Early collection changes the target.',
         tracks[v].goals.map(n=>(n/100).toFixed(2)+'× · '+percent(targetRTP(n),6)).join('\n'),
-        ...(v===0?['Split target · '+percent(targetRTP(300,true),6)+' RTP. The first bank pays 0.75× if 1.50× is reached, plus 1.50× if 3× is reached. Manual collection after banking returns 0.75× plus half the current multiplier, rounded once.']:[])
+        ...(v===0?['Split target · '+percent(targetRTP(300,true),6)+' RTP. The first bank pays 0.75× if 1.50× is reached, plus 1.50× if 3× is reached. Manual collection after banking returns 0.75× plus half the current multiplier, rounded once.']:[]),
+        pick('Essential rules: collect before the stop or lose the uncollected stake. Exactly 2% of rounds stop immediately at 1.00×. RTP is about 98% at any fixed target and is shown exactly per target above. Virtual credits only, 18+ Québec, no active bonus: wagering none, expiry none, cap none.',
+          'Règles essentielles : encaissez avant l’arrêt ou perdez la mise non encaissée. Exactement 2 % des manches s’arrêtent immédiatement à 1,00×. RTP ≈98 % à toute cible fixe, exact par cible ci-dessus. Crédits virtuels seulement, 18 ans et plus au Québec, aucun bonus actif : exigence de mise aucune, expiration aucune, plafond aucun.',
+          'Reglas esenciales: cobra antes de la parada o pierde la apuesta no cobrada. Exactamente el 2 % de las rondas se detiene de inmediato en 1,00×. RTP ≈98 % en cualquier objetivo fijo, exacto por objetivo arriba. Solo créditos virtuales, 18 años o más en Quebec, sin bono activo: requisito de apuesta ninguno, caducidad ninguna, tope ninguno.')
       ].join('\n\n');
     }
     return [
@@ -177,7 +191,7 @@
        'A single-zero wheel with 37 equally likely pockets.',
        'Single zero, 37 equally likely pockets. Every spin draws three distinct boost numbers independently of the result. A straight hit returns 104× on a boost, otherwise 30×. The chance of a boosted hit on a chosen number is 3 in 1,369.',
        'Quick single-zero spins with 37 equally likely pockets. Only the animation time changes.',
-       'La partage on a single-zero wheel with 37 equally likely pockets. Zero returns half your stake on red, black, even, odd, low and high bets.'][v],
+       'La partage and En prison on a single-zero wheel with 37 equally likely pockets. Choose the zero rule before spinning. La partage: zero returns half your stake on red, black, even, odd, low and high bets. En prison: on zero those even-money bets are imprisoned and a second spin is drawn immediately in this free simulation (in a casino the bet would stay for the next spin); if the second spin wins for the bet, the stake returns, otherwise it is lost, including on a second zero.'][v],
       'Reveal now skips the remaining animation and uses the same locked result. Choose Short spin for a faster presentation. Neither setting changes the odds. Tap a number or outside area to place a chip. Use the menus and Add for combinations. Undo removes the last placement. Tap a listed bet to remove one chip. Clear empties your selection. Rebet restores the previous layout without spinning. One chip equals the current stake. Changing the stake reprices all chips. Only Spin costs credits, up to 100 chips per round.',
       'Every matching chip pays, even on overlapping bets. Hit chance per bet is covered pockets divided by total pockets. Green pockets are outside 1–36 and neither even nor odd. Neighbours in the menu covers the chosen number and two pockets on each side with five straight chips.'+(v===0?'':' Call bets place individual chips on a wheel sector. Voisins du zéro costs 9 chips, Tiers du cylindre 6, Orphelins 5 and Jeu zéro 4. Check each placement in the chip list.'),
       'On the racetrack, choose a pocket and 0 to 5 neighbours on each side. The highlighted pockets follow the actual wheel order. Add places one straight chip on each highlighted number. Sector buttons preview their exact chip combinations before you add them. Saved layouts remember chip positions and counts on this device. Restoring a layout adds one group at the current chip value. Undo removes the last group.',
@@ -185,9 +199,23 @@
        'Theoretical RTP is 36/37 (97.30%) for every bet.',
        'Theoretical RTP is 36/37 (97.30%) for every bet. On a straight hit the average return is (34 × 30 + 3 × 104) / 37 = 36×.',
        'Theoretical RTP is 36/37 (97.30%) for every bet.',
-       'Theoretical RTP is 36.5/37 (98.65%) on even-money outside bets with half back on zero, 36/37 (97.30%) otherwise.'][v]+' The ticket shows the average across all chips. RTP is a long-run average, never a promised return.',
-      'Gross returns include the stake. '+(v===2 ? '' : 'Straight 36×, ')+'split 18×, street or trio 12×, corner'+(v===0?'':' or first four')+' 9×, six line 6×, dozen or column 3×, outside 2×. Other results return zero.'
-    ].join('\n\n');
+       'Theoretical RTP on even-money outside bets is 36.5/37 (98.65%) with La partage and (36+18/37)/37 (98.61%) with En prison, 36/37 (97.30%) for other bets.'][v]+' The ticket shows the average across all chips. RTP is a long-run average, never a promised return.',
+      'Gross returns include the stake. '+(v===2 ? '' : 'Straight 36×, ')+'split 18×, street or trio 12×, corner'+(v===0?'':' or first four')+' 9×, six line 6×, dozen or column 3×, outside 2×. Other results return zero.',
+      [pick('Disclaimer: Studio Roulette is a simulated double-zero wheel. There is no live dealer, no studio and no live stream; it is not a live-casino product.',
+          'Avertissement : Studio Roulette est une roue double-zéro simulée. Aucun croupier en direct, aucun studio, aucun direct; ce n’est pas un produit de casino en direct.',
+          'Aviso: Studio Roulette es una ruleta simulada de doble cero. Sin crupier en vivo, sin estudio y sin directo; no es un producto de casino en vivo.'),
+       '', 
+       pick('Disclaimer: Volt Roulette is an original variant, not Lightning Roulette. Here exactly 3 boost numbers are drawn every spin and a boosted straight pays 104× (30× otherwise); Lightning Roulette draws 1–5 numbers paying 50×–500×. RTP here is 97.30% on every bet.',
+          'Avertissement : Volt Roulette est une variante originale, pas Lightning Roulette. Ici exactement 3 numéros boost par tour, plein boosté 104× (30× sinon); Lightning Roulette tire 1 à 5 numéros payant 50×–500×. RTP ici : 97,30 % sur chaque pari.',
+          'Aviso: Volt Roulette es una variante original, no Lightning Roulette. Aquí se sortean exactamente 3 números boost por giro y un pleno con boost paga 104× (30× si no); Lightning Roulette sortea 1–5 números que pagan 50×–500×. RTP aquí: 97,30 % en cada apuesta.'),
+       '',
+       pick('French roulette zero rules: La partage returns half on zero (RTP 98.65% on even-money bets). En prison imprisons the bet for a second spin drawn immediately here; stake back only if that spin wins for the bet (RTP 98.61%).',
+          'Règles du zéro à la française : La partage rend la moitié sur zéro (RTP 98,65 % sur les chances simples). En prison emprisonne la mise pour un deuxième tour tiré immédiatement ici; mise rendue seulement si ce tour gagne pour le pari (RTP 98,61 %).',
+          'Reglas del cero en la ruleta francesa: La partage devuelve la mitad con cero (RTP 98,65 % en apuestas simples). En prison encarcela la apuesta para un segundo giro sorteado de inmediato aquí; apuesta devuelta solo si ese giro gana para la apuesta (RTP 98,61 %).')][v],
+      pick('Essential rules: one chip equals the current stake, up to 100 chips. Every matching chip pays, including overlaps. Green pockets are outside 1–36. Virtual credits only, 18+ Québec, no active bonus: wagering none, expiry none, cap none.',
+        'Règles essentielles : un jeton = la mise choisie, jusqu’à 100 jetons. Chaque jeton gagnant paie, chevauchements inclus. Les cases vertes sont hors 1–36. Crédits virtuels seulement, 18 ans et plus au Québec, aucun bonus actif : exigence de mise aucune, expiration aucune, plafond aucun.',
+        'Reglas esenciales: una ficha = la apuesta elegida, hasta 100 fichas. Cada ficha ganadora paga, incluidos solapamientos. Las casillas verdes están fuera de 1–36. Solo créditos virtuales, 18 años o más en Quebec, sin bono activo: requisito de apuesta ninguno, caducidad ninguna, tope ninguno.')
+    ].filter(Boolean).join('\n\n');
   }
 
   function node(tag,cls,content) {
@@ -579,6 +607,19 @@
     });
     shorter.classList.add('rw-fast');shorter.setAttribute('aria-pressed',String(quick));
     shorter.hidden=!ctx.motion;
+    let prisonMode=false;
+    if(v===4){
+      const zeroRule=button('Zero: La partage',()=>{
+        if(busy||ended)return;
+        prisonMode=!prisonMode;
+        zeroRule.textContent=prisonMode?'Zero: En prison':'Zero: La partage';
+        zeroRule.setAttribute('aria-pressed',String(prisonMode));
+        sound('click');refresh();
+      });
+      zeroRule.classList.add('rw-fast');zeroRule.setAttribute('aria-pressed','false');
+      zeroRule.title='French roulette zero rule for even-money bets';
+      footer.append(zeroRule);
+    }
     footer.append(readout,shorter,spin);
     const studio=node('div','rw-studio'), cinema=node('canvas','rw-camera');
     const studioTop=node('div','rw-headline'),studioTime=node('span','rw-studio-time');
@@ -876,10 +917,10 @@
       slip.replaceChildren(...elements);
       spin.textContent=busy?'Spinning…':'Spin';
       const selected=page===1?trackGroup().chips:bet.chips || [current];
-      const fraction=ticket(v,book,chips.length?chips:selected,1).expected;
+      const fraction=ticket(v,book,chips.length?chips:selected,1,undefined,[],prisonMode?-1:undefined).expected;
       const gain=bet.chips?bet.numbers.length+' pockets':(v===2 && bet.type==='Straight'?'30× / 104×':bet.gross+'×')+' · '+bet.numbers.length+'/'+pockets.length;
       const preview=chips.length+selected.length>100?'100-chip limit':chips.length?cover.size+'/'+pockets.length+' covered':page===1?trackGroup().label:page===2?'No chips staged':gain;
-      add.title='Add '+bet.label+' · '+gain+' · '+percent(betRTP(v,bet.type))+' RTP';
+      add.title='Add '+bet.label+' · '+gain+' · '+percent(betRTP(v,bet.type,prisonMode))+' RTP';
       readout.replaceChildren(node('strong','',preview),node('small','',(chips.length?'Ticket':'Bet')+' RTP '+percent(fraction)));
     }
     kind.onchange=()=>{select(options.findIndex(b=>b.type===kind.value));refresh();illuminate();};
@@ -889,11 +930,12 @@
       if(busy || ended || !steps.length) return;
       const chips=steps.flat(), stake=ctx.stake();
       const result=pockets[rand(pockets.length)], stars=v===2?bonusNumbers(rand):[];
+      const prison=v===4&&prisonMode?pockets[rand(pockets.length)]:undefined;
       const dock=TAU*rand(pockets.length)/pockets.length;
-      const slipResult=ticket(v,book,chips,stake,result,stars);
+      const slipResult=ticket(v,book,chips,stake,result,stars,prison);
       if(!ctx.begin(chips.length))return;
       const payoutText=result+' '+color(result)+' · '+slipResult.hits+' of '+chips.length+
-        (chips.length===1?' chip paid':' chips paid')+' · '+slipResult.paid+' returned'+(stars.length?' · boost '+stars.join(', '):'');
+        (chips.length===1?' chip paid':' chips paid')+' · '+slipResult.paid+' returned'+(stars.length?' · boost '+stars.join(', '):'')+(prison!==undefined&&result===0?' · En prison second spin '+prison:'');
       ctx.resolve?.(slipResult.paid,payoutText,slipResult.cost);
       busy=true;lastResult=undefined;paidLegs.clear();breakdown.hidden=true;
       refresh();
@@ -941,7 +983,7 @@
         if(list.childElementCount>5)list.lastElementChild.remove();
         ctx.finish(paid,payoutText);
         for(const i of chips){
-          const factor=pays(v,book[i],result,stars);
+          const factor=pays(v,book[i],result,stars,prison);
           if(!factor)continue;
           const hit=paidLegs.get(i)||{n:0,paid:0,factor};
           hit.n++;hit.paid+=factor*stake;paidLegs.set(i,hit);

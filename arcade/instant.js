@@ -4,6 +4,8 @@
 (() => {
   'use strict';
   const A = window.Arcade;
+  const lang = () => (typeof window !== 'undefined' && window.C4LANG) || 'en';
+  const pick = (en, fr, es) => lang() === 'fr' ? fr : lang() === 'es' ? es : en;
   // Half of each symmetric board, edge to centre. All multipliers are exact
   // hundredths. Every stake allowed by the wallet is an integer.
   const risk = ['Calm','Balance','Peak'];
@@ -91,14 +93,40 @@
   }
   A.instantRules = game => [
     pinRules,
-    () => 'Choose 3 or 5 mines hidden among 25 tiles. Manual play allows you to reveal one tile and collect after any safe pick. In Route mode choose a sequence of tiles before starting. The first mine stops the run. If all selected tiles are safe the last one collects automatically. Hit a mine and the round returns zero. The final safe pick collects automatically.\n\nWith k gems exposed and m mines, the next tile is safe with chance (25 − m − k)/(25 − k). The multiplier is 0.97 divided by the chance of surviving all your picks, rounded down to hundredths.\n\nRTP at a gem target equals this rounded multiplier times the chance of reaching the target from the start. The tracker gives the exact return for that target, displayed to two decimal places.\n\n'+[3,5].map(m=>m+' mines · RTP '+span(mineRates(m))+' across all targets').join('\n'),
+    () => 'Choose 3 or 5 mines hidden among 25 tiles. Manual play allows you to reveal one tile and collect after any safe pick. Closing the page after at least one gem collects the current multiplier automatically on return; closing before any gem forfeits the stake. Hitting a mine returns zero even if gems were found. In Route mode choose a sequence of tiles before starting. The first mine stops the run. If all selected tiles are safe the last one collects automatically. Hit a mine and the round returns zero. The final safe pick collects automatically.\n\nWith k gems exposed and m mines, the next tile is safe with chance (25 − m − k)/(25 − k). The multiplier is 0.97 divided by the chance of surviving all your picks, rounded down to hundredths.\n\nRTP at a gem target equals this rounded multiplier times the chance of reaching the target from the start. The tracker gives the exact return for that target, displayed to two decimal places.\n\n'+[3,5].map(m=>m+' mines · RTP '+span(mineRates(m))+' across all targets').join('\n'),
     () => 'Predict whether the front face of your ivory die will roll higher or lower than the red die, or call a tie. Each die is independent.\n\nHigher and lower each occur 15 times in 36 and pay 2×, with stake returned on ties (RTP '+percent(diceRates[0])+').\n\nCalling a tie pays 5.8× if equal (6 in 36, RTP '+percent(diceRates[2])+'). A wrong call returns zero. Odd and Even refer to the sum. Each wins 18 times in 36 and pays 1.94×. Exact total wins on the named sum only. All these bets cost one stake.\n\n'+sumRates.map((r,i)=>(i+2)+' · '+sumWays(i+2)+' in 36 · '+mult(sumPay(i+2))+' · RTP '+percent(r)).join('\n'),
     () => 'Choose a wheel. All 12 sectors have equal chances. Choose 1, 2 or 3 fixed pointers. Each costs one stake and pays the sector under it. Two pointers sit opposite each other and three are spaced four sectors apart. They share one spin, so their returns are correlated. The return per credit is unchanged. Sector values, clockwise from the first gold sector, are listed below. ' + levels(wedges),
     () => drawRules(tickets[0]),
     () => drawRules(tickets[1]),
     () => 'Scratch, tap or use Reveal all to uncover all nine tiles. Find three identical jewels to receive their printed multiplier once. Choose one ticket or a book of three. Each ticket costs one stake and is drawn independently. Open the book once and reveal each ticket in turn. The sum of the awards is credited once, after the last ticket.\n\nChances per ticket\n' + weights.map((w, i) => mult(foils[i]) + ' · ' + w + ' in 1,000').join('\n') + '\n\nA ticket without a trio returns zero. Weighted payouts total 997 credits per 1,000 credits staked on average.',
     () => 'Choose three digits including repeats and leading zeros. Add up to four extra distinct lines, one stake each. The same draw and order setting apply to all lines. In Any order, permutations of a line are duplicates. Balls are drawn independently from 0 to 9.\n\nExact order pays 960× (1 in 1,000). Any order pays 160× with all distinct digits (6 in 1,000), 320× for one pair (3 in 1,000), or 960× for three identical digits (1 in 1,000). Otherwise the return is zero.\n\nEach choice returns 960 credits per 1,000 credits staked on average.'
-  ][key(game)]() + '\n\nRTP '+A.instantRTP(game)+' is the theoretical average return per credit over many rounds, rounded to two decimal places. Multipliers include your stake. Free credits have no cash value.';
+  ][key(game)]() + '\n\n' + [
+    pick('Warning: Plinko RTP varies with rows and risk (see table above, from about 92.19%). The badge in the game shows the exact RTP of the mode you selected; changing risk changes the RTP, not only the variance.',
+      'Avertissement : le RTP Plinko varie selon rangées et risque (tableau ci-dessus, dès ≈92,19 %). Le badge dans le jeu montre le RTP exact du mode choisi; changer le risque change le RTP, pas seulement la variance.',
+      'Aviso: el RTP de Plinko varía según filas y riesgo (tabla arriba, desde ≈92,19 %). La insignia en el juego muestra el RTP exacto del modo elegido; cambiar el riesgo cambia el RTP, no solo la varianza.'),
+    pick('Closing rule: after at least one gem, closing the page collects the current multiplier on return. Before any gem, the stake is forfeited. A mine returns zero.',
+      'Règle de fermeture : après au moins une gemme, fermer la page encaisse le multiplicateur courant au retour. Avant toute gemme, la mise est perdue. Une mine retourne zéro.',
+      'Regla de cierre: tras al menos una gema, cerrar la página cobra el multiplicador actual al volver. Antes de cualquier gema, la apuesta se pierde. Una mina devuelve cero.'),
+    pick('Warning: RTP varies by bet type (see list above). The badge shows the range; each bet lists its exact RTP.',
+      'Avertissement : le RTP varie selon le pari (liste ci-dessus). Le badge montre la fourchette; chaque pari affiche son RTP exact.',
+      'Aviso: el RTP varía según la apuesta (lista arriba). La insignia muestra el rango; cada apuesta muestra su RTP exacto.'),
+    pick('Warning: Wheel RTP varies by wheel (Balance 100%, Peak about 91.67%). The badge in the game shows the exact RTP of the wheel you selected; changing wheel changes the RTP, not only the variance. Pointers share one spin and are correlated.',
+      'Avertissement : le RTP de la roue varie selon la roue (Balance 100 %, Peak ≈91,67 %). Le badge montre le RTP exact de la roue choisie; changer de roue change le RTP, pas seulement la variance. Les pointeurs partagent un tour et sont corrélés.',
+      'Aviso: el RTP de la rueda varía según la rueda (Balance 100 %, Peak ≈91,67 %). La insignia muestra el RTP exacto de la rueda elegida; cambiar de rueda cambia el RTP, no solo la varianza. Los punteros comparten un giro y están correlacionados.'),
+    pick('Disclaimer: Keno 5/40 is an original format (pick 5 of 40, 10 drawn, max 500×). It is not 80/20 keno and not Loto-Québec Banco (70 numbers, 20 drawn).',
+      'Avertissement : Keno 5/40 est un format original (5 numéros sur 40, 10 tirés, max 500×). Ce n’est ni le keno 80/20 ni le Banco de Loto-Québec (70 numéros, 20 tirés).',
+      'Aviso: Keno 5/40 es un formato original (5 números de 40, 10 sorteados, máx. 500×). No es el keno 80/20 ni el Banco de Loto-Québec (70 números, 20 sorteados).'),
+    pick('Disclaimer: Aurora 6/49 is an original virtual draw (pick 6 of 49, max 1,000,000× in credits). It is not Lotto 6/49 or Québec 49: there is no bonus/complementary ball, no Gold Ball and no fixed cash jackpot; prize categories differ.',
+      'Avertissement : Aurora 6/49 est un tirage virtuel original (6 numéros sur 49, max 1 000 000× en crédits). Ce n’est ni Lotto 6/49 ni Québec 49 : aucun numéro complémentaire, aucune Boule d’or, aucun gros lot fixe en argent; les catégories de lots diffèrent.',
+      'Aviso: Aurora 6/49 es un sorteo virtual original (6 números de 49, máx. 1.000.000× en créditos). No es Lotto 6/49 ni Québec 49: sin número complementario, sin Bola de Oro y sin premio mayor fijo en dinero; las categorías difieren.'),
+    '',
+    pick('Disclaimer: Pick 3 · 960× is an original virtual game paying 960× exact order (RTP 96.00%). It is not Loto-Québec Quotidienne 3, whose exact-order prize is 450× per dollar; structures and prizes differ.',
+      'Avertissement : Pick 3 · 960× est un jeu virtuel original payant 960× en ordre exact (RTP 96,00 %). Ce n’est pas la Quotidienne 3 de Loto-Québec, dont le lot en ordre exact est 450× par dollar; structures et lots diffèrent.',
+      'Aviso: Pick 3 · 960× es un juego virtual original que paga 960× en orden exacto (RTP 96,00 %). No es la Quotidienne 3 de Loto-Québec, cuyo premio en orden exacto es 450× por dólar; estructuras y premios difieren.')
+  ][key(game)] + '\n\nRTP '+A.instantRTP(game)+' is the theoretical average return per credit over many rounds, rounded to two decimal places. Multipliers include your stake. Free credits have no cash value. ' +
+    pick('No active bonus: wagering none, expiry none, cap none. 18+ Québec.',
+      'Aucun bonus actif : exigence de mise aucune, expiration aucune, plafond aucun. 18 ans et plus au Québec.',
+      'Sin bono activo: requisito de apuesta ninguno, caducidad ninguna, tope ninguno. 18 años o más en Quebec.');
 
   function node(parent, type, cls, text) {
     const n = document.createElement(type);
@@ -961,7 +989,11 @@
       if (traps.has(i)) return end(true);
       picked.push(i);
       sound('deal');
-      if (++gems === 25-count) end(false);
+      gems++;
+      // Chantier 8: the collect value is resolved after every gem, so closing
+      // the page now pays this multiplier on return instead of forfeiting it.
+      env.resolve(payout(gems),count+' mines · '+gems+(gems===1?' gem':' gems')+' collected (page closed)');
+      if (gems === 25-count) end(false);
       else update();
     }
     ready();

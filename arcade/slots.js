@@ -3,6 +3,8 @@
 (() => {
   'use strict';
   const A=window.Arcade, WILD=7, BONUS=8;
+  const lang = () => (typeof window !== 'undefined' && window.C4LANG) || 'en';
+  const pick = (en, fr, es) => lang() === 'fr' ? fr : lang() === 'es' ? es : en;
   const labels=['Cherries','Bell','Sapphire','Crown','Seven','Blossom','Fan','Thunderbolt','Dragon','Pearl','Swords','Scarab','Rocket','Skull','Dice','Candy','Grapes','Orange','Frost','Lantern','Clover','Mask','Horseshoe','Wild star','Bonus compass'];
   const pay=[[5,15,50],[7,20,65],[9,30,90],[12,40,120],[14,50,180],[18,65,210],[25,100,350]];
   const weights=[15,14,12,10,9,8,5,4,3];
@@ -139,7 +141,7 @@
   const movePath=(path,n)=>[...path].map(x=>(Number(x)+n+3)%3).join('');
   function optionsFor(v){
     const [kind,name,size]=gamespec[v];
-    return {kind,name,size,on:kind!=='siege',offset:0,step:1,open:size,route:[1,1,1,1,1],pair:0};
+    return {kind,name,size,on:false,offset:0,step:1,open:size,route:[1,1,1,1,1],pair:0}; // default OFF: standard layout = displayed paytable
   }
   function playLines(v,f){
     const standard=paths.slice(0,counts[v]);
@@ -335,16 +337,22 @@
     if(base.jackpot)summary.push('Progressive '+(stake*pot/100).toLocaleString('en-CA'));
     return {base,bonus,free,entitlement,assault,stake,paid:gross/100,pot:base.jackpot?100000:pot,summary:summary.join(' · ')};
   }
-  A.slotRules=({variant:v})=>(v===6?'':gamespec[v][1]+' · '+specText[gamespec[v][0]]+' Switch this feature off for the standard layout. Each setting has the same theoretical return.\n\n')+'Standard play divides the stake equally over '+counts[v]+' lines. '+modes[modeFor(v)][1]+
+  A.slotRules=({variant:v})=>(v===6?'':gamespec[v][1]+' · '+specText[gamespec[v][0]]+' This feature is OFF by default: standard play matches the paytable below. Switch it on only if you want it. Each setting has the same theoretical return.\n\n')+'Standard play divides the stake equally over '+counts[v]+' lines. '+modes[modeFor(v)][1]+
     ' The longest run of three or more matching symbols at the start of a line pays. The wild star stands for any regular symbol. All-star runs use the highest row by value. Line wins add together.\n\n'+
     'Exactly two scatter compasses '+(v===6?'launch a raid. Choose a formation before spinning. One of six gates opens uniformly. Guard covers all six for one respin. Flank covers I–III for two respins. Siege covers I for six respins. A missed gate gives no respins. Each formation has the same average return.':rescue[modeFor(v)]===1?'give one free respin.':'give a 1 in '+rescue[modeFor(v)]+' chance of one free respin.')+
     ' Three, four or five or more compasses give 5, 8 or 12 free spins and one bonus wheel. The eight equally likely '+titles[v]+' sectors pay '+dials[v].map(n=>n+'×').join(', ')+' the full stake.\n\n'+
     'Choose Classic for standard free spins, or Power before spinning for 2 at 2.5×, 4 at 2× or 6 at 2×. The two modes have equal theoretical return. Free spins and respins use the original stake, cost nothing and pay lines only. No retriggers.\n\n'+
-    'On a paid spin five natural '+(v===6?'legion helmets':'hero portraits')+' on the middle row also win the progressive. Each title and stake has its own pot. It starts at 1,000 times the stake and grows by 1% of each paid stake before settlement. Long-run RTP includes growth and the starting award.\n\n'+
-    'Each cell has the same chances as a draw from 80 stops. Linked cells can share a regular symbol. Different reels always draw separately. Four are wild stars and three are scatter compasses. The table shows regular stops and base line multipliers. Double chance buys two regular spins at two stakes. Both are credited. Buy bonus spends 14 stakes in free credits to play the wheel and ten free spins, or five at 2× in Power mode. Its RTP is '+((5.5+10*lineEV[modeFor(v)])*100/14).toFixed(2)+'%. This option excludes the progressive.\n\nA fractional hundredth is rounded up with probability equal to the remaining fraction. The round is resolved once, before animation.';
+    'On a paid spin five natural '+(v===6?'legion helmets':'hero portraits')+' on the middle row also win the progressive. Each title and stake has its own pot. It starts at 1,000 times the stake and grows by 1% of each paid stake before settlement. Long-run RTP includes growth and the starting award. Probability on a paid spin: (5/80)^5 = 1 in 1,048,576. This pot is local to this browser and this title/stake; it is not shared with other players. There is no cap on this pot. Free spins and respins neither contribute nor win it. Buy bonus excludes it.\n\n'+
+    'Each cell has the same chances as a draw from 80 stops. Linked cells can share a regular symbol. Different reels always draw separately. Four are wild stars and three are scatter compasses. The table shows regular stops and base line multipliers. Double chance buys two regular spins at two stakes. Both are credited. Buy bonus spends 14 stakes in free credits to play the wheel and ten free spins, or five at 2× in Power mode. Its RTP is '+((5.5+10*lineEV[modeFor(v)])*100/14).toFixed(2)+'%. This option excludes the progressive.\n\nPaytable units: line multipliers (×3/×4/×5) are per line bet, and the line bet is your total stake divided by the number of active lines/paths shown in the cabinet. Example: stake 10 on 20 lines = 0.50 per line, so a 350× line pays 175 credits, not 3,500. Bonus wheel sectors and the progressive are per total stake.\n\nA fractional hundredth is rounded up with probability equal to the remaining fraction. The round is resolved once, before animation.\n\n'+
+    pick('Essential rules: 3+ scatters give free spins and the bonus wheel; 2 scatters may give a respin. Wild substitutes for regular symbols. Max win: no cap (progressive pot uncapped). No active bonus: wagering none, expiry none, cap none. Virtual credits only, 18+ Québec.',
+      'Règles essentielles : 3+ scatters donnent parties gratuites et roue bonus; 2 scatters peuvent donner un respin. Le wild remplace les symboles réguliers. Gain max : aucun plafond (pot progressif sans plafond). Probabilité du pot : 1 sur 1 048 576 par spin payé, pot local à ce navigateur, non partagé. Aucun bonus actif : exigence de mise aucune, expiration aucune, plafond aucun. Crédits virtuels seulement, 18 ans et plus au Québec.',
+      'Reglas esenciales: 3+ scatters dan giros gratis y rueda bonus; 2 scatters pueden dar un respin. El wild sustituye símbolos regulares. Premio máx.: sin tope (bote progresivo sin tope). Probabilidad del bote: 1 en 1.048.576 por giro pagado, bote local en este navegador, no compartido. Sin bono activo: requisito de apuesta ninguno, caducidad ninguna, tope ninguno. Solo créditos virtuales, 18 años o más en Quebec.');
   A.paytable=game=>{
     const box=elem('slot-info'),grid=elem('slot-pays');
-    ['Symbol','Stops','×3','×4','×5'].forEach(s=>grid.append(elem('',s)));
+    box.append(elem('path-key',pick('Line pays are per line bet (total stake ÷ lines). Wheel pays are per total stake.',
+      'Les gains de ligne sont par mise de ligne (mise totale ÷ lignes). La roue paie par mise totale.',
+      'Los premios de línea son por apuesta de línea (apuesta total ÷ líneas). La rueda paga por apuesta total.'),'p'));
+    ['Symbol','Stops','×3 / line','×4 / line','×5 / line'].forEach(s=>grid.append(elem('',s)));
     pay.forEach((row,i)=>{
       grid.append(picture(i,game),elem('',weights[i]));
       row.forEach(n=>grid.append(elem('',n+'×')));
@@ -354,7 +362,7 @@
     const dial=elem('cab-prizes');
     const values=dials[game.variant];
     values.forEach((n,i)=>dial.append(elem(i===7?'peak':'',n+'×')));
-    box.append(grid,specials,elem('path-key',titles[game.variant]+' · Wheel','h3'),dial,elem('path-key','Standard winning paths','h3'));
+    box.append(grid,specials,elem('path-key',titles[game.variant]+' · Wheel (× total stake)','h3'),dial,elem('path-key','Standard winning paths','h3'));
     const key=elem('path-mini');
     paths.slice(0,counts[game.variant]).forEach((path,i)=>{
       const tile=elem('path-sample');tile.title='Line '+(i+1);
@@ -518,7 +526,7 @@
     const update=(hundredths=potFor())=>{total.textContent=(hundredths*ctx.stake()/100).toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2});};
     const refresh=()=>{update();panel?.refresh();};
     root.addEventListener('stakechange',refresh);
-    pot.append(elem('','Progressive · credits'),total);update();
+    pot.append(elem('','Progressive · credits · 1 in 1,048,576 · local pot, no cap'),total);update();
     top.append(elem('slot-tag',counts[v]+' lines'),pot,banner);
     grid.append(...reels);frame.append(grid,lineLayer);
     hint.textContent='3+ compasses · Wheel & free spins';
@@ -834,7 +842,7 @@
       return {purchase:true,stake,free,entitlement:10,bonus,paid,pot:previous,
         summary:'Feature · Wheel '+prizes[bonus]+'× · '+n+' free spins at '+(power?2:1)+'×'};
     }
-    const shop=elem('sakura-choices'),pair=button('Double chance',()=>offer('double')),buy=button('Buy bonus',()=>offer('bonus'));
+    const shop=elem('sakura-choices'),pair=button('Double chance · 2 spins · 2 stakes',()=>offer('double')),buy=button('Buy bonus',()=>offer('bonus'));
     const speedName=elem('speed-name','Cinema · 6 s');
     shop.append(pair,speedName,buy);cabinet.insertBefore(shop,strip);
     const orderSheet=elem('spin-choice',null,'dialog'),orderBox=elem('spin-choice-box');

@@ -28,6 +28,7 @@
   }else open();
   function run(){
   const fmt=n=>n.toLocaleString(window.C4LANG==='fr'?'fr-CA':window.C4LANG==='es'?'es':'en-CA',{maximumFractionDigits:2});
+  const pick=(en,fr,es)=>window.C4LANG==='fr'?fr:window.C4LANG==='es'?es:en;
   const signed=n=>(n>0?'+':'')+fmt(n);
   const gameTypes={slots:['slots','slotRules'],crash:['wheel','wheelRules'],roulette:['wheel','wheelRules'],blackjack:['cards','cardRules'],tables:['cards','cardRules'],instant:['instant','instantRules'],lottery:['instant','instantRules']};
   const icons={
@@ -153,16 +154,52 @@
   }
   setInterval(clock,15000);
   addEventListener('storage',e=>{if(e.key==='c4free.until'){pausedUntil=Math.max(pausedUntil,Number(e.newValue)||0);clock();}});
+  function lossLimit(){
+    try{return JSON.parse(read('limit')||'null');}catch{return null;}
+  }
   function protection(){
-    const pause=button('Take a 15-minute break',()=>{
-      pausedUntil=Date.now()+900000;write('until',String(pausedUntil));dialog.close();clock();
-      if(!wallet.active)goHome();toast('Break started. New rounds are paused for 15 minutes.');
+    const pauses=[[15,'15 min'],[60,'1 h'],[1440,'24 h']].map(([minutes,label])=>{
+      const b=button(pick('Take a break','Faire une pause','Tomar una pausa')+' · '+label,()=>{
+        pausedUntil=Date.now()+minutes*60000;write('until',String(pausedUntil));dialog.close();clock();
+        if(!wallet.active)goHome();
+        toast(pick('Break started. New rounds are paused.','Pause commencée. Nouvelles manches bloquées.','Pausa iniciada. Nuevas rondas bloqueadas.'));
+      });
+      b.disabled=!!timer();return b;
     });
-    pause.disabled=!!timer();
+    const limit=lossLimit();
+    const limitButtons=[500,1000,5000].map(amount=>{
+      const b=button(pick('Session loss limit','Limite de perte de session','Límite de pérdida de sesión')+' · '+fmt(amount),()=>{
+        write('limit',JSON.stringify({amount,baseline:wallet.net}));
+        toast(pick('Loss limit set: ','Limite fixée : ','Límite fijado: ')+fmt(amount));
+        protection();
+      });
+      b.setAttribute('aria-pressed',String(limit?.amount===amount));return b;
+    });
+    const clearLimit=button(pick('No loss limit','Aucune limite de perte','Sin límite de pérdida'),()=>{
+      write('limit','null');protection();
+    });
+    clearLimit.setAttribute('aria-pressed',String(!limit));
+    const help=el('p');
+    const helpLink=el('a','',pick('Help: Jeu, aide et référence 1 800 461-0140 · bienjouer.lotoquebec.com',
+      'Aide : Jeu, aide et référence 1 800 461-0140 · bienjouer.lotoquebec.com',
+      'Ayuda: Jeu, aide et référence 1 800 461-0140 · bienjouer.lotoquebec.com'));
+    helpLink.href='https://www.bienjouer.lotoquebec.com/';
+    helpLink.target='_blank';helpLink.rel='noopener';
+    help.append(helpLink);
+    const pause=pauses[0];
     present('Safe play',sub('Adults only · 18+'),para('Everything here is a simulation. Credits are free, cannot be transferred and never become money. Your balance and last 100 entries are stored on this device when browser storage is available. Finish a round before closing the page. Finished draws are saved. Leaving an unresolved game forfeits the committed stake. Unused reserves are released.'),
       sub('Recognize a scam'),para('Never pay to refill or release a prize. We do not ask for a card, bank details, a password or a verification code in a game. Ignore anyone offering guaranteed wins, and leave any copy of the game that asks you to pay.'),
       sub('This browser'),para('Completed rounds · '+wallet.rounds+'. Time here · '+Math.floor((Date.now()-start)/60000)+' minutes. Net change from play · '+signed(wallet.net)+' credits.'),
-      para(timer()?'New rounds are paused for '+timer()+' minutes.':'A break blocks new rounds on this browser. Finish any round already in progress. Stop whenever play feels uncomfortable.'),para('18+ Québec · No active bonus · Virtual credits only. Terms: ../terms.html · Fair Play: ../fair-play.html · Help: Jeu, aide et référence 1 800 461-0140 · bienjouer.lotoquebec.com'),pause);
+      para(timer()?'New rounds are paused for '+timer()+' minutes.':'A break blocks new rounds on this browser. Finish any round already in progress. Stop whenever play feels uncomfortable.'),
+      para(pick('Refills of 1,000 credits are free and unlimited. Credits never expire and have no cash value. No active bonus: wagering none, expiry none, cap none.',
+        'Les recharges de 1 000 crédits sont gratuites et illimitées. Les crédits n’expirent jamais et n’ont aucune valeur monétaire. Aucun bonus actif : exigence de mise aucune, expiration aucune, plafond aucun.',
+        'Las recargas de 1.000 créditos son gratis e ilimitadas. Los créditos nunca caducan y no tienen valor monetario. Sin bono activo: requisito de apuesta ninguno, caducidad ninguna, tope ninguno.')),
+      para('18+ Québec · No active bonus · Virtual credits only. Terms: ../terms.html · Fair Play: ../fair-play.html'),
+      help,sub(pick('Pause','Pause','Pausa')),...pauses,
+      sub(pick('Session loss limit','Limite de perte de session','Límite de pérdida de sesión')),
+      para(limit?pick('Current limit: ','Limite actuelle : ','Límite actual: ')+fmt(limit.amount)+' · net '+signed(wallet.net-limit.baseline)
+        :pick('No loss limit is set.','Aucune limite de perte fixée.','Sin límite de pérdida fijado.')),
+      ...limitButtons,clearLimit);
   }
   $('safe').onclick=$('pause').onclick=$('safety').onclick=protection;
   function log(){
@@ -183,12 +220,36 @@
     const result=wallet.stats(g);
     return result ? result.n+' rounds · '+fmt(result.cost)+' staked · '+fmt(result.paid)+' returned · '+fmt(result.returnPct)+'% observed' : 'No settled rounds yet';
   }
+  function maxWin(g){
+    const v=g.variant;
+    const perStake=pick('× stake','× la mise','× la apuesta');
+    if(g.type==='slots')return pick('no cap (progressive pot uncapped)','aucun plafond (pot progressif sans plafond)','sin tope (bote progresivo sin tope)');
+    if(g.type==='crash')return [25,50,5,10,10][v]+perStake;
+    if(g.type==='roulette')return (v===2?'104':'36')+pick('× per chip','× par jeton','× por ficha');
+    if(g.type==='blackjack')return ['4','4 '+pick('per seat','par siège','por asiento'),'2.5','4','30'][v]+perStake;
+    if(g.type==='tables')return ['9','51','800','50','204'][v]+perStake;
+    return ['240','51,536.10','34.92','8','500','1,000,000','100','960'][g.type==='lottery'?v+5:v]+perStake;
+  }
+  function tierRulesText(){
+    return pick('GRAND / MAJOR / MINOR / MINI bar (top of every game, permanent wheel): local virtual-credit pots in this browser only, not shared with other players and with no cash value. Seeds: MINI 100, MINOR 500, MAJOR 2,500, GRAND 10,000 credits. After each settled round, contributions of 0.8% (MINI), 0.6% (MINOR), 0.4% (MAJOR) and 0.2% (GRAND) of the amount actually wagered are added to the pots; nothing extra is deducted from your stake. Each tier drops in full to the player whose round pushes the pot to its secret must-drop threshold, drawn between 25% and 100% of the way from seed to cap (caps: MINI 500, MINOR 2,500, MAJOR 10,000, GRAND 50,000), then resets to its seed. The permanent wheel spins to the tier won. Game RTP excludes this bar and club rewards. No active bonus: wagering none, expiry none, cap none.',
+      'Barre GRAND / MAJOR / MINOR / MINI (en haut de chaque jeu, roue permanente) : pots locaux en crédits virtuels dans ce navigateur seulement, non partagés avec d’autres joueurs, sans valeur monétaire. Seeds : MINI 100, MINOR 500, MAJOR 2 500, GRAND 10 000 crédits. Après chaque manche réglée, des contributions de 0,8 % (MINI), 0,6 % (MINOR), 0,4 % (MAJOR) et 0,2 % (GRAND) du montant réellement misé s’ajoutent aux pots; rien de plus n’est déduit de votre mise. Chaque palier tombe au complet au joueur dont la manche pousse le pot à son seuil secret must-drop, tiré entre 25 % et 100 % du chemin seed→plafond (plafonds : MINI 500, MINOR 2 500, MAJOR 10 000, GRAND 50 000), puis repart au seed. La roue permanente tourne jusqu’au palier gagné. Le RTP du jeu exclut cette barre et les récompenses du club. Aucun bonus actif : exigence de mise aucune, expiration aucune, plafond aucun.',
+      'Barra GRAND / MAJOR / MINOR / MINI (arriba de cada juego, rueda permanente): botes locales en créditos virtuales solo en este navegador, no compartidos con otros jugadores y sin valor monetario. Seeds: MINI 100, MINOR 500, MAJOR 2.500, GRAND 10.000 créditos. Tras cada ronda liquidada se añaden contribuciones de 0,8 % (MINI), 0,6 % (MINOR), 0,4 % (MAJOR) y 0,2 % (GRAND) del importe realmente apostado; no se descuenta nada extra de tu apuesta. Cada nivel cae completo al jugador cuya ronda empuja el bote a su umbral secreto must-drop, sorteado entre el 25 % y el 100 % del camino seed→tope (topes: MINI 500, MINOR 2.500, MAJOR 10.000, GRAND 50.000), y luego vuelve al seed. La rueda permanente gira hasta el nivel ganado. El RTP del juego excluye esta barra y las recompensas del club. Sin bono activo: requisito de apuesta ninguno, caducidad ninguna, tope ninguno.');
+  }
   function rules(g){
     const content=[para(A[gameTypes[g.type][1]](g))];
     if(g.type==='slots')content.push(A.paytable(g));
     content.push(sub('RTP · '+rate(g)),para('Return to player is an average over many plays. Different strategies, stakes and choices can affect the return. Your next result is never adjusted to match this percentage.'),
       sub('Your play on this device'),para(gameStats(g)));
-    present(g.title+' · Rules',...content,sub('Free credits'),para('All returns include the original stake when applicable. The net result subtracts your cost. Each outcome is drawn on your device. No money or real prizes are involved.'));
+    content.push(sub(pick('Max win','Gain max','Premio máx.')+' · '+maxWin(g)),
+      para(pick('RTP of the selected mode: the header shows the game range; the exact RTP for the mode, bet or target you selected is shown inside the game (badge, ticket readout or rules table) before you stake. Where RTP varies by mode, the rules warn about it. Side bets have their own RTP in the rules and are not in the header.',
+        'RTP du mode choisi : l’en-tête montre la fourchette du jeu; le RTP exact du mode, pari ou cible choisi est affiché dans le jeu (badge, ticket ou tableau des règles) avant la mise. Quand le RTP varie selon le mode, les règles avertissent. Les paris annexes ont leur propre RTP dans les règles, hors en-tête.',
+        'RTP del modo elegido: el encabezado muestra el rango del juego; el RTP exacto del modo, apuesta u objetivo elegido se muestra dentro del juego (insignia, ticket o tabla de reglas) antes de apostar. Cuando el RTP varía por modo, las reglas avisan. Las apuestas laterales tienen su propio RTP en las reglas, fuera del encabezado.')),
+      sub('GRAND · MAJOR · MINOR · MINI'),para(tierRulesText()),
+      sub(pick('Responsible play','Jeu responsable','Juego responsable')),
+      para(pick('18+ Québec. Free virtual credits only; refills are unlimited and free. Pause 15 min / 1 h / 24 h and an optional session loss limit are in Safe play. Help: Jeu, aide et référence 1 800 461-0140 · bienjouer.lotoquebec.com',
+        '18 ans et plus au Québec. Crédits virtuels gratuits seulement; recharges illimitées et gratuites. Pause 15 min / 1 h / 24 h et limite de perte de session facultative dans Jeu responsable. Aide : Jeu, aide et référence 1 800 461-0140 · bienjouer.lotoquebec.com',
+        '18 años o más en Quebec. Solo créditos virtuales gratis; recargas ilimitadas y gratis. Pausa 15 min / 1 h / 24 h y límite opcional de pérdida de sesión en Juego responsable. Ayuda: Jeu, aide et référence 1 800 461-0140 · bienjouer.lotoquebec.com')));
+    present(g.title+' · '+pick('Rules','Règles','Reglas'),...content,sub('Free credits'),para('All returns include the original stake when applicable. The net result subtracts your cost. Each outcome is drawn on your device. No money or real prizes are involved.'));
   }
   $('drawRules').onclick=()=>rules(A.byId('aurora-6-49'));
   $('rules').onclick=()=>rules(game);
@@ -235,11 +296,11 @@
     if(!chipMenu.hidden&&!chipLabel.contains(e.target)&&!chipMenu.contains(e.target))hideChips();
   });
   function updateHUD(){
-    syncClub();chipLabel.disabled=wallet.active;
+    syncClub();syncTiers();chipLabel.disabled=wallet.active;
     [...chipMenu.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===stakeIndex)));
     if(wallet.active)hideChips();
     $('credits').textContent=fmt(wallet.balance);
-    if(game)$('rtp').textContent='RTP '+rate(game);
+    if(game)$('rtp').textContent='RTP '+rate(game)+' · '+pick('Max win','Gain max','Premio máx.')+' '+maxWin(game);
     $('amount').textContent=stake();
     $('refill').disabled=wallet.active;
     $('up').disabled=wallet.active||stakeIndex===stakes.length-1;
@@ -256,6 +317,13 @@
   function begin(factor=1){
     if(!adult||wallet.active||!game||wheelOn||clubDialog.open)return false;
     if(timer()){toast('On a break · '+timer()+' minutes left');return false;}
+    const limit=lossLimit();
+    if(limit&&wallet.net-limit.baseline<=-limit.amount){
+      toast(pick('Session loss limit reached. Change it in Safe play or take a break.',
+        'Limite de perte de session atteinte. Changez-la dans Jeu responsable ou faites une pause.',
+        'Límite de pérdida de sesión alcanzado. Cámbialo en Juego responsable o toma una pausa.'));
+      return false;
+    }
     const round=wallet.begin(game,stake(),factor);
     if(!round){toast(wallet.fault||'Use + for 1,000 free credits or lower your stake.');return false;}
     activeRound=round;player.querySelector('.game-salute')?.remove();
@@ -263,11 +331,19 @@
     $('net').textContent='—';$('net').className='';updateHUD();return true;
   }
   function finish(gross,message,actual,pot){
+    const awardsBefore=wallet.tiers.awards;
     if(!activeRound?.settle(gross,message,actual,pot)){
       if(wallet.fault)present('Storage problem',para(wallet.fault));
       return;
     }
     activeRound=null;
+    if(wallet.tiers.awards>awardsBefore&&wallet.tiers.last){
+      const last=wallet.tiers.last;
+      spinTierWheel(last.names[0].split(' ')[0]);
+      toast('Progressive '+last.names.join(' + ')+' credits · '+pick('local virtual pot','pot local virtuel','bote local virtual'));
+      sound('jackpot');
+    }
+    syncTiers();
     const entry=wallet.history[0];celebration(entry);
     $('status').textContent=entry.message;
     $('net').textContent=signed(entry.delta);$('net').className=entry.delta>0?'positive':'';
@@ -286,6 +362,52 @@
     if(likes.has(g.id))likes.delete(g.id);else likes.add(g.id);
     write('favourites',[...likes].join(','));mark(b,g);sound('click');
     if(!game&&filter==='favourites')render();
+  }
+  // Permanent GRAND/MAJOR/MINOR/MINI bar + wheel at the top of every game.
+  const tierBar=el('div','tier-bar');
+  tierBar.setAttribute('role','group');
+  tierBar.setAttribute('aria-label','GRAND MAJOR MINOR MINI progressive bar · local virtual credits');
+  const tierWheel=el('div','tier-wheel');
+  tierWheel.setAttribute('aria-hidden','true');
+  ['GRAND','MINI','MAJOR','MINOR','GRAND','MINI','MAJOR','MINOR'].forEach((name,i)=>{
+    const seg=el('span','tier-seg',name);
+    seg.style.transform='rotate('+(i*45+22.5)+'deg) translateY(-34px)';
+    tierWheel.append(seg);
+  });
+  const tierHub=el('i','tier-hub');tierWheel.append(tierHub);
+  const tierCells=[];
+  // Display order GRAND / MAJOR / MINOR / MINI, WAR model.
+  [...A.tierSpec].reverse().forEach(spec=>{
+    const cell=button('',()=>present('GRAND · MAJOR · MINOR · MINI',para(tierRulesText())));
+    cell.className='tier-cell tier-'+spec.name.toLowerCase();
+    const amount=el('strong','tier-amount','—');
+    cell.append(el('small','',spec.name+' · '+spec.rate+'%'),amount,
+      el('span','tier-seed','seed '+fmt(spec.seed)+' · cap '+fmt(spec.cap)));
+    tierBar.append(cell);
+    tierCells[A.tierSpec.indexOf(spec)]=amount;
+  });
+  tierBar.prepend(tierWheel);
+  const tierNote=el('div','tier-note',pick('Local pots · virtual credits · not shared','Pots locaux · crédits virtuels · non partagés','Botes locales · créditos virtuales · no compartidos'));
+  tierBar.append(tierNote);
+  document.querySelector('.theatre').before(tierBar);
+  let tierSnapshot='',tierRotation=0;
+  function syncTiers(){
+    if(!game||document.hidden)return;
+    const pots=wallet.tiers.pots;
+    const snapshot=pots.join(',');
+    if(snapshot===tierSnapshot)return;
+    tierSnapshot=snapshot;
+    pots.forEach((pot,i)=>{tierCells[i].textContent=fmt(Math.round(pot*100)/100);});
+  }
+  function spinTierWheel(name){
+    const order=['GRAND','MINI','MAJOR','MINOR'];
+    const index=order.indexOf(name);
+    if(index<0)return;
+    const target=tierRotation+1440+((360-(index*45+22.5))-(tierRotation%360)+360)%360;
+    tierRotation=target;
+    if(motion)tierWheel.animate([{transform:'rotate('+(target-1440)+'deg)'},{transform:'rotate('+target+'deg)'}],
+      {duration:3200,easing:'cubic-bezier(.12,.8,.16,1)',fill:'forwards'});
+    else tierWheel.style.transform='rotate('+target+'deg)';
   }
   const marquee=el('div','club-bar');
   const clubButton=button('',()=>clubMain()),prizeButton=button('',()=>showWheel('ticket')),cupButton=button('',()=>clubMain());
@@ -315,7 +437,7 @@
     }
     for(const b of [clubButton,prizeButton,cupButton])b.disabled=wallet.active||wheelOn;
   }
-  setInterval(syncClub,1000);
+  setInterval(()=>{syncClub();syncTiers();},1000);
   function clubOpen(){
     if(wallet.active||wheelOn||!game)return false;
     if(!adult){guard();return false;}
@@ -487,7 +609,25 @@
       'golden-stream-crash':'https://goldstream.c4sino.ca/',
       'war-battle-slot':'https://war.c4sino.ca/'
     }[next?.id];
-    if(destination){location.replace(destination);return;}
+    if(destination){
+      const info={
+        'fortune-sakura':pick('Fortune Sakura opens its own original cabinet in this site. Its rules, paytable and theoretical return are shown inside that cabinet (returns model in the game); the GRAND/MAJOR/MINOR/MINI bar and club do not apply there. Virtual credits only, 18+ Québec, no active bonus: wagering none, expiry none, cap none.',
+          'Fortune Sakura ouvre son propre cabinet original sur ce site. Ses règles, sa paytable et son retour théorique sont affichés dans ce cabinet (modèle de retours du jeu); la barre GRAND/MAJOR/MINOR/MINI et le club ne s’y appliquent pas. Crédits virtuels seulement, 18 ans et plus au Québec, aucun bonus actif : exigence de mise aucune, expiration aucune, plafond aucun.',
+          'Fortune Sakura abre su propio gabinete original en este sitio. Sus reglas, tabla de pagos y retorno teórico se muestran dentro de ese gabinete (modelo de retornos del juego); la barra GRAND/MAJOR/MINOR/MINI y el club no aplican allí. Solo créditos virtuales, 18 años o más en Quebec, sin bono activo: requisito de apuesta ninguno, caducidad ninguna, tope ninguno.'),
+        'golden-stream-crash':pick('Golden Stream is the original external game (goldstream.c4sino.ca), kept as-is and never replaced. Its rules and RTP are those shown on that site and are not verified in this arcade; the GRAND/MAJOR/MINOR/MINI bar and club do not apply there. Check its rules before staking. Virtual credits only, 18+ Québec.',
+          'Golden Stream est le jeu externe original (goldstream.c4sino.ca), gardé tel quel et jamais remplacé. Ses règles et son RTP sont ceux affichés sur ce site et ne sont pas vérifiés dans cette arcade; la barre GRAND/MAJOR/MINOR/MINI et le club ne s’y appliquent pas. Lisez ses règles avant de miser. Crédits virtuels seulement, 18 ans et plus au Québec.',
+          'Golden Stream es el juego externo original (goldstream.c4sino.ca), conservado tal cual y nunca reemplazado. Sus reglas y RTP son los mostrados en ese sitio y no están verificados en esta arcade; la barra GRAND/MAJOR/MINOR/MINI y el club no aplican allí. Lee sus reglas antes de apostar. Solo créditos virtuales, 18 años o más en Quebec.'),
+        'war-battle-slot':pick('WAR is the original external game (war.c4sino.ca), kept as-is and never replaced, with its own GRAND/MAJOR/MINOR/MINI bar and permanent wheel. Its rules and RTP are those shown on that site and are not verified in this arcade. Check its rules before staking. Virtual credits only, 18+ Québec.',
+          'WAR est le jeu externe original (war.c4sino.ca), gardé tel quel et jamais remplacé, avec sa propre barre GRAND/MAJOR/MINOR/MINI et sa roue permanente. Ses règles et son RTP sont ceux affichés sur ce site et ne sont pas vérifiés dans cette arcade. Lisez ses règles avant de miser. Crédits virtuels seulement, 18 ans et plus au Québec.',
+          'WAR es el juego externo original (war.c4sino.ca), conservado tal cual y nunca reemplazado, con su propia barra GRAND/MAJOR/MINOR/MINI y rueda permanente. Sus reglas y RTP son los mostrados en ese sitio y no están verificados en esta arcade. Lee sus reglas antes de apostar. Solo créditos virtuales, 18 años o más en Quebec.')
+      }[next.id];
+      const go=button(pick('Continue to ','Continuer vers ','Continuar a ')+next.title,()=>location.replace(destination),true);
+      present(next.title+' · '+pick('Before you go','Avant de partir','Antes de salir'),
+        para(info),sub(pick('Max win','Gain max','Premio máx.')+' · '+maxWin(next)),go,
+        button(pick('Back to games','Retour aux jeux','Volver a los juegos'),()=>{dialog.close();goHome();}));
+      dialog.addEventListener('close',()=>{if(location.hash.slice(1)===next.id)goHome();},{once:true});
+      return;
+    }
     if(dialog.open)dialog.close();if(clubDialog.open)clubDialog.close();player.querySelector('.game-salute')?.remove();hideChips();
     if(!next&&document.body.classList.contains('game-theatre'))focusMode.click();
     if(!game&&next)saveY=scrollY;
@@ -505,7 +645,7 @@
     $('player').style.setProperty('--accent',game.accent);
     syncClub();$('player').dataset.game=game.id;
     $('player').dataset.kind=game.type;
-    $('rtp').textContent='RTP '+rate(game);
+    $('rtp').textContent='RTP '+rate(game)+' · '+pick('Max win','Gain max','Premio máx.')+' '+maxWin(game);
     const bg=el('div');
     if(game.id==='fortune-sakura')bg.className='sakura-view';else if(game.id==='war-battle-slot')bg.className='war-theatre';
     else A.art(bg,game);

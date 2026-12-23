@@ -70,19 +70,28 @@ test('Baccarat third-card tableau, naturals, ties and commission',()=>{
   assert.equal(duelGross(false,1,1),1.95);
   assert.equal(duelGross(false,1,2),1);
   assert.equal(duelGross(true,1,2),.5);
-  assert.equal(duelGross(true,2,2),9);
+  assert.equal(duelGross(true,2,2),12); // Tie 11:1 (chantier 7)
 });
 
 // Minimal DOM boundary to exercise the same action closures and wallet interface as the browser.
 class El {
-  constructor(){this.children=[]; this.style={setProperty(){}};}
+  constructor(){this.children=[]; this.style={setProperty(){},removeProperty(){}}; this.dataset={}; const set=new Set(); this.classList={add:(...c)=>c.forEach(x=>set.add(x)),remove:(...c)=>c.forEach(x=>set.delete(x)),toggle:(c,f)=>f?set.add(c):set.delete(c),contains:c=>set.has(c)};}
   setAttribute(k,v){this[k]=v;}
+  removeAttribute(k){delete this[k];}
   append(...nodes){this.children.push(...nodes);}
+  insertBefore(node,ref){const i=this.children.indexOf(ref);this.children.splice(i<0?this.children.length:i,0,node);}
+  prepend(...nodes){this.children.unshift(...nodes);}
   replaceChildren(...nodes){this.children=nodes;}
   contains(el){return this===el || this.children.some(c=>c.contains(el));}
-  addEventListener(_,fn){this.click=fn;}
+  addEventListener(type,fn){if(type==='click')this.click=fn;}
   remove(){}
+  removeEventListener(){}
+  focus(){}
+  getBoundingClientRect(){return {width:100,height:100,left:0,top:0};}
+  cloneNode(){return new El();}
   all(){return [this,...this.children.flatMap(c=>c.all())];}
+  querySelectorAll(){return this.all().slice(1);}
+  querySelector(){return this.all()[1]||null;}
 }
 global.document={createElement:()=>new El()};
 function session(index,sequence,decline=false) {
@@ -100,25 +109,25 @@ function session(index,sequence,decline=false) {
   assert.ok(cardRules(game).length>100);
   function click(text) {
     const b = root.all().find(el=>el.textContent===text || el['aria-label']===text);
-    assert.ok(b,'Missing '+text+' at table '+index);
-    b.click();
-    return b.click;
+    assert.ok(b,'Missing '+text+' at table '+index+' have: '+root.all().map(el=>el.textContent).filter(Boolean).join('|'));
+    b.click({});
+    return ()=>b.click({});
   }
   return {click,ledger,cleanup};
 }
 test('All 10 games settle once, with unused reserves restored',()=>{
   for(const [idx,seq,actions,expected] of [
-    [0,'2s 4s 2h 5h 3d 4d As',['Deal','Hit','Hit','Hit'],[-20,30]],
-    [0,'2s 4s 2h 5h',['Deal','Surrender'],[-20,15]],
-    [1,'As Js Kc 8h',['Deal'],[-20,35]],
-    [1,'As Js Ah 8h 9h 7s',['Deal','Split'],[-20,30]],
-    [1,'2c Js 8d 8s Kh',['Deal','Double'],[-20,40]],
-    [1,'Kc Js 8d 8s Kh',['Deal','Hit'],[-20,10]],
+    [0,'2s 4s 2h 5h 3d 4d As',['Deal','Hit','Hit','Hit'],[-25,35]],
+    [0,'2s 4s 2h 5h',['Deal','Surrender'],[-25,20]],
+    [1,'As Js Kc 8h',['Deal'],[-25,40]],
+    [1,'As Js Ah 8h 9h 7s',['Deal','Split'],[-25,35]],
+    [1,'2c Js 8d 8s Kh',['Deal','Double'],[-25,45]],
+    [1,'Kc Js 8d 8s Kh',['Deal','Hit'],[-25,15]],
     [2,'2c Js 8d 8s Kh',['Deal','Hit'],[-10,20]],
     [3,'Qc Js 8d 8s',['Deal','Stand'],[-20,10]],
     [3,'Qc As 8d 6s 9c 3h',['Deal','Stand'],[-20,10]],
     [3,'Ac As Qd Ks',['Deal'],[-20,20]],
-    [4,'Kc Js Kc 8s',['Pairs off','Deal','Stand'],[-20,280]],
+    [4,'Kc Js Kc 8s',['Pairs off','Deal','Stand'],[-35,295]], // perfect pair 260 + main win 20 + unused reserve 15
     [5,'2s 9s 3c Ks',['Banker','Deal'],[-10,19.5]],
     [6,'As Ac',['Dragon','Deal'],[-10,5]],
     [7,'As Ks Qs Js 2h Ts',['Deal','Hold A of spades','Hold K of spades','Hold Q of spades','Hold J of spades','Draw'],[-10,8000]],

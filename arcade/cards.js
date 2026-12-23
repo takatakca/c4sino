@@ -173,8 +173,17 @@
     }
     return [p,d];
   }
-  const duelGross = (dragon, choice, winner) => winner === 2 ? (choice === 2 ? 9 : dragon ? 0.5 : 1)
+  // Dragon Tiger standard paytable: sides 1:1 (half back on tie), Tie 11:1,
+  // Suited Tie (same rank and suit) 50:1. Baccarat Tie stays 8:1.
+  const duelGross = (dragon, choice, winner, suited = false) =>
+    choice === 3 ? (winner === 2 && suited ? 51 : 0)
+    : winner === 2 ? (choice === 2 ? (dragon ? 12 : 9) : dragon ? 0.5 : 1)
     : winner === choice ? (!dragon && choice === 1 ? 1.95 : 2) : 0;
+  // Three Card Poker Pair Plus standard paytable (gross, stake included):
+  // pair 2, flush 5, straight 7, trips 31, straight flush 41. Exact RTP
+  // 21,588 / 22,100 = 97.68% over all three-card hands.
+  const pairPlusGross = hand => { const c = poker(hand).category;
+    return [0,2,5,7,31,41][c]; };
 
   // Classic with several seats. Every seat draws from the same shoe, and
   // insurance decisions for all seats finish before the dealer checks the hole.
@@ -306,9 +315,9 @@
         'Elige uno, dos o tres asientos antes de repartir. Cada asiento usa tu apuesta, comparte una baraja mezclada y enfrenta al mismo crupier. Decide el seguro de cada asiento antes de su comprobación. Juega de izquierda a derecha, terminando ambas manos divididas antes de avanzar. Cada asiento puede doblar o dividir de forma independiente, incluidas dos cartas de valor 10 (10/J/Q/K). Sin rendirse en Classic. Una sola entrada del historial combina todos los asientos. El RTP de referencia cubre solo la estrategia de un asiento.')
         + '\n\n' + insurance + '\n\n' + dbl + split,
       common + pick(
-        'Speed uses one stake. One decision only: Hit once or Stand. No double, no split, no surrender and no insurance. After your third card the dealer plays automatically. No decision timer.',
-        'Speed utilise une mise. Une seule décision : tirer une fois ou rester. Aucun double, aucun split, aucun abandon, aucune assurance. Après votre troisième carte, le croupier joue automatiquement. Aucun minuteur.',
-        'Speed usa una apuesta. Una sola decisión: pedir una vez o plantarse. Sin doblar, sin dividir, sin rendirse y sin seguro. Tras tu tercera carta, el crupier juega automáticamente. Sin temporizador.'),
+        'Speed uses one stake. One decision only: Hit once or Stand. No double, no split, no surrender and no insurance. After your third card the dealer plays automatically. No decision timer. Disclaimer: this is a one-decision variant, not standard Speed Blackjack (which keeps all decisions under a timer); its reference RTP is about 95.50%, well below Classic.',
+        'Speed utilise une mise. Une seule décision : tirer une fois ou rester. Aucun double, aucun split, aucun abandon, aucune assurance. Après votre troisième carte, le croupier joue automatiquement. Aucun minuteur. Avertissement : variante à une décision, pas le Speed Blackjack standard (toutes les décisions sous minuteur); RTP de référence ≈95,50 %, bien sous Classic.',
+        'Speed usa una apuesta. Una sola decisión: pedir una vez o plantarse. Sin doblar, sin dividir, sin rendirse y sin seguro. Tras tu tercera carta, el crupier juega automáticamente. Sin temporizador. Aviso: variante de una decisión, no el Speed Blackjack estándar (todas las decisiones con temporizador); RTP de referencia ≈95,50 %, muy por debajo de Classic.'),
       pick(
         'Two stakes are reserved. Both dealer cards are exposed. The dealer hits soft 17 and wins all ties except matching naturals, which push. A natural pays even money (1:1). No surrender and no insurance (both dealer cards are known). ',
         'Deux mises réservées. Les deux cartes du croupier sont exposées. Il tire sur 17 souple et gagne toutes les égalités sauf naturels identiques (mise rendue). Un naturel paie argent égal (1:1). Aucun abandon ni assurance (les deux cartes du croupier sont connues). ',
@@ -321,33 +330,47 @@
     ];
     return basic + texts[v];
   }
-  const tableText = [
-    'Choose Player (1:1), Banker (0.95:1 after commission), or Tie (8:1). A tie returns either main stake. Aces count 1, tens and pictures 0. Only the last digit counts. An opening 8 or 9 ends the draw. Player draws on 0–5. If Player stands, Banker draws on 0–5. Otherwise Banker draws on 0–2, on 3 except against an 8, on 4 against 2–7, on 5 against 4–7, and on 6 against 6–7. Closest to 9 wins.',
-    'Choose Dragon or Tiger (1:1), or Tie (8:1). Each side gets one card. Highest rank wins. Aces are low, kings high and suits have no value. A tie returns half a Dragon or Tiger stake.',
-    'Tap any cards to hold them and draw once to replace the others. No dealer. Total returns including stake, per credit played — jacks or better 1, two pair 2, three of a kind 3, straight 4, flush 6, full house 9, four of a kind 25, straight flush 50, royal flush 800. All other hands return zero.',
-    'Two stakes are reserved. Fold to forfeit the ante and recover the other stake, or Play to use it. Dealer needs queen high or better. Otherwise the ante pays 1:1 and Play is returned. Win both at 1:1 or push ties. On Play, a straight adds 1×, trips 4× and a straight flush 5× regardless of dealer. Hand order, low to high — high card, pair, flush, straight, trips, straight flush.',
-    'Three stakes are reserved. See one dealer card before folding (lose the ante only) or raising with the other two stakes. Dealer needs ace-king high or better. Otherwise the ante pays 1:1 and the raise returns. Ties push. A winning ante pays 1:1. Winning raise odds — high card or pair 1:1, two pair 2:1, trips 3:1, straight 4:1, flush 5:1, full house 7:1, quads 20:1, straight flush 50:1, royal flush 100:1.'
-  ];
+  // Tables rules FR/EN/ES (résidu chantiers 1-4 fermé pour les tables).
+  function tableRules(v) {
+    const texts = [
+      pick('Choose Player (1:1), Banker (0.95:1 after commission), or Tie (8:1). A tie returns either main stake. Aces count 1, tens and pictures 0. Only the last digit counts. An opening 8 or 9 ends the draw. Player draws on 0–5. If Player stands, Banker draws on 0–5. Otherwise Banker draws on 0–2, on 3 except against an 8, on 4 against 2–7, on 5 against 4–7, and on 6 against 6–7. Closest to 9 wins.',
+        'Choisissez Joueur (1:1), Banquier (0,95:1 après commission) ou Égalité (8:1). Une égalité rend la mise principale. As = 1, dix et figures = 0. Seul le dernier chiffre compte. Un 8 ou 9 initial termine le tirage. Joueur tire sur 0–5. Si Joueur reste, Banquier tire sur 0–5. Sinon Banquier tire sur 0–2, sur 3 sauf contre un 8, sur 4 contre 2–7, sur 5 contre 4–7 et sur 6 contre 6–7. Le plus près de 9 gagne.',
+        'Elige Jugador (1:1), Banca (0,95:1 tras comisión) o Empate (8:1). Un empate devuelve la apuesta principal. Ases = 1, dieces y figuras = 0. Solo cuenta el último dígito. Un 8 o 9 inicial termina el sorteo. Jugador pide con 0–5. Si Jugador se planta, Banca pide con 0–5. Si no, Banca pide con 0–2, con 3 salvo contra un 8, con 4 contra 2–7, con 5 contra 4–7 y con 6 contra 6–7. Gana el más cercano a 9.'),
+      pick('Choose Dragon or Tiger (1:1), Tie (11:1), or Suited Tie (50:1, same rank and suit). Each side gets one card from eight decks. Highest rank wins. Aces are low, kings high. Suits have no value except for Suited Tie. A tie returns half a Dragon or Tiger stake. Exact RTP: sides 96.27%, Tie 89.64% (12×31/415), Suited Tie 86.02% (51×7/415).',
+        'Choisissez Dragon ou Tigre (1:1), Égalité (11:1) ou Égalité assortie (50:1, même rang et même enseigne). Chaque côté reçoit une carte de huit jeux. Le rang le plus haut gagne. As bas, roi haut. Les enseignes ne comptent que pour l’égalité assortie. Une égalité rend la moitié d’une mise Dragon/Tigre. RTP exact : côtés 96,27 %, Égalité 89,64 % (12×31/415), Égalité assortie 86,02 % (51×7/415).',
+        'Elige Dragón o Tigre (1:1), Empate (11:1) o Empate del mismo palo (50:1, mismo rango y palo). Cada lado recibe una carta de ocho barajas. Gana el rango más alto. As bajo, rey alto. Los palos solo cuentan para el empate del mismo palo. Un empate devuelve la mitad de una apuesta Dragón/Tigre. RTP exacto: lados 96,27 %, Empate 89,64 % (12×31/415), Empate del mismo palo 86,02 % (51×7/415).'),
+      pick('Jacks or Better video poker. Tap any cards to hold them and draw once to replace the others. No dealer. Total returns including stake, per credit played — jacks or better 1, two pair 2, three of a kind 3, straight 4, flush 6, full house 9, four of a kind 25, straight flush 50, royal flush 800. All other hands return zero.',
+        'Vidéo poker Jacks or Better (valets ou mieux). Touchez les cartes à garder, puis tirez une fois pour remplacer les autres. Aucun croupier. Retours totaux mise incluse, par crédit joué — paire de valets ou mieux 1, deux paires 2, brelan 3, suite 4, couleur 6, main pleine 9, carré 25, quinte flush 50, quinte royale 800. Toute autre main retourne zéro.',
+        'Video póker Jacks or Better (jotas o mejor). Toca las cartas a guardar y roba una vez para reemplazar las demás. Sin crupier. Retornos totales con apuesta incluida, por crédito jugado — pareja de jotas o mejor 1, doble pareja 2, trío 3, escalera 4, color 6, full 9, póker 25, escalera de color 50, escalera real 800. Cualquier otra mano devuelve cero.'),
+      pick('Two stakes are reserved, three with Pair Plus. Fold to forfeit the ante and recover the rest, or Play to use the second stake. Dealer needs queen high or better. Otherwise the ante pays 1:1 and Play is returned. Win both at 1:1 or push ties. On Play, a straight adds 1×, trips 4× and a straight flush 5× regardless of dealer. Optional Pair Plus costs one extra stake and pays on your three cards alone, even if you fold: pair 1:1, flush 4:1, straight 6:1, trips 30:1, straight flush 40:1. Pair Plus exact RTP 97.68% (21,588/22,100). Hand order, low to high — high card, pair, flush, straight, trips, straight flush.',
+        'Deux mises réservées, trois avec Pair Plus. Passer perd l’ante et récupère le reste; Jouer utilise la deuxième mise. Le croupier doit avoir dame haute ou mieux, sinon l’ante paie 1:1 et Jouer est rendu. Gagnez les deux à 1:1, égalité = mise rendue. En jouant, suite +1×, brelan +4×, quinte flush +5× peu importe le croupier. Pair Plus facultatif coûte une mise de plus et paie sur vos trois cartes seulement, même si vous passez : paire 1:1, couleur 4:1, suite 6:1, brelan 30:1, quinte flush 40:1. RTP exact Pair Plus 97,68 % (21 588/22 100). Ordre des mains, bas à haut — carte haute, paire, couleur, suite, brelan, quinte flush.',
+        'Dos apuestas reservadas, tres con Pair Plus. Retirarse pierde el ante y recupera el resto; Jugar usa la segunda apuesta. El crupier necesita dama alta o mejor; si no, el ante paga 1:1 y Jugar se devuelve. Gana ambas a 1:1, empate = apuesta devuelta. Al jugar, escalera +1×, trío +4×, escalera de color +5× sin importar el crupier. Pair Plus opcional cuesta una apuesta extra y paga solo con tus tres cartas, incluso si te retiras: pareja 1:1, color 4:1, escalera 6:1, trío 30:1, escalera de color 40:1. RTP exacto Pair Plus 97,68 % (21.588/22.100). Orden de manos, bajo a alto — carta alta, pareja, color, escalera, trío, escalera de color.'),
+      pick('Three stakes are reserved. See one dealer card before folding (lose the ante only) or raising with the other two stakes. Dealer needs ace-king high or better. Otherwise the ante pays 1:1 and the raise returns. Ties push. A winning ante pays 1:1. Winning raise odds — high card or pair 1:1, two pair 2:1, trips 3:1, straight 4:1, flush 5:1, full house 7:1, quads 20:1, straight flush 50:1, royal flush 100:1. There is NO progressive side bet in this version: unlike casino Caribbean Stud, no extra stake buys a progressive jackpot here. The GRAND/MAJOR/MINOR/MINI bar above the game is separate and applies to every game.',
+        'Trois mises réservées. Voyez une carte du croupier avant de passer (perte de l’ante seulement) ou de relancer avec les deux autres mises. Le croupier doit avoir as-roi haut ou mieux, sinon l’ante paie 1:1 et la relance est rendue. Égalité = mise rendue. Ante gagnant 1:1. Cotes de relance gagnante — carte haute ou paire 1:1, deux paires 2:1, brelan 3:1, suite 4:1, couleur 5:1, main pleine 7:1, carré 20:1, quinte flush 50:1, quinte royale 100:1. Il n’y a AUCUN pari progressif annexe dans cette version : contrairement au Caribbean Stud de casino, aucune mise extra n’achète de jackpot progressif ici. La barre GRAND/MAJOR/MINOR/MINI au-dessus du jeu est séparée et s’applique à tous les jeux.',
+        'Tres apuestas reservadas. Ve una carta del crupier antes de retirarte (pierdes solo el ante) o subir con las otras dos apuestas. El crupier necesita as-rey alto o mejor; si no, el ante paga 1:1 y la subida se devuelve. Empate = apuesta devuelta. Ante ganador 1:1. Cuotas de subida ganadora — carta alta o pareja 1:1, doble pareja 2:1, trío 3:1, escalera 4:1, color 5:1, full 7:1, póker 20:1, escalera de color 50:1, escalera real 100:1. NO hay apuesta lateral progresiva en esta versión: a diferencia del Caribbean Stud de casino, ninguna apuesta extra compra un jackpot progresivo aquí. La barra GRAND/MAJOR/MINOR/MINI sobre el juego es separada y aplica a todos los juegos.')
+    ];
+    return texts[v];
+  }
   // Percent and 95% half-width. DE/PP recalculated 2026-12-22 by 2,000,000-round
   // simulation of the exact reference strategies below (split-10, PP full main,
   // mixed 6:1, DE strategy against the known dealer total). Others: prior run.
   const returns = [
     ['100.54','0.14'],['99.72','0.14'],['95.50','0.14'],['97.48','0.14'],['99.42','0.14'],
-    ['98.76','98.94','85.64'],['96.27','96.27','67.23'],
+    ['98.76','98.94','85.64'],['96.27','96.27','89.64','86.02'],
     ['97.21','0.46'],['98.00','0.14'],['97.36','0.15']
   ];
   const tableIndex=game=>game.variant+(isBJ(game)?0:5);
   function cardRTP(game) {
     const i=tableIndex(game), r=returns[i];
     if(i===5) return r[0]+'% Player · '+r[1]+'% Banker · '+r[2]+'% Tie';
-    if(i===6) return r[0]+'% sides · '+r[2]+'% Tie';
+    if(i===6) return r[0]+'% sides · '+r[2]+'% Tie · '+r[3]+'% Suited Tie';
     return '≈'+r[0]+'%'+(i===4?pick(' main',' main',' principal'):i===1?pick(' one seat',' un siège',' un asiento'):'')+' · '+pick('strategy','stratégie','estrategia');
   }
   function rtpNotes(game) {
     const i=tableIndex(game), [value,margin]=returns[i];
     if(i===5 || i===6) return 'Exact RTP, rounded to two decimals — '+cardRTP(game)+'. '+
       (i===5 ? 'Calculated over all weighted six-card sequences in eight decks, including early stops.' :
-        'Of 415 cards left after the first draw, 31 tie it. Each side wins 192 of 415 deals on average.');
+        'Of 415 cards left after the first draw, 31 tie it and 7 match rank and suit. Each side wins 192 of 415 deals on average. Tie RTP = 12×31/415 = 89.64%. Suited Tie RTP = 51×7/415 = 86.02%.');
     const benchmark=pick(
       'Reference RTP ≈ '+value+'% over 2,000,000 shuffled rounds (approximate 95% sampling margin ±'+margin+' percentage points). Total returns divided by credits wagered, excluding unused reserves. Results depend on decisions and vary by session. This benchmark does not guarantee any return.',
       'RTP de référence ≈ '+value+' % sur 2 000 000 de manches mélangées (marge d’échantillonnage 95 % ≈ ±'+margin+' points). Retours totaux divisés par les crédits misés, réserves inutilisées exclues. Les résultats dépendent des décisions et varient par session. Aucun retour n’est garanti.',
@@ -401,7 +424,7 @@
     const shuffle = pick(' Fresh shuffle each round ('+decks+(decks>1?' decks).':' deck).'),
       ' Nouveau mélange chaque manche ('+decks+(decks>1?' jeux).':' jeu).'),
       ' Mezcla nueva cada ronda ('+decks+(decks>1?' barajas).':' baraja).'));
-    return (isBJ(game) ? bjRules(v) : tableText[v]).trim() + shuffle + '\n\n' + rtpNotes(game) + '\n\n' + malfunction();
+    return (isBJ(game) ? bjRules(v) : tableRules(v)).trim() + shuffle + '\n\n' + rtpNotes(game) + '\n\n' + malfunction();
   }
 
   // Bespoke card engravings. Face and suit data are derived from the local shoe only.
@@ -513,7 +536,7 @@
     cardRules(game);
     const v = game.variant, bj = isBJ(game), theme = bj ? v : v+5;
     const dragon = theme === 6;
-    const sides = dragon ? ['Dragon','Tiger','Tie'] : ['Player','Banker','Tie'];
+    const sides = dragon ? ['Dragon','Tiger','Tie','Suited Tie'] : ['Player','Banker','Tie'];
     const table = node('section', 'ct-table ct-v'+theme+(ctx.motion ? ' ct-animate' : ''));
     const felt = node('div','ct-felt'), board = node('div','ct-board');
     const hint = node('div','ct-hint'), bar = node('div','ct-bar');
@@ -637,7 +660,7 @@
       };
     }
     root.replaceChildren(table);
-    let active = false, disposed = false, draw, unit, reserve, side = 0, pairs = false;
+    let active = false, disposed = false, draw, unit, reserve, side = 0, pairs = false, pairPlus = false;
     let player, dealer, handState, held, seatCount=1;
     let sidePanel;
     if(bj && theme!==1){
@@ -1106,7 +1129,7 @@
     }
     function ready() {
       bar.replaceChildren();
-      reserve = theme === 9 ? 3 : theme < 2 || theme === 4 ? (theme === 4 && pairs ? 3.5 : 2.5) : [3,8].includes(theme) ? 2 : 1;
+      reserve = theme === 9 ? 3 : theme < 2 || theme === 4 ? (theme === 4 && pairs ? 3.5 : 2.5) : theme === 8 ? 2 + (pairPlus ? 1 : 0) : theme === 3 ? 2 : 1;
       if(theme===1){
         reserve=seatCount*2.5;
         for(const n of [1,2,3]){
@@ -1126,13 +1149,16 @@
         sides.forEach((name,i) => {
           action(name,()=>{side = i; sound('tick'); ready();},false,side === i);
         });
-        const odds = side === 2 ? '8:1' : !dragon && side === 1 ? '0.95:1' : '1:1';
+        const odds = side === 3 ? '50:1' : side === 2 ? (dragon ? '11:1' : '8:1') : !dragon && side === 1 ? '0.95:1' : '1:1';
         hint.textContent = sides[side]+' pays '+odds+' · RTP '+returns[theme][side]+'%'+(side === 2 ? '' : dragon ? ' · Tie returns half' : ' · Tie returns stake');
       } else if (theme === 4) {
         action(pairs ? 'Pairs on' : 'Pairs off',()=>{pairs = !pairs; sound('tick'); ready();blackjackFeature(null);},false,pairs);
         hint.textContent = pairs ? '3½ stakes reserved · Pairs RTP 93.89% · Combined ≈96.81%' : '2½ stakes reserved · Add a pair bet for a second stake';
-      } else if (theme === 9 || theme === 8) {
-        hint.textContent = reserve+' stakes reserved · Fold to recover '+(reserve-1);
+      } else if (theme === 8) {
+        action(pairPlus ? 'Pair Plus on' : 'Pair Plus off',()=>{pairPlus = !pairPlus; sound('tick'); ready();},false,pairPlus);
+        hint.textContent = reserve+' stakes reserved · Pair Plus RTP 97.68% · Fold to recover '+(reserve-1);
+      } else if (theme === 9) {
+        hint.textContent = reserve+' stakes reserved · Fold to recover '+(reserve-1)+' · No progressive side bet';
       } else if (reserve === 2.5) {
         hint.textContent = '2½ stakes reserved · Unused credits returned';
       } else if (reserve === 2) {
@@ -1191,7 +1217,7 @@
       const value = a => dragon ? dragonValue(a[0]) : baccaratSum(a);
       const a = value(player), b = value(dealer);
       const winner = a === b ? 2 : a > b ? 0 : 1;
-      const result = duelGross(dragon,side,winner);
+      const result = duelGross(dragon,side,winner,dragon && player[0] === dealer[0]);
       const label = x => dragon ? (x === 1 ? 'A' : face(x)) : String(x);
       const receipts=' · '+sides[side]+' '+unit+' → '+Math.round(unit*result*100)/100;
       const cardsOf=h=>h.map(c=>face(rank(c))+'♠♥♣♦'[suit(c)]).join(' ');
@@ -1215,7 +1241,7 @@
       row(sides[1],dealer,label(b),{selected:winner===1,container:box,delay:i=>i*230+115});
       if(dragon) {
         explain(winner===2?'Same rank':sides[winner]+' wins',
-          winner===2 ? (side===2?'Tie pays 8:1.':'Half of your stake comes back.') :
+          winner===2 ? (side===3?(player[0]===dealer[0]?'Suited tie pays 50:1.':'Tie, but not suited. Suited Tie loses.'):side===2?'Tie pays 11:1.':'Half of your stake comes back.') :
           label(Math.max(a,b))+' beats '+label(Math.min(a,b))+'. Aces are low. Suits do not break ties.');
       } else {
         const count=h=>h.map(c=>Math.min(10,dragonValue(c))%10).join(' + ')+' → '+baccaratSum(h);
@@ -1268,10 +1294,12 @@
         explain(combination(poker(player)), 'Fold costs '+unit+' credits. '+(theme===8?'Play':'Raise')+
           ' puts '+(unit*reserve)+' credits in play. Your choice affects the expected return.');
         hint.textContent = theme === 8 ? 'Play one more stake or fold' : 'Raise two stakes or fold';
+        const ppGross = theme === 8 && pairPlus ? pairPlusGross(player) : 0;
+        const ppNote = theme === 8 && pairPlus ? ' · Pair Plus '+(ppGross ? 'pays '+(ppGross-1)+':1' : 'loses') : '';
         action('Fold',()=>{
           showPay(null);
-          explain('Folded · '+combination(poker(player)),'You lose the '+unit+' credit ante. The remaining '+(reserve-1)*unit+' credits return to your balance.');
-          settle(reserve-1,'Fold · Ante lost',1);
+          explain('Folded · '+combination(poker(player)),'You lose the '+unit+' credit ante. The remaining '+(reserve-1)*unit+' credits return to your balance.'+(ppGross?' Pair Plus pays '+(ppGross*unit)+' credits.':''));
+          settle(reserve-1+ppGross,'Fold · Ante lost'+ppNote,1+(theme===8&&pairPlus?1:0));
         });
         action(theme === 8 ? 'Play' : 'Raise',()=> {
           risk(reserve);
@@ -1282,8 +1310,8 @@
           board.replaceChildren();
           row('Dealer',dealer,d.label,{enter:i=>theme === 8 || i>0,flip:i=>theme === 8 || i>0,delay:i=>i*123});
           row('You',player,p.label,{enter:()=>false});
-          explain('You · '+combination(p),'Dealer · '+combination(d)+'. '+result.msg+'.');
-          settle(result.gross,result.msg);
+          explain('You · '+combination(p),'Dealer · '+combination(d)+'. '+result.msg+'.'+(ppGross?' Pair Plus pays '+(ppGross*unit)+' credits.':''));
+          settle(result.gross+ppGross,result.msg+ppNote);
         }, true);
       }
     }
@@ -1447,7 +1475,7 @@
     };
   }
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {cards,cardRules,cardRTP,returns,blackjack,classicTable,canSplit,rank,suit,baccaratSum,shoe,sum,pairBonus,poker,compare,videoReturn,studReturn,baccarat,bankerDraws,duelGross,faceArt};
+    module.exports = {cards,cardRules,cardRTP,returns,blackjack,classicTable,canSplit,rank,suit,baccaratSum,shoe,sum,pairBonus,poker,compare,videoReturn,studReturn,baccarat,bankerDraws,duelGross,pairPlusGross,faceArt};
   } else {
     A.cards = cards;
     A.cardRules = cardRules;
