@@ -1,0 +1,139 @@
+/* C4SINO v17 — Matt 2026-12-23 03:11 EST
+   Roue belle NON déformée (plus de scaleY), jackpot 4 côte à côte mobile,
+   tous les jeux fit écran mobile à l'ouverture, boutons côte à côte.
+   Desktop: roue seulement, aucun autre changement. */
+
+/* ---------- Roue: vraie roulette eyesight, projection naturelle ---------- */
+.hero-wheel{perspective:900px}
+.hero-wheel-stage,.hero-wheel:hover .hero-wheel-stage{
+  transform:rotateX(24deg)!important;transform-origin:50% 58%;
+  transform-style:preserve-3d;filter:drop-shadow(0 14px 10px rgba(0,0,0,.6));
+}
+.hero-wheel-disc.hero-wheel-photo{
+  border-radius:50%;
+  border:6px solid #8a5a00;outline:3px solid #ffdf8a;outline-offset:-11px;
+  box-shadow:inset 0 0 0 3px rgba(255,240,200,.55),inset 0 16px 28px rgba(255,255,255,.30),
+    inset 0 -22px 36px rgba(0,0,0,.72),0 18px 38px rgba(0,0,0,.65),0 0 44px rgba(255,190,70,.38);
+  animation:hero-wheel-spin 26s linear infinite;
+}
+.hero-wheel-bulbs{display:block!important}
+.hero-wheel-pointer{display:block!important;border-top-color:#e51b3c;
+  filter:drop-shadow(0 3px 4px rgba(0,0,0,.7)) drop-shadow(0 0 8px rgba(229,27,60,.8))}
+.hero-wheel-ball-orbit{position:absolute;inset:4%;border-radius:50%;pointer-events:none;
+  animation:v17-ball 3.4s linear infinite;z-index:4}
+.hero-wheel-ball-orbit::before{content:'';position:absolute;left:50%;top:-4px;width:13px;height:13px;
+  margin-left:-6.5px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff,#e8e4da 55%,#9a958a);
+  box-shadow:0 2px 6px rgba(0,0,0,.65),0 0 10px rgba(255,255,255,.55)}
+@keyframes v17-ball{to{transform:rotate(360deg)}}
+.hero-jp-title{white-space:nowrap}
+
+/* ---------- Mobile: jackpot 4 côte à côte ---------- */
+@media(max-width:780px){
+  .hero #heroJackpot{grid-template-columns:minmax(0,1fr) auto!important;
+    grid-template-areas:"sign wheel" "pots pots"!important;gap:10px;padding:18px 10px 16px}
+  .hero-jp-pots{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+  .hero-jp-cell{padding:9px 2px 8px!important;border-radius:12px;gap:3px}
+  .hero-jp-cell small{font-size:9px!important;letter-spacing:.14em;text-indent:.14em}
+  .hero-jp-cell .hero-jp-value,.jp-grand .hero-jp-value{font-size:clamp(13px,4.4vw,18px)!important}
+  .hero-jp-title{font-size:clamp(24px,7.4vw,30px)!important}
+  .hero-wheel{--ws:82px!important;gap:8px;padding:8px 10px 8px 6px}
+  .hero-wheel-title{font-size:16px!important;white-space:normal}
+  .hero-wheel-sub{display:none}
+}
+@media(max-width:400px){
+  .hero-wheel{--ws:72px!important}
+  .hero-jp-cell .hero-jp-value,.jp-grand .hero-jp-value{font-size:13.5px!important}
+}
+
+/* ---------- Mobile jeux: fit écran, zéro swipe pour jouer ---------- */
+@media(max-width:780px){
+  body:has(#player:not([hidden])){padding-bottom:0!important;overflow:hidden}
+  body:has(#player:not([hidden])) #floaters,
+  body:has(#player:not([hidden])) #bottomNav,
+  body:has(#player:not([hidden])) footer{display:none!important}
+  /* header compact en jeu */
+  body:has(#player:not([hidden])) .mast{position:relative}
+  body:has(#player:not([hidden])) .bar{min-height:50px!important;gap:6px;flex-wrap:nowrap}
+  body:has(#player:not([hidden])) .guest-actions{display:none!important}
+  body:has(#player:not([hidden])) .brand{font-size:18px}
+  body:has(#player:not([hidden])) #catRail{display:none!important}
+  /* player = exactement l'écran restant */
+  #player:not([hidden]){display:flex;flex-direction:column;height:calc(100dvh - 50px);width:100%}
+  #player .playerbar{flex:none;margin:4px 8px!important;gap:6px;min-height:40px}
+  #player .playlabel h1{font-size:17px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #player .playlabel span{font-size:9px}
+  #player .playerbar .round,#player .playerbar .glass{width:36px;height:36px;flex:none}
+  #player .theatre{flex:1;min-height:0;display:flex;flex-direction:column;border-radius:14px;margin:0 4px}
+  #table{flex:1;min-height:0!important;width:100%!important;padding:4px 6px!important;
+    overflow:hidden;justify-content:flex-start}
+  /* barres club/progressive compactes, une ligne */
+  #table .club-bar{margin:0 0 4px;padding:3px;border-radius:12px}
+  #table .club-bar button{font-size:11px;padding:2px 4px;gap:4px}
+  #table .club-pool{font-size:16px}
+  #table .club-symbol{width:22px;height:22px}
+  /* boutons côte à côte partout dans le jeu */
+  #table :is(.ct-bar,.ci-controls,.rw-controls,.slot-bottom,.cab-options,.sakura-choices,
+    .feature-picks,.spin-strip,.war-orders,.ct-choice,.ci-duel-calls,.rw-menus){
+    display:flex!important;flex-direction:row!important;flex-wrap:wrap;justify-content:center;
+    align-items:center;gap:6px}
+  #table .action{min-height:40px;padding:8px 10px;font-size:14px;flex:1 1 auto;min-width:0}
+  /* rack stake/statut/net une seule ligne */
+  #player .rack{flex:none;flex-wrap:nowrap!important;gap:8px;padding:7px 10px!important;align-items:center}
+  #player .stake{gap:4px}
+  #player .stake span{display:none}
+  #player #status{order:0!important;flex:1;min-width:0;font-size:12px;min-height:0!important;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #player #change{min-width:0;flex-direction:row;gap:5px;align-items:baseline}
+  #player #change span{display:none}
+  #player #net{font-size:15px}
+  /* session une ligne compacte */
+  #player .session{flex:none;flex-wrap:nowrap!important;gap:8px;margin:4px 8px!important;
+    font-size:11px;overflow:hidden;white-space:nowrap}
+  #player .session #clock{display:none}
+  #player .session button{min-height:32px;padding:4px 8px;font-size:11px;flex:none}
+  #player .session #rtp{overflow:hidden;text-overflow:ellipsis}
+  .playing-chips{padding:6px 4px;gap:5px}
+  .playing-chips .action{width:36px;height:36px;flex:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-wheel-disc.hero-wheel-photo,.hero-wheel-ball-orbit{animation:none}
+}
+@media(max-width:780px){
+  #streamerGameBar{display:none!important}
+  #table>*:not(.club-bar){zoom:.8;width:125%}
+}
+@media(max-width:780px){
+  #player:not([hidden]){height:calc(100dvh - 58px)}
+  #table>*:not(.club-bar){zoom:.74;width:auto;margin-inline:auto}
+  #table .club-bar{max-height:46px;overflow:hidden}
+  #table .club-bar .club-symbol{width:18px;height:18px}
+  /* panneaux secondaires sous les contrôles: règles via bouton Rules */
+  #table :is(.ct-pay-board,.ct-pay-explain,.ct-guide,.feature-panel,.cab-list,
+    .ci-jewel-guide,.rw-payouts,.slot-pays,.ct-feature-items){display:none!important}
+  #table :is(select,.rw-call,.rw-menu){flex:1 1 30%;min-width:0}
+}
+@media(max-width:780px){
+  #player .session{display:none!important}
+  #table>*:not(.club-bar){zoom:.74;width:135.1%;max-width:none;
+    margin-left:-17.55%;margin-right:0}
+}
+@media(max-width:780px){
+  #player:not([hidden]){position:fixed;inset:50px 0 0 0;height:auto;z-index:24;background:#05080f}
+}
+@media(max-width:780px){
+  #player:not([hidden]){inset:60px 0 0 0}
+  #table{align-items:center}
+  #table>*:not(.club-bar){zoom:.8;width:100%;max-width:100%;margin-left:0}
+  #table .club-bar{width:100%}
+}
+@media(max-width:780px){#player:not([hidden]){inset:66px 0 0 0}}
+.hero-wheel-disc.hero-wheel-photo{background-size:118%!important;background-position:center!important;
+  filter:brightness(1.35) saturate(1.3) contrast(1.08)}
+@media(max-width:780px){
+  .hero-jp-sign{min-width:0;overflow:hidden}
+  .hero-jp-title{font-size:23px!important;letter-spacing:0}
+  .hero-wheel{--ws:70px!important}
+  .hero-wheel-title{font-size:14px!important}
+  .hero-wheel-cta{padding:5px 10px;font-size:12px}
+}
