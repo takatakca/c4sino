@@ -1,0 +1,123 @@
+/* C4SINO v10 — Matt 2026-12-23 02:01 EST. Compact profiles, live-video
+   creator screens, floor/stream revamp (same palette), Bet99-bold streamer
+   bar, eye-level wheel. Additive layer only; affiliate v8 untouched. */
+
+/* ---------- 1. Profile cards: compact, side by side ---------- */
+.v8-profiles{max-width:1020px;margin-inline:auto;gap:14px}
+.v9-profile-card{border-radius:16px}
+.v9-profile-img{aspect-ratio:16/9;height:auto}
+.v9-profile-body{padding:14px 16px 16px}
+.v9-profile-body .v8-profile-icon{font-size:18px}
+.v9-profile-body h4{margin:4px 0 6px;font-size:17px}
+.v9-profile-body p{margin:0;font-size:13.5px;line-height:1.45}
+@media(max-width:760px){
+  .v8-profiles{grid-template-columns:repeat(3,1fr);gap:8px}
+  .v9-profile-card{border-radius:12px}
+  .v9-profile-img{aspect-ratio:3/4;height:auto;object-position:center 12%}
+  .v9-profile-body{padding:9px 9px 11px}
+  .v9-profile-body .v8-profile-icon{font-size:14px}
+  .v9-profile-body h4{font-size:12.5px;margin:2px 0 4px;line-height:1.2}
+  .v9-profile-body p{font-size:10.5px;line-height:1.35}
+}
+
+/* ---------- 2. Live-video creator screens ---------- */
+.v9-screen{overflow:hidden}
+.v9-screen .v9-clip-img{animation:v10-kenburns 9s ease-in-out infinite alternate;will-change:transform}
+@keyframes v10-kenburns{from{transform:scale(1.02) translateY(0)}to{transform:scale(1.14) translateY(-2.5%)}}
+.v10-live-ui{position:absolute;inset:0;pointer-events:none;z-index:5;font-family:inherit}
+.v10-live-top{position:absolute;top:10px;left:10px;right:10px;display:flex;align-items:center;gap:6px}
+.v10-live-badge{background:#e30613;color:#fff;font-weight:800;font-size:11px;letter-spacing:.06em;
+  padding:3px 8px;border-radius:6px;box-shadow:0 2px 10px #e3061366;animation:v10-pulse 1.6s ease-in-out infinite}
+@keyframes v10-pulse{50%{filter:brightness(1.35)}}
+.v10-viewers{background:#000a;color:#fff;font-weight:700;font-size:11.5px;padding:3px 8px;border-radius:999px;
+  display:inline-flex;gap:4px;align-items:center;backdrop-filter:blur(3px)}
+.v10-plat{margin-left:auto;background:#000a;color:#fff;font-weight:800;font-size:11px;
+  padding:3px 9px;border-radius:999px;backdrop-filter:blur(3px)}
+.v10-comments{position:absolute;left:10px;bottom:64px;right:64px;display:flex;flex-direction:column;gap:5px}
+.v10-comment{align-self:flex-start;max-width:100%;background:#0009;color:#fff;font-size:11.5px;line-height:1.3;
+  padding:4px 9px;border-radius:999px;backdrop-filter:blur(3px);animation:v10-in .45s ease both;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v10-comment b{color:#ffd76a}
+@keyframes v10-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.v10-talk{position:absolute;left:10px;bottom:44px;display:flex;align-items:flex-end;gap:2.5px;height:14px}
+.v10-talk i{width:3.5px;border-radius:2px;background:#2ee6a8;animation:v10-eq .7s ease-in-out infinite alternate}
+.v10-talk i:nth-child(2){animation-delay:.15s}.v10-talk i:nth-child(3){animation-delay:.3s}
+.v10-talk i:nth-child(4){animation-delay:.45s}.v10-talk i:nth-child(5){animation-delay:.6s}
+@keyframes v10-eq{from{height:4px}to{height:14px}}
+.v10-progress{position:absolute;left:0;right:0;bottom:0;height:3px;background:#fff3}
+.v10-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff2e7e,#ffd76a);
+  animation:v10-bar 12s linear infinite}
+@keyframes v10-bar{to{width:100%}}
+.v10-burst{position:absolute;right:14px;bottom:110px;font-size:20px;animation:v10-float 2.6s ease-out forwards}
+@keyframes v10-float{0%{opacity:0;transform:translateY(10px) scale(.7)}18%{opacity:1}
+  100%{opacity:0;transform:translateY(-120px) translateX(-14px) scale(1.25) rotate(-10deg)}}
+.v9-card{position:relative}
+.v10-mini-live{position:absolute;top:8px;left:8px;z-index:4;display:flex;gap:5px;align-items:center;pointer-events:none}
+.v10-mini-live .v10-live-badge{font-size:9.5px;padding:2px 6px}
+.v10-mini-live .v10-viewers{font-size:10px;padding:2px 7px}
+.v9-card img{animation:v10-kenburns 10s ease-in-out infinite alternate}
+
+/* ---------- 3. The floor is yours — same palette, wow ---------- */
+#communitySection{position:relative;overflow:hidden;border-radius:24px;
+  background:
+   radial-gradient(90% 70% at 15% 0%,#ff2e7e38,transparent 60%),
+   radial-gradient(80% 65% at 88% 8%,#ffd76a2e,transparent 60%),
+   radial-gradient(100% 90% at 50% 115%,#7c5cff40,transparent 65%),
+   linear-gradient(165deg,#2a0a3d,#160a2e 55%,#0d1b33)}
+.community-head h2{font-size:clamp(34px,6vw,58px);line-height:1.04;letter-spacing:-.01em;
+  background:linear-gradient(92deg,#fff 15%,#ffd76a 45%,#ff2e7e 78%,#fff 105%);
+  background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:v10-shine 5s ease-in-out infinite;filter:drop-shadow(0 4px 22px #ff2e7e33)}
+@keyframes v10-shine{0%,100%{background-position:0 0}50%{background-position:100% 0}}
+.community-kicker{color:#ffd76a;font-weight:800;letter-spacing:.18em}
+#communitySection .section-sub{font-size:clamp(15px,2.2vw,18px);line-height:1.55;color:#f4ecff;max-width:760px;margin-inline:auto}
+.v10-income{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px auto 4px;max-width:820px}
+.v10-income span{background:#ffffff14;border:1px solid #ffd76a55;color:#fff;font-weight:800;
+  font-size:13px;padding:8px 14px;border-radius:999px;box-shadow:0 4px 18px #0006}
+.v10-income span b{color:#2ee6a8}
+.social-row{flex-wrap:nowrap;gap:10px}
+.social-circle{flex:0 1 auto}
+@media(max-width:760px){
+  .social-row{gap:5px}
+  .social-circle{width:44px;height:44px;min-width:0}
+  .social-name{font-size:8.5px}
+  .v10-income span{font-size:11.5px;padding:7px 11px}
+}
+
+/* ---------- 4. Streamer Mode bar — bold, Bet99-clean, fits C4SINO ---------- */
+.streamer-bar{border:2px solid #2ee6a8;border-radius:18px;padding:16px 18px;
+  background:linear-gradient(100deg,#0c1f18,#101c2e 55%,#1d1030);
+  box-shadow:0 10px 34px #0009,0 0 0 1px #2ee6a833,0 0 26px #2ee6a81f}
+.streamer-bar .streamer-title{font-size:21px;font-weight:900;letter-spacing:.01em;color:#fff}
+.streamer-bar .streamer-note{font-size:13.5px;color:#d8f5e9}
+.streamer-bar .streamer-state{background:#2ee6a8;color:#06281c;font-weight:900;border-radius:999px;padding:4px 11px}
+.streamer-bar.on{border-color:#e30613;box-shadow:0 10px 34px #0009,0 0 28px #e3061340}
+.streamer-bar.on .streamer-state{background:#e30613;color:#fff;animation:v10-pulse 1.6s ease-in-out infinite}
+.streamer-panel-btn{background:#2ee6a8;color:#06281c;font-weight:900;border:0;border-radius:12px;
+  padding:12px 18px;font-size:15px;cursor:pointer;box-shadow:0 6px 18px #2ee6a84d}
+.streamer-panel-btn:active{transform:scale(.98)}
+.streamer-switch .switch-track{width:58px;height:32px}
+@media(max-width:760px){
+  .streamer-bar{padding:14px}
+  .streamer-bar .streamer-title{font-size:18px}
+  .streamer-panel-btn{padding:11px 14px;font-size:14px}
+}
+
+/* ---------- 5. Wheel eye-level, straight on ---------- */
+.hero-wheel-stage,.hero-wheel:hover .hero-wheel-stage{transform:none!important}
+.hero-wheel-photo{background-position:center!important}
+.v9-screen .v9-live,.v9-screen .v9-platform{display:none}
+.v10-viewers,.v10-plat,.v10-live-badge{white-space:nowrap}
+.v10-comments{right:52px}
+@media(max-width:760px){
+  .social-circle{width:40px;height:40px}
+  .social-name{font-size:7.5px;white-space:nowrap;letter-spacing:-.02em}
+  .social-row{gap:4px;padding-inline:2px}
+}
+@media(max-width:760px){
+  .social-circle{width:46px;overflow:visible}
+  .social-name{display:block;width:46px;text-align:center;overflow:hidden;text-overflow:ellipsis}
+  .v10-plat{font-size:10px;padding:3px 7px}
+  .v10-viewers{font-size:10.5px}
+  .v10-comment{font-size:10.5px}
+}
