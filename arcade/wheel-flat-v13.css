@@ -1,0 +1,78 @@
+/* C4SINO v13 — roue à plat façon roulette casino (Matt 2026-12-23 02:37 EST)
+   L'arrière est descendu à plat : on voit le rebord doré et le dessus qui
+   tourne (pockets noir/rouge, zéro vert), la bille orbite sur le rebord.
+   On ne voit PAS l'intérieur du rond : centre plein sombre. */
+.hero-wheel{--ws:152px;perspective:760px}
+@media(max-width:980px){.hero-wheel{--ws:132px}}
+@media(max-width:640px){.hero-wheel{--ws:118px!important}}
+
+/* Scène couchée à plat, vue légèrement du dessus. */
+.hero-wheel-stage{
+  width:calc(var(--ws) + 30px)!important;
+  height:calc((var(--ws) + 30px) * .62)!important;
+  transform:rotateX(54deg)!important;
+  transform-style:flat!important;
+}
+.hero-wheel:hover .hero-wheel-stage{transform:rotateX(54deg) scale(1.04)!important}
+
+/* Rebord doré épais sous le disque (le rim qu'on voit de côté). */
+.hero-wheel-stage::before{
+  content:''!important;position:absolute;left:50%;top:50%;right:auto;bottom:auto;
+  width:calc(var(--ws) + 30px);height:calc(var(--ws) + 30px);
+  margin:calc((var(--ws) + 30px) / -2) 0 0 calc((var(--ws) + 30px) / -2);
+  border-radius:50%;pointer-events:none;
+  background:
+    radial-gradient(circle closest-side,#12041f 0 66%,#5d270a 67%,#f4b655 72%,#fff2b4 76%,#9a5b16 82%,#452004 88%,#ffda82 94%,#713405 100%);
+  box-shadow:0 18px 34px rgba(0,0,0,.65),0 0 26px rgba(255,170,50,.35);
+  z-index:0;
+}
+/* Reflet doux sur le dessus, jamais l'intérieur. */
+.hero-wheel-stage::after{
+  content:''!important;position:absolute;left:50%;top:50%;right:auto;bottom:auto;
+  width:var(--ws);height:var(--ws);margin:calc(var(--ws) / -2) 0 0 calc(var(--ws) / -2);
+  border-radius:50%;pointer-events:none;z-index:2;animation:none!important;
+  background:radial-gradient(ellipse 88% 52% at 38% 6%,rgba(255,248,218,.34),transparent 62%);
+  
+}
+
+/* Dessus qui tourne : pockets noir/rouge + zéro vert, centre plein. */
+.hero-wheel-disc.hero-wheel-photo{position:relative;z-index:1;
+  background:
+    conic-gradient(from -4.86deg,#0a8a4c 0 9.73deg,transparent 9.73deg 360deg),
+    repeating-conic-gradient(from 4.86deg,#c8102e 0 9.73deg,#101014 9.73deg 19.46deg)!important;
+  border:6px solid #d99a2b!important;
+  box-shadow:inset 0 0 0 3px #5d270a,inset 0 0 34px rgba(0,0,0,.55),0 0 22px rgba(255,190,70,.35)!important;
+  animation:hero-wheel-spin 9s linear infinite!important;
+}
+/* Centre plein sombre + anneau doré : l'intérieur du rond reste caché. */
+.hero-wheel-disc::before{
+  content:''!important;position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle closest-side,
+    #f4b655 0 5%,#241040 7% 30%,#12041f 38%,#f4b655 40%,#8a4d08 43%,transparent 45%)!important;
+}
+.hero-wheel-disc::after{content:none!important;background:none!important}
+
+/* Bille ivoire qui orbite sur le rebord, dans le plan de la roue à plat. */
+.hero-wheel-ball-orbit{
+  left:50%;top:50%;right:auto;bottom:auto;z-index:4;
+  width:calc(var(--ws) + 14px);height:calc(var(--ws) + 14px);
+  margin:calc((var(--ws) + 14px) / -2) 0 0 calc((var(--ws) + 14px) / -2);
+  animation:v9-ball-orbit 3.4s linear infinite reverse!important;
+  
+}
+.hero-wheel-ball-orbit::before{
+  width:13%;height:13%;margin:-6.5% 0 0 -6.5%;
+  background:radial-gradient(circle at 32% 28%,#fff 0 22%,#fff 42%,#c9c9d4 70%,#55556a 100%)!important;
+  box-shadow:0 3px 8px rgba(0,0,0,.85),0 0 10px rgba(255,255,255,.55)!important;
+}
+
+/* Ampoules sur le rebord (dans le plan), pointeur de prize-wheel retiré. */
+.hero-wheel-bulbs{left:50%;top:50%;right:auto;bottom:auto;
+  width:calc(var(--ws) + 30px);height:calc(var(--ws) + 30px);
+  margin:calc((var(--ws) + 30px) / -2) 0 0 calc((var(--ws) + 30px) / -2);
+  z-index:3}
+.hero-wheel-pointer{display:none!important}
+
+@media(prefers-reduced-motion:reduce){
+  .hero-wheel-disc.hero-wheel-photo,.hero-wheel-ball-orbit{animation:none!important}
+}
