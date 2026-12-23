@@ -54,3 +54,35 @@ test('lobby copy honesty: no fake live/24-7/download/social claims', () => {
   for (const id of ['catRail', 'heroJackpot', 'streamerBar', 'lobbySections', 'bigFooter', 'floaters', 'bottomNav', 'guestBtn', 'signupBtn'])
     assert.ok(html.includes('id="' + id + '"'), id);
 });
+
+test('missions verified by real settled play only, never by click alone', () => {
+  const A = wallet(); const w = A.wallet(null);
+  const play = id => assert.ok(w.begin(A.byId(id), 10).settle(0, 'test round'));
+  // Nothing played: every mission locked, claim + pass refused.
+  assert.equal(JSON.stringify(w.club.missions.map(m => m.progress)), JSON.stringify([[0,1],[0,3],[0,2],[0,5],[0,5]]));
+  for (let i = 0; i < 5; i++) assert.equal(w.clubAction('claim', i), false, 'claim ' + i + ' locked');
+  assert.equal(w.clubAction('pass'), false, 'pass locked before first settled round');
+  assert.equal(w.club.tickets, 1, 'no ticket granted by clicks');
+  // One settled slot round: Opening night + pass verified, others still locked.
+  play('jungle-fury');
+  assert.equal(w.club.missions[0].ready, true);
+  assert.equal(w.club.missions[1].ready, false);
+  assert.ok(w.clubAction('pass')); assert.equal(w.club.tickets, 3);
+  assert.equal(w.clubAction('pass'), false, 'pass never twice');
+  assert.ok(w.clubAction('claim', 0)); assert.equal(w.club.tickets, 4);
+  assert.equal(w.clubAction('claim', 0), false, 'mission never pays twice');
+  // Two more titles, second category: Explorer + Double bill verified.
+  play('dragon-fire'); play('classic-blackjack');
+  assert.equal(JSON.stringify(w.club.missions.map(m => m.progress)), JSON.stringify([[1,1],[3,3],[2,2],[3,5],[0,5]]));
+  assert.ok(w.clubAction('claim', 1)); assert.ok(w.clubAction('claim', 2));
+  assert.equal(w.clubAction('claim', 3), false, 'Studio tour needs 5 titles');
+  // Five titles: Studio tour verified. Finale needs the 5-round cup.
+  play('ocean-pearl'); play('european-roulette');
+  assert.ok(w.clubAction('claim', 3));
+  assert.equal(w.clubAction('claim', 4), false, 'Finale locked before cup');
+  assert.ok(w.clubAction('tour'));
+  for (let i = 0; i < 5; i++) play('jungle-fury');
+  assert.equal(JSON.stringify(w.club.missions[4].progress), '[5,5]');
+  assert.ok(w.clubAction('claim', 4));
+  assert.equal(w.club.claimed.length, 5);
+});

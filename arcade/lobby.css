@@ -166,3 +166,54 @@ body.streamer-hide-cards:not(.cards-revealed) #table .ct-card{outline:2px dashed
 }
 @media(max-width:420px){#sound{display:none}.brand{font-size:19px}}
 @media(max-width:1320px){.bar{gap:14px}nav{gap:18px}.guest-on,.signup-paused{padding:0 11px;font-size:13px}.safe span{display:none}}
+
+/* --- Feedback Matt 20:39: missions vérifiées, roue cinéma, règles visuelles --- */
+.mission-row{align-items:center;gap:14px;padding:13px 0}
+.mission-left{flex:1;min-width:0}
+.mission-bar{height:8px;border-radius:99px;background:#ffffff17;margin-top:8px;overflow:hidden}
+.mission-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2ee6a8,#ffd166);transition:width .5s ease}
+.mission-row.ready .mission-bar i{background:linear-gradient(90deg,#ff4d8d,#ffd166)}
+.mission-btn{flex:none;min-width:118px}
+.mission-row.ready .mission-btn{box-shadow:0 0 22px #ffb84d66}
+.mission-row.done{opacity:.75}
+/* Festival wheel — Temu/Shein level spectacle, C4SINO original */
+.club-dialog{background:radial-gradient(ellipse 90% 60% at 50% 0,#5b1a5e,#1a1030 55%,#0b0f1c);border:1px solid #ffb84d88;box-shadow:0 30px 90px #000c,0 0 60px #ff4d8d33}
+.club-rim{--wheel-r:min(38vw,168px);width:min(92%,360px);border:10px solid #2a1608;box-shadow:0 0 0 4px #ffb84d,0 0 0 9px #7a3b12,0 24px 60px #000b,0 0 70px #ff8a3d55;background:#1a0f24}
+.club-rim:before{inset:-9% 43.5% auto;height:19%;background:linear-gradient(180deg,#fff3d6,#ffb84d 55%,#e07b1f);filter:drop-shadow(0 6px 10px #000a);z-index:3}
+.club-disc{background:repeating-conic-gradient(from -22.5deg,
+  #e91e63 0deg 43deg,#ffd166 43deg 45deg,
+  #00897b 45deg 88deg,#ffd166 88deg 90deg,
+  #6a1b9a 90deg 133deg,#ffd166 133deg 135deg,
+  #ef6c00 135deg 178deg,#ffd166 178deg 180deg,
+  #1565c0 180deg 223deg,#ffd166 223deg 225deg,
+  #c62828 225deg 268deg,#ffd166 268deg 270deg,
+  #2e7d32 270deg 313deg,#ffd166 313deg 315deg,
+  #4527a0 315deg 358deg,#ffd166 358deg 360deg);
+  box-shadow:inset 0 0 0 5px #00000055,inset 0 0 60px #00000066}
+.club-disc span.wheel-label{inset:9% 0;font:1000 clamp(20px,6vw,27px)/1.1 system-ui;color:#fff;text-shadow:0 2px 0 #00000088,0 0 16px #ffffff66;letter-spacing:.02em}
+.club-disc:after{display:none}
+.wheel-hub{position:absolute;inset:38.5%;z-index:2;display:grid;place-items:center;border-radius:50%;font:1000 clamp(17px,5vw,23px)/1 system-ui;color:#2a1503;background:radial-gradient(circle at 35% 28%,#fff8dc,#ffd166 55%,#e07b1f);border:4px solid #7a3b12;box-shadow:0 8px 24px #000a,0 0 30px #ffb84d88}
+.wheel-bulb{position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5.5px;border-radius:50%;background:#fff3c4;box-shadow:0 0 12px #ffd166,0 0 4px #fff;z-index:2;animation:bulb-chase 1s steps(2) infinite}
+.wheel-bulb:nth-child(even){animation-delay:.5s;background:#ff9ec4;box-shadow:0 0 12px #ff4d8d}
+@keyframes bulb-chase{50%{opacity:.35;scale:.8}}
+.club-rim.wheel-landed{animation:wheel-land .55s cubic-bezier(.2,2.2,.4,1)}
+@keyframes wheel-land{30%{scale:1.045}60%{scale:.985}}
+.club-tip{font-size:17px;min-height:26px}
+.wheel-win-pop{position:fixed;left:50%;top:44%;z-index:70;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:2px;padding:26px 52px;border-radius:28px;text-align:center;background:linear-gradient(160deg,#3a0f33f2,#170d2ef5);border:2px solid #ffd166;box-shadow:0 0 80px #ff4d8d88,0 30px 70px #000c;animation:win-pop .55s cubic-bezier(.16,1.9,.36,1) both;pointer-events:none}
+.wheel-win-pop span{letter-spacing:.34em;font-weight:1000;color:#ff9ec4;font-size:14px}
+.wheel-win-pop strong{font-size:clamp(52px,15vw,92px);font-weight:1000;line-height:1;color:#ffdf88;text-shadow:0 0 44px #ffb84daa;font-variant-numeric:tabular-nums}
+.wheel-win-pop small{color:#e9d8ff;font-weight:750}
+@keyframes win-pop{from{scale:.4;opacity:0}to{scale:1;opacity:1}}
+.confetti-layer{position:fixed;inset:0;z-index:69;pointer-events:none;overflow:hidden}
+.theatre .confetti-layer{position:absolute}
+.confetti-piece{position:absolute;top:-4%;left:var(--x);width:var(--s);height:calc(var(--s)*.55);border-radius:2px;animation:confetti-fall 3s var(--d) cubic-bezier(.2,.7,.4,1) both}
+@keyframes confetti-fall{to{transform:translateY(112vh) rotate(var(--r));opacity:.15}}
+/* Rules visualisées */
+.rules-banner{position:relative;border-radius:18px;overflow:hidden;margin-bottom:14px;min-height:150px;display:flex;flex-direction:column;justify-content:flex-end;padding:16px;isolation:isolate}
+.rules-banner .artwork{position:absolute;inset:0;z-index:-2;aspect-ratio:auto;background-size:410% 410%}
+.rules-banner .northern{background-size:cover}
+.rules-banner:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 25%,#050b13e8)}
+.rules-banner strong{font-size:27px;letter-spacing:-.5px;text-shadow:0 2px 12px #000}
+.rules-chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.rules-chips span{padding:5px 11px;border-radius:999px;background:#ffffff1f;border:1px solid #ffffff38;font-size:12.5px;font-weight:800;backdrop-filter:blur(6px)}
+@media(prefers-reduced-motion:reduce){.wheel-bulb,.confetti-piece{animation:none}.confetti-layer{display:none}}

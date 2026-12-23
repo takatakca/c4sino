@@ -235,8 +235,39 @@
       'Barre GRAND / MAJOR / MINOR / MINI (en haut de chaque jeu, roue permanente) : pots locaux en crédits virtuels dans ce navigateur seulement, non partagés avec d’autres joueurs, sans valeur monétaire. Seeds : MINI 100, MINOR 500, MAJOR 2 500, GRAND 10 000 crédits. Après chaque manche réglée, des contributions de 0,8 % (MINI), 0,6 % (MINOR), 0,4 % (MAJOR) et 0,2 % (GRAND) du montant réellement misé s’ajoutent aux pots; rien de plus n’est déduit de votre mise. Chaque palier tombe au complet au joueur dont la manche pousse le pot à son seuil secret must-drop, tiré entre 25 % et 100 % du chemin seed→plafond (plafonds : MINI 500, MINOR 2 500, MAJOR 10 000, GRAND 50 000), puis repart au seed. La roue permanente tourne jusqu’au palier gagné. Le RTP du jeu exclut cette barre et les récompenses du club. Aucun bonus actif : exigence de mise aucune, expiration aucune, plafond aucun.',
       'Barra GRAND / MAJOR / MINOR / MINI (arriba de cada juego, rueda permanente): botes locales en créditos virtuales solo en este navegador, no compartidos con otros jugadores y sin valor monetario. Seeds: MINI 100, MINOR 500, MAJOR 2.500, GRAND 10.000 créditos. Tras cada ronda liquidada se añaden contribuciones de 0,8 % (MINI), 0,6 % (MINOR), 0,4 % (MAJOR) y 0,2 % (GRAND) del importe realmente apostado; no se descuenta nada extra de tu apuesta. Cada nivel cae completo al jugador cuya ronda empuja el bote a su umbral secreto must-drop, sorteado entre el 25 % y el 100 % del camino seed→tope (topes: MINI 500, MINOR 2.500, MAJOR 10.000, GRAND 50.000), y luego vuelve al seed. La rueda permanente gira hasta el nivel ganado. El RTP del juego excluye esta barra y las recompensas del club. Sin bono activo: requisito de apuesta ninguno, caducidad ninguna, tope ninguno.');
   }
+  function howToWin(g){
+    const map={
+      slots:['Match symbols on a payline. Wilds substitute, scatters can trigger bonus features shown in the paytable. Bigger line wins pay more; the GRAND/MAJOR/MINOR/MINI pots can drop on any settled round.',
+        'Aligne des symboles sur une ligne de paiement. Les wilds remplacent, les scatters peuvent déclencher les bonus de la paytable. Plus le gain de ligne est gros, plus ça paie; les pots GRAND/MAJOR/MINOR/MINI peuvent tomber à chaque manche réglée.',
+        'Combina símbolos en una línea de pago. Los wild sustituyen, los scatter pueden activar bonus de la tabla. Los botes GRAND/MAJOR/MINOR/MINI pueden caer en cualquier ronda liquidada.'],
+      blackjack:['Beat the dealer without going over 21. Blackjack pays 3:2 unless the table says otherwise; split pairs (including two 10-value cards), double down and insurance follow the rules below.',
+        'Bats le croupier sans dépasser 21. Blackjack paie 3:2 sauf indication contraire; split des paires (incluant deux cartes de valeur 10), double et assurance selon les règles ci-dessous.',
+        'Gana al crupier sin pasar de 21. Blackjack paga 3:2 salvo indicación; divide pares (incluidas dos cartas de valor 10), dobla y seguro según las reglas.'],
+      roulette:['Bet on numbers, colours or groups, then the ball decides. A single number pays 35:1; red/black and even/odd pay 1:1. French rules (en prison) apply where shown.',
+        'Mise sur des numéros, couleurs ou groupes, puis la bille décide. Un plein paie 35:1; rouge/noir et pair/impair paient 1:1. Règles françaises (en prison) où indiqué.',
+        'Apuesta a números, colores o grupos y la bola decide. Pleno paga 35:1; rojo/negro y par/impar pagan 1:1. Reglas francesas (en prison) donde se indique.'],
+      crash:['Watch the multiplier climb and cash out before it crashes. The longer you wait, the bigger the win — and the bigger the risk of losing the stake.',
+        'Regarde le multiplicateur grimper et encaisse avant le crash. Plus tu attends, plus le gain est gros — et plus le risque de perdre la mise augmente.',
+        'Mira subir el multiplicador y cobra antes del crash. Cuanto más esperas, mayor la ganancia y el riesgo.'],
+      tables:['Follow the table rules below: each hand is settled against the stated paytable. Side bets pay separately and have their own RTP.',
+        'Suis les règles de table ci-dessous : chaque main est réglée selon la paytable affichée. Les paris annexes paient séparément avec leur propre RTP.',
+        'Sigue las reglas de la mesa: cada mano se liquida según la tabla mostrada. Las apuestas laterales pagan aparte con su RTP.'],
+      instant:['Instant result, instant payout at the multiplier shown before you play. Check the exact RTP of the mode you selected inside the game.',
+        'Résultat instantané, paiement instantané au multiplicateur affiché avant de jouer. Vérifie le RTP exact du mode choisi dans le jeu.',
+        'Resultado instantáneo, pago instantáneo al multiplicador mostrado antes de jugar. Revisa el RTP exacto del modo elegido.'],
+      lottery:['Pick your numbers or scratch the ticket: matching the draw pays at the prize table shown in the game, up to the stated max win.',
+        'Choisis tes numéros ou gratte le billet : correspondre au tirage paie selon la table des prix du jeu, jusqu’au gain max affiché.',
+        'Elige tus números o rasca el boleto: acertar el sorteo paga según la tabla de premios, hasta el premio máximo.']
+    };
+    const t=map[g.type];return pick(t[0],t[1],t[2]);
+  }
   function rules(g){
-    const content=[para(A[gameTypes[g.type][1]](g))];
+    const banner=el('div','rules-banner'),art=el('span');A.art(art,g);
+    const chips=el('div','rules-chips');
+    chips.append(el('span','',A.types[g.type]),el('span','','RTP '+rate(g)),
+      el('span','',pick('Max win','Gain max','Premio máx.')+' '+maxWin(g)));
+    banner.append(art,el('strong','',g.title),chips);
+    const content=[banner,sub(pick('How to win','Comment gagner','Cómo ganar')),para(howToWin(g)),para(A[gameTypes[g.type][1]](g))];
     if(g.type==='slots')content.push(A.paytable(g));
     content.push(sub('RTP · '+rate(g)),para('Return to player is an average over many plays. Different strategies, stakes and choices can affect the return. Your next result is never adjusted to match this percentage.'),
       sub('Your play on this device'),para(gameStats(g)));
@@ -453,13 +484,46 @@
     const children=[title,para('VIP '+c.level+' · '+c.tickets+' tickets · '+c.claimed.length+' of 5 missions claimed'),
       button('Open bonus wheel',()=>showWheel('ticket'),true),
       para('Local jackpot · '+fmt(c.jackpot)+' credits. Starts at 250, grows by 0.01 every 3 seconds and 0.25 per game round, up to 1,250. Ticket spins alone can win this pot.')];
-    if(!c.pass)children.push(action('Activate free pass · 2 tickets',()=>wallet.clubAction('pass')),
-      para('One free festival pass on this browser. No payment, account or renewal.'));
+    if(!c.pass){
+      const passBtn=action(pick('Activate free pass · 2 tickets','Activer le pass gratuit · 2 tickets','Activar pase gratis · 2 tickets'),()=>wallet.clubAction('pass'),wallet.rounds>=1);
+      passBtn.disabled=wallet.rounds<1;
+      children.push(passBtn,para(wallet.rounds>=1
+        ?pick('Verified: you have finished a round on this device. One free festival pass per browser storage. No payment, account or renewal.',
+          'Vérifié : tu as terminé une manche sur cet appareil. Un pass gratuit par stockage de navigateur. Aucun paiement, compte ou renouvellement.',
+          'Verificado: terminaste una ronda en este dispositivo. Un pase gratis por almacenamiento. Sin pago, cuenta ni renovación.')
+        :pick('Locked: finish one settled round first — the pass is verified against real play, never granted by a click alone.',
+          'Verrouillé : termine d’abord une manche réglée — le pass est vérifié sur le jeu réel, jamais accordé par un simple clic.',
+          'Bloqueado: termina primero una ronda liquidada; el pase se verifica con juego real, nunca solo con un clic.')));
+    }
     else children.push(sub('Free festival pass active'));
-    children.push(sub('Missions'),para('Claim one ticket per mission. Gold, Ruby and Diamond unlock at 1, 3 and 5 claimed missions. VIP status never changes the odds.'));
-    c.missions.forEach(({title,desc,ready,taken},i)=>{
-      const row=el('div','club-goal'),left=el('div');left.append(el('strong','',title),el('small','',desc));
-      const collect=action(taken?'Done':ready?'Claim':'Locked',()=>wallet.clubAction('claim',i));collect.disabled=!ready||taken;
+    children.push(sub('Missions · '+pick('verified by real play','vérifiées par le jeu réel','verificadas por juego real')),
+      para(pick('One ticket per mission, only after the condition is really met in settled rounds on this device. Progress below is counted from your actual play; a click alone never completes a mission, and a claimed mission never pays twice on this storage. Gold, Ruby and Diamond unlock at 1, 3 and 5 claimed missions. VIP never changes the odds.',
+        'Un ticket par mission, seulement quand la condition est vraiment remplie dans des manches réglées sur cet appareil. La progression ci-dessous compte ton jeu réel; un clic seul ne complète jamais une mission, et une mission réclamée ne paie jamais deux fois sur ce stockage. Gold, Ruby et Diamond débloquent à 1, 3 et 5 missions réclamées. Le VIP ne change jamais les probabilités.',
+        'Un ticket por misión, solo cuando la condición se cumple de verdad en rondas liquidadas en este dispositivo. El progreso cuenta tu juego real; un clic solo nunca completa una misión y una misión reclamada nunca paga dos veces en este almacenamiento. Gold, Ruby y Diamond se desbloquean con 1, 3 y 5 misiones. El VIP nunca cambia las probabilidades.')));
+    const missionNames={
+      'Opening night':pick('Opening night','Première soirée','Noche de apertura'),
+      'Explorer':pick('Explorer','Explorateur','Explorador'),
+      'Double bill':pick('Double bill','Double programme','Doble función'),
+      'Studio tour':pick('Studio tour','Tour du studio','Tour del estudio'),
+      'Finale':pick('Finale','Finale','Final')};
+    const missionDesc={
+      'Finish one game':pick('Finish one game','Termine une partie','Termina una partida'),
+      'Complete rounds in three titles':pick('Complete rounds in three titles','Termine des manches dans trois titres','Completa rondas en tres títulos'),
+      'Try two game categories':pick('Try two game categories','Essaie deux catégories de jeux','Prueba dos categorías'),
+      'Discover five different titles':pick('Discover five different titles','Découvre cinq titres différents','Descubre cinco títulos'),
+      'Finish a five-round local cup':pick('Finish a five-round local cup','Termine une coupe locale de cinq rondes','Termina una copa local de cinco rondas')};
+    c.missions.forEach(({title,desc,ready,taken,progress},i)=>{
+      const row=el('div','club-goal mission-row'+(taken?' done':ready?' ready':'')),left=el('div','mission-left');
+      const bar=el('div','mission-bar'),fillBar=el('i');
+      fillBar.style.width=Math.round(100*progress[0]/progress[1])+'%';bar.append(fillBar);
+      left.append(el('strong','',missionNames[title]||title),
+        el('small','',(missionDesc[desc]||desc)+' · '+progress[0]+'/'+progress[1]+
+          (taken?' · '+pick('ticket received','ticket reçu','ticket recibido')
+            :ready?' · '+pick('condition verified — claim your ticket','condition vérifiée — réclame ton ticket','condición verificada — reclama tu ticket')
+            :' · '+pick('locked until the condition is met','verrouillée jusqu’à la condition remplie','bloqueada hasta cumplir la condición'))),bar);
+      const label=taken?pick('Done ✓','Fait ✓','Hecho ✓'):ready?pick('Claim ticket','Réclamer le ticket','Reclamar ticket'):pick('Locked','Verrouillée','Bloqueada');
+      const collect=action(label,()=>wallet.clubAction('claim',i),ready&&!taken);
+      collect.disabled=!ready||taken;collect.className+=' mission-btn';
       row.append(left,collect);children.push(row);
     });
     children.push(sub('Five-round cup'),para('A local tournament against your own scores. Earn 100 points per 1× returned, up to 500 per round. No entry fee. Only games you start count. Wheel spins are excluded.'));
@@ -481,8 +545,10 @@
     }
     const dial=free?[5,20,10,50,15,25,10,'POT']:[4,24,6,64,10,22,8,14];
     dial.forEach((value,i)=>{
-      const d=el('span','',value);d.style.transform='rotate('+45*i+'deg)';wheel.append(d);
+      const d=el('span','wheel-label',value);d.style.transform='rotate('+45*i+'deg)';wheel.append(d);
     });
+    for(let k=0;k<24;k++){const bulb=el('i','wheel-bulb');bulb.style.transform='rotate('+(k*15)+'deg) translateY(calc(var(--wheel-r) * -1))';box.append(bulb);}
+    const hub=el('div','wheel-hub','C4');box.append(hub);
     box.append(wheel);tip.setAttribute('role','status');
     const cost=mode==='double'?40:free?0:20;
     const go=button(free?'Use 1 ticket · '+c.tickets+' left':'Spin for '+cost+' free credits',async()=>{
@@ -501,7 +567,7 @@
               const finish=()=>{if(done)return;done=true;clearTimeout(timeout);cancelAnimationFrame(raf);resolve();};
               const timeout=setTimeout(finish,5500);
               function render(t){
-                const p=Math.min(1,Math.max(0,(t-start)/5100)),a=from+(end-from)*(1-(1-p)**3.8);
+                const p=Math.min(1,Math.max(0,(t-start)/5600)),a=from+(end-from)*(p<.12?2.2*p*p:1-(1-p)**4.2);
                 wheel.style.transform='rotate('+a+'deg)';
                 const pos=Math.floor((a+22.5)/45);if(pos!==last)sound('tick');last=pos;
                 if(p<1)raf=requestAnimationFrame(render);else finish();
@@ -511,9 +577,12 @@
           }
           wheel.style.transform='rotate('+end+'deg)';
           tip.textContent=fmt(r.dial[index])+' credits';
+          box.classList.remove('wheel-landed');void box.offsetWidth;box.classList.add('wheel-landed');
+          if(r.dial[index]>=20||free&&index===7)confettiBurst(clubDialog,120);
           if(i<r.picks.length-1&&motion)await new Promise(resolve=>setTimeout(resolve,850));
         }
         tip.textContent=r.label+' · '+r.picks.map(j=>fmt(r.dial[j])).join(' + ')+' returned · Net '+signedClub(r.net);
+        if(r.paid>0){const pop=el('div','wheel-win-pop');pop.append(el('span','',pick('YOU WIN','TU GAGNES','GANAS')),el('strong','','+'+fmt(r.paid)),el('small','',pick('virtual credits','crédits virtuels','créditos virtuales')));clubDialog.append(pop);confettiBurst(clubDialog,140);setTimeout(()=>pop.remove(),3200);}
         sound(r.net>0?(r.paid>=100?'big':'win'):'stop');
       }finally{
         wheelOn=false;choices.inert=false;closeClub.disabled=false;toClub.disabled=false;
@@ -527,6 +596,17 @@
     tip.textContent=free?'1 in 8 for the local jackpot · '+fmt(c.jackpot)+' credits':'Credit wheel · RTP 95% · '+(cost===40?'Two independent spins':'One spin');
     clubBody.replaceChildren(heading,choices,box,tip,go,toClub,para('Eight equally likely sectors. All amounts are free credits with no cash value.'));
   }
+  function confettiBurst(host,count=90){
+    if(!motion)return;
+    const layer=el('div','confetti-layer');layer.setAttribute('aria-hidden','true');
+    const colors=['#ff4d8d','#ffd166','#62efc3','#7ddffc','#caacff','#ff8a5c','#fff3d6'];
+    for(let k=0;k<count;k++){
+      const piece=el('i','confetti-piece');
+      piece.style.cssText='--x:'+(Math.random()*100)+'%;--d:'+(Math.random()*450)+'ms;--r:'+(Math.random()*720-360)+'deg;--s:'+(6+Math.random()*8)+'px;background:'+colors[k%colors.length];
+      layer.append(piece);
+    }
+    host.append(layer);setTimeout(()=>layer.remove(),3400);
+  }
   function celebration(entry){
     const old=player.querySelector('.game-salute');if(old)old.remove();clearTimeout(flashTimer);
     if(!(entry.delta>0))return;
@@ -539,7 +619,7 @@
     if(big)for(let k=0;k<36;k++){
       const spark=el('i');spark.style.cssText='--a:'+k*137+'deg;--s:'+(55+k*47%157)+'px;--d:'+(k*7%19)*18+'ms';overlay.append(spark);
     }
-    document.querySelector('.theatre').append(overlay);
+    document.querySelector('.theatre').append(overlay);if(big)confettiBurst(document.querySelector('.theatre'),110);
     const begin=performance.now(),duration=big?1650:610;
     function count(t){
       if(!overlay.isConnected)return;

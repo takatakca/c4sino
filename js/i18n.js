@@ -129,6 +129,17 @@
     'No settled rounds yet': ['Aucune manche réglée', 'Sin rondas liquidadas'],
     'Finish the round before switching games.': ['Terminez la manche avant de changer de jeu.', 'Termina la ronda antes de cambiar de juego.'],
     'Retry': ['Réessayer', 'Reintentar'],
+    'Festival club': ['Club festival', 'Club festival'],
+    'Festival wheel': ['Roue festival', 'Rueda festival'],
+    'Missions & free pass': ['Missions et pass gratuit', 'Misiones y pase gratis'],
+    'Open bonus wheel': ['Ouvrir la roue bonus', 'Abrir rueda bonus'],
+    'Free festival pass active': ['Pass festival gratuit actif', 'Pase festival gratis activo'],
+    'Ticket': ['Ticket', 'Ticket'],
+    '20 credits': ['20 crédits', '20 créditos'],
+    '2 for 40': ['2 pour 40', '2 por 40'],
+    'Eight equally likely sectors. All amounts are free credits with no cash value.':
+      ['Huit secteurs également probables. Tous les montants sont des crédits gratuits sans valeur monétaire.',
+       'Ocho sectores igualmente probables. Todos los importes son créditos gratis sin valor monetario.'],
     // Signup
     'Create your account': ['Créez votre compte', 'Crea tu cuenta'],
     'Full name': ['Nom complet', 'Nombre completo'], 'Email address': ['Adresse courriel', 'Correo electrónico'],

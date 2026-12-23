@@ -34,12 +34,16 @@
   const STREAMER_RATE=5,STREAMER_CAP=50000; // percent, cap in hundredths
   const initialStreamer=()=>({net:0,wagered:0,paid:0,rounds:0,journal:[]});
   const initialClub=()=>({net:0,tickets:1,since:Date.now(),bank:25000,claimed:[],pass:false,tour:null,scores:[],events:0});
+  // Missions are verified against real settled play only (Matt 2026-12-22):
+  // progress is derived from stats/cup scores, claim re-checks the condition
+  // at claim time, one ticket per mission ever on this storage.
   const missions=[
-    ['Opening night','Finish one game',s=>s.rounds>=1],
-    ['Explorer','Complete rounds in three titles',s=>Object.keys(s.stats).length>=3],
-    ['Double bill','Try two game categories',s=>new Set(Object.keys(s.stats).map(id=>A.byId(id).type)).size>=2],
-    ['Studio tour','Discover five different titles',s=>Object.keys(s.stats).length>=5],
-    ['Finale','Finish a five-round local cup',s=>s.club.scores.length>0]
+    ['Opening night','Finish one game',s=>s.rounds>=1,s=>[Math.min(s.rounds,1),1]],
+    ['Explorer','Complete rounds in three titles',s=>Object.keys(s.stats).length>=3,s=>[Math.min(Object.keys(s.stats).length,3),3]],
+    ['Double bill','Try two game categories',s=>new Set(Object.keys(s.stats).map(id=>A.byId(id).type)).size>=2,
+      s=>[Math.min(new Set(Object.keys(s.stats).map(id=>A.byId(id).type)).size,2),2]],
+    ['Studio tour','Discover five different titles',s=>Object.keys(s.stats).length>=5,s=>[Math.min(Object.keys(s.stats).length,5),5]],
+    ['Finale','Finish a five-round local cup',s=>s.club.scores.length>0,s=>[s.club.scores.length?5:(s.club.tour?s.club.tour.length:0),5]]
   ];
   function clubPot(c,now=Date.now()){
     // A browser-local award. Time adds one hundredth per three seconds.
@@ -152,13 +156,13 @@
         const c=state.club;
         return {...c,claimed:c.claimed.slice(),scores:c.scores.map(x=>({...x})),tour:c.tour?.slice()??null,
           jackpot:clubPot(c)/100,level:['Pearl','Gold','Ruby','Diamond'][[1,3,5].filter(n=>c.claimed.length>=n).length],
-          missions:missions.map(([title,desc,ready],i)=>({title,desc,ready:ready(state),taken:c.claimed.includes(i)}))};
+          missions:missions.map(([title,desc,ready,progress],i)=>({title,desc,ready:ready(state),taken:c.claimed.includes(i),progress:progress(state)}))};
       },
       clubAction(action,i){
         if(state.pending)return false;
         const c={...state.club};
         let label;
-        if(action==='pass'&&!c.pass){c.pass=true;c.tickets+=2;label='Free festival pass · 2 wheel tickets';}
+        if(action==='pass'&&!c.pass&&state.rounds>=1){c.pass=true;c.tickets+=2;label='Free festival pass · 2 wheel tickets · verified after first settled round';}
         else if(action==='tour'&&!c.tour){c.tour=[];label='Local cup · Entered';}
         else if(action==='claim'&&Number.isInteger(i)&&missions[i]?.[2](state)&&!c.claimed.includes(i)){
           c.claimed=[...c.claimed,i];c.tickets++;label=missions[i][0]+' · 1 wheel ticket';
