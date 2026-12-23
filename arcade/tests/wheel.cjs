@@ -101,10 +101,17 @@ test('At mobile and desktop widths every variant renders and settles once', {ski
               const b=document.createElement('button');b.className='action primary';b.textContent=label;b.onclick=handler;return b;
             }});
           const b=root.querySelector('.rw-launch,.rw-spin');
+          // Collapsed <details> panels (racetrack, saved layouts) legitimately
+          // hold zero-size controls; only visible elements can overflow.
           const defects=Array.from(root.querySelectorAll('button, select, canvas, .rw-number, .rw-hud, .rw-call')).filter(el=>{
+            if(!el.checkVisibility())return false;
             const box=el.getBoundingClientRect();
             return box.width<1 || box.left<0 || box.right>innerWidth || el.scrollWidth>el.clientWidth+1;
           }).map(el=>el.className+' '+el.textContent+' '+el.scrollWidth+' > '+el.clientWidth);
+          if(type==='roulette'){ // Spin stays disabled until a chip is staged
+            const cell=[...root.querySelectorAll('button')].find(x=>x.textContent.trim()==='Red');
+            cell.click();
+          }
           b.click();allow=true;b.click();b.click();
           performance.now=()=>25000;
           await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));

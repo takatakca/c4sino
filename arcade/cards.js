@@ -368,9 +368,13 @@
   }
   function rtpNotes(game) {
     const i=tableIndex(game), [value,margin]=returns[i];
-    if(i===5 || i===6) return 'Exact RTP, rounded to two decimals — '+cardRTP(game)+'. '+
-      (i===5 ? 'Calculated over all weighted six-card sequences in eight decks, including early stops.' :
-        'Of 415 cards left after the first draw, 31 tie it and 7 match rank and suit. Each side wins 192 of 415 deals on average. Tie RTP = 12×31/415 = 89.64%. Suited Tie RTP = 51×7/415 = 86.02%.');
+    if(i===5 || i===6) return pick('Exact RTP, rounded to two decimals — ','RTP exact, arrondi à deux décimales — ','RTP exacto, redondeado a dos decimales — ')+cardRTP(game)+'. '+
+      (i===5 ? pick('Calculated over all weighted six-card sequences in eight decks, including early stops.',
+          'Calculé sur toutes les séquences pondérées de six cartes en huit jeux, arrêts précoces inclus.',
+          'Calculado sobre todas las secuencias ponderadas de seis cartas en ocho barajas, incluidas paradas tempranas.') :
+        pick('Of 415 cards left after the first draw, 31 tie it and 7 match rank and suit. Each side wins 192 of 415 deals on average. Tie RTP = 12×31/415 = 89.64%. Suited Tie RTP = 51×7/415 = 86.02%.',
+          'Sur 415 cartes restantes après le premier tirage, 31 égalisent et 7 correspondent en rang et enseigne. Chaque côté gagne 192 donnes sur 415 en moyenne. RTP Égalité = 12×31/415 = 89,64 %. RTP Égalité assortie = 51×7/415 = 86,02 %.',
+          'De 415 cartas restantes tras el primer sorteo, 31 empatan y 7 coinciden en rango y palo. Cada lado gana 192 de 415 repartos en promedio. RTP Empate = 12×31/415 = 89,64 %. RTP Empate del mismo palo = 51×7/415 = 86,02 %.'));
     const benchmark=pick(
       'Reference RTP ≈ '+value+'% over 2,000,000 shuffled rounds (approximate 95% sampling margin ±'+margin+' percentage points). Total returns divided by credits wagered, excluding unused reserves. Results depend on decisions and vary by session. This benchmark does not guarantee any return.',
       'RTP de référence ≈ '+value+' % sur 2 000 000 de manches mélangées (marge d’échantillonnage 95 % ≈ ±'+margin+' points). Retours totaux divisés par les crédits misés, réserves inutilisées exclues. Les résultats dépendent des décisions et varient par session. Aucun retour n’est garanti.',
@@ -411,9 +415,15 @@
         ' Le pari annexe Paires facultatif (mixte 6:1, colorée 12:1, parfaite 25:1) a un RTP exact de 93,89 % (292 ÷ 311). À mises égales main + annexe, le RTP combiné de référence est d’environ 96,81 %.',
         ' La apuesta lateral Pares opcional (mixto 6:1, color 12:1, perfecto 25:1) tiene RTP exacto 93,89 % (292 ÷ 311). Con apuestas iguales principal + lateral, el RTP combinado de referencia es ≈96,81 %.'),
       null,null,
-      'Keep a straight or better. Otherwise keep the first available choice in this order — four to a royal, all matching ranks, four to a flush, all jacks or higher. Draw replacements for the rest.',
-      'Play a pair or better, or a high card hand of queen-six-four or better. Fold otherwise.',
-      'Raise with ace-king high or better. Fold otherwise. This comparison ignores the dealer upcard.'
+      pick('Keep a straight or better. Otherwise keep the first available choice in this order — four to a royal, all matching ranks, four to a flush, all jacks or higher. Draw replacements for the rest.',
+        'Gardez une suite ou mieux. Sinon gardez le premier choix disponible dans cet ordre — quatre vers une royale, tous les rangs identiques, quatre vers une couleur, tous les valets ou plus. Tirez des remplacements pour le reste.',
+        'Guarda una escalera o mejor. Si no, guarda la primera opción disponible en este orden — cuatro hacia una real, todos los rangos iguales, cuatro hacia un color, todas las jotas o más. Roba reemplazos para el resto.'),
+      pick('Play a pair or better, or a high card hand of queen-six-four or better. Fold otherwise.',
+        'Jouez une paire ou mieux, ou une main haute dame-six-quatre ou mieux. Passez sinon.',
+        'Juega un par o mejor, o una mano alta dama-seis-cuatro o mejor. Retírate si no.'),
+      pick('Raise with ace-king high or better. Fold otherwise. This comparison ignores the dealer upcard.',
+        'Relancez avec as-roi haut ou mieux. Passez sinon. Cette comparaison ignore la carte visible du croupier.',
+        'Sube con as-rey alto o mejor. Retírate si no. Esta comparación ignora la carta visible del crupier.')
     ];
     return benchmark+'\n\n'+pick('Reference strategy · ','Stratégie de référence · ','Estrategia de referencia · ')+strategy[i];
   }

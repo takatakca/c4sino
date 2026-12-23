@@ -1,6 +1,6 @@
 /* C4SINO i18n FR/EN/ES — sélecteur visible, détection navigateur, défaut FR (loi Matt).
    Dictionnaire des écrans principaux + blackjack + signup + termes.
-   Les longs textes de règles slots/roulette/instant restent en EN (résidu listé au registre). */
+   Règles longues slots/roulette/crash/instant + historique + statuts : FR/EN/ES (corrections checker 2026-12-22). */
 (function () {
   'use strict';
   var stored = null;

@@ -77,17 +77,34 @@ async function lobby(p) {
 }
 
 async function play(p,{type,variant:v}) {
-  const click = name => button(p,name).click();
+  const click = async name => { // scroll clear of the bottom nav, then force:
+    const b=button(p,name);     // animated tables never report 'stable'
+    await b.scrollIntoViewIfNeeded().catch(()=>{});
+    await b.click({force:true});
+  };
   switch(type) {
     case 'slots': return p.locator('.slot-spin').click();
     case 'crash':
       // Let auto-collect play out. A stop on the first frame is also a valid settlement.
       return p.locator('.rw-launch').click();
-    case 'blackjack':
+    case 'blackjack': {
       await click('Deal');
-      if(await button(p,'Stand').isVisible()) await click('Stand');
+      // Insurance / even-money prompts can precede the Stand decision.
+      for(let i=0;i<60;i++){
+        if(/\d/.test(await value(p,'net')))return;
+        let acted=false;
+        for(const name of ['No insurance','Stand']){
+          const b=button(p,name);
+          if(await b.isVisible().catch(()=>false)){await b.click();acted=true;break;}
+        }
+        if(!acted)await p.waitForTimeout(250);
+      }
       return;
-    case 'roulette': return p.locator('.rw-spin').click();
+    }
+    case 'roulette':
+      // Spin stays disabled until a chip is staged; place one on Red.
+      await p.locator('#table button.rw-key',{hasText:/^Red$/}).click();
+      return p.locator('.rw-spin').click();
     case 'tables':
       await click('Deal');
       if(v===2) {
@@ -117,11 +134,34 @@ async function play(p,{type,variant:v}) {
   }
 }
 
+// Fortune Sakura / Golden Stream / WAR keep their own cabinets: the arcade
+// shows a truthful interstitial (rules/RTP location, max win) and a Continue
+// button instead of mounting a round. Verify that, then go back.
+const EXTERNAL=new Set(['fortune-sakura','golden-stream-crash','war-battle-slot']);
+// The lobby re-renders on route changes; a poster can detach mid-scroll.
+async function launchGame(p,id){
+  for(let attempt=0;;attempt++){
+    const launch=p.locator('#cards .poster>a[href="#'+id+'"]').first();
+    try{ await launch.scrollIntoViewIfNeeded(); await launch.click(); return; }
+    catch(e){ if(attempt>=4||!/not attached|detached/i.test(e.message))throw e; await p.waitForTimeout(250); }
+  }
+}
+async function external(p,game) {
+  await launchGame(p,game.id);
+  await p.locator('#details[open]').waitFor();
+  assert.ok((await value(p,'heading')).includes(game.title),'Interstitial heading for '+game.id);
+  assert.ok((await value(p,'copy')).length>80,'Interstitial disclosure for '+game.id);
+  assert.ok(await p.locator('#copy .action.primary').isVisible(),'Continue button for '+game.id);
+  const backBtn=p.locator('#copy .action:not(.primary)');
+  await backBtn.scrollIntoViewIfNeeded();await backBtn.click();
+  await p.locator('#lobby').waitFor();
+  assert.equal(new URL(p.url()).hash,'');
+  return 0;
+}
+
 async function round(p,game,first,width) {
-  const launch=p.locator('#cards .poster>a[href="#'+game.id+'"]').first();
-  await launch.scrollIntoViewIfNeeded();
   const start=await p.evaluate(()=>performance.now());
-  await launch.click();
+  await launchGame(p,game.id);
   if(first) {
     await p.locator('#adult').waitFor();
     assert.match(await value(p,'copy'),/never pay/i);
@@ -150,6 +190,9 @@ async function round(p,game,first,width) {
     await p.locator('#up').click();
     assert.equal(await value(p,'amount'),initialStake);
   }
+  // A long losing run can leave less than a table reserve; refill first
+  // (free, unlimited) so the round can actually start.
+  if(cents(await value(p,'credits'))<50000)await p.locator('#refill').click();
   const before=cents(await value(p,'credits')), initial=await value(p,'status');
   await play(p,game);
   await p.waitForFunction(()=>/\d/.test(document.querySelector('#net').textContent),null,{timeout:25000});
@@ -186,16 +229,19 @@ async function protections(p,rounds) {
   await launch.click();
   await p.locator('#recent').click();
   const rows=p.locator('.historyItem');
-  assert.equal(await rows.count(),rounds+1,'One entry per round and one free refill');
+  // One entry per settled round (labelled #id) plus free refills.
+  const rowTexts=await rows.allTextContents();
+  assert.equal(rowTexts.filter(t=>/#\d+/.test(t)).length,rounds,'One entry per round');
+  assert.ok(rowTexts.length>rounds,'At least one free refill entry');
   assert.match(await rows.first().textContent(),/free refill/i);
   await p.locator('#dismiss').click();
-  await p.locator('#safe').click();
+  await p.locator('#pause').click(); // #safe is hidden ≤780px; in-game pause opens the same protection dialog
   assert.match(await value(p,'copy'),/never pay/i);
-  await p.getByRole('button',{name:/take a 15-minute break/i}).click();
+  await p.getByRole('button',{name:/take a break · 15 min/i}).click();
   await p.locator('#lobby').waitFor();
   await launch.click();
   await button(p,'Deal').click();
-  assert.match(await value(p,'notice'),/on a break/i);
+  assert.match(await value(p,'notice'),/on a break|en pause|en pausa/i);
   assert.equal(await value(p,'net'),'—');
   assert.equal(cents(await value(p,'credits')),before+100000,'Break allowed a debit');
 }
@@ -219,16 +265,17 @@ async function viewport(browser,width,height) {
     if(shots) await p.screenshot({path:join(shots,'lobby-'+width+'.jpg'),quality:87});
     // All distinct control layouts on narrow and wide screens, every game on mobile.
     const list=width===390 ? games : games.filter(g=>g.variant===0 || ['tables','instant','lottery'].includes(g.type));
-    const times=[];
+    const times=[];let settled=0;
     for(const game of list) {
       title=game.id;
-      const time=await round(p,game,times.length===0,width);
-      times.push(time);
+      if(EXTERNAL.has(game.id)) { await external(p,game); assert.deepEqual(errors,[]); continue; }
+      const time=await round(p,game,settled===0,width);
+      settled++;times.push(time);
       assert.deepEqual(errors,[]);
       if(width===390) console.log(game.id+' · '+time+' ms · settled');
     }
     title='protections';
-    await protections(p,list.length);
+    await protections(p,settled);
     assert.deepEqual(errors,[]);
     times.sort((a,b)=>a-b);
     const percentile=n=>times[Math.ceil(times.length*n)-1];

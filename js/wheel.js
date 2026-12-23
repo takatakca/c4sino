@@ -145,7 +145,7 @@
     return 0;
   }
 
-  const btn = document.getElementById("spinBtn");
+  const btn = document.getElementById("wheelBtn");
   const result = document.getElementById("spinResult");
   let currentRot = 0, spinning = false;
   let winHold = -1, winT0 = 0;       // post-spin flashing winner

@@ -124,6 +124,8 @@
     });
     const wheel = el('a', 'hero-wheel', pick('Bonus wheel', 'Roue bonus', 'Rueda bonus'));
     wheel.href = '#wheel-of-fortune-c4';
+    const disc = el('span', 'hero-wheel-disc'); disc.setAttribute('aria-hidden', 'true');
+    wheel.prepend(disc);
     host.append(wheel);
   }
 
@@ -405,7 +407,14 @@
       q = q.toLowerCase();
       const game = window.Arcade.games.find(g => q && (g.title.toLowerCase().includes(q) || g.id.includes(q.replace(/\s+/g, '-'))));
       answer.replaceChildren();
-      if (game) {
+      if (/split|sépar|separ|divid/.test(q) && /blackjack|21|carte|card|carta/.test(q)) {
+        const go = el('a', 'action primary', pick('Play Classic Blackjack', 'Jouer à Classic Blackjack', 'Jugar a Classic Blackjack'));
+        go.href = '#classic-blackjack';
+        answer.append(el('p', '', pick(
+          'Blackjack split: you may split equal pairs AND any two 10-value cards (10/J/Q/K) — K-Q can split — once, for a second stake. No doubling after a split; split aces get one card each; a split 21 pays as a regular win. The reference strategy splits aces and eights, never ten-value cards or fives. Speed Blackjack has no split.',
+          'Split au blackjack : vous pouvez séparer les paires égales ET deux cartes de valeur 10 (10/J/Q/K) — K-Q peut séparer — une fois, pour une deuxième mise. Aucun double après un split; as séparés : une carte chacun; un 21 après split paie comme un gain régulier. La stratégie de référence sépare as et 8, jamais les valeurs 10 ni les 5. Speed Blackjack n’a pas de split.',
+          'Split en blackjack: puedes dividir pares iguales Y dos cartas de valor 10 (10/J/Q/K) — K-Q puede dividirse — una vez, por una segunda apuesta. Sin doblar tras dividir; ases divididos: una carta cada uno; un 21 tras dividir paga como ganancia regular. La estrategia de referencia divide ases y ochos, nunca valores 10 ni cincos. Speed Blackjack no tiene split.')), go);
+      } else if (game) {
         const go = el('a', 'action primary', pick('Play ', 'Jouer à ', 'Jugar a ') + game.title);
         go.href = '#' + game.id;
         answer.append(el('p', '', game.title + ' · ' + window.Arcade.types[game.type] + ' · RTP ' + a.rate(game)), go);

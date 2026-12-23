@@ -6,11 +6,14 @@ Usage (from the repository root):
 
 Writes dist/c4sino-mochahost.zip and dist/c4sino-mochahost.zip.sha256.
 
-The package is deliberately minimal: only the information-only pages
-(French at the root, English under /en/, Spanish under /es/), the stylesheet, the icons /
-logo they reference, and the site metadata. It does NOT ship the legacy
-funnel (js/, wheel, sign-up scripts, game art, slot video, winners photos,
-supabase/). Uploading to Mochahost stays an owner action.
+The package is deliberately minimal: the free-play information pages
+(French at the root, English under /en/, Spanish under /es/), their
+first-party FR/EN/ES + facade scripts, stylesheets, icons/logo and site
+metadata. It does NOT ship the arcade, game art, slot video, winners
+photos or supabase/. Safety gates stay: no external scripts, no form
+outside the paused signup page, no unverified promotional tokens on the
+homepages, responsible-gambling link required. Uploading to Mochahost
+stays an owner action.
 """
 import hashlib
 import os
@@ -24,15 +27,18 @@ FILES = [
     ".nojekyll", "CNAME", "robots.txt", "sitemap.xml",
     "index.html", "signup.html", "welcome.html", "leads.html",
     "responsible-gambling.html", "affiliate-disclosure.html",
-    "privacy.html", "terms.html",
+    "privacy.html", "terms.html", "fair-play.html",
     "en/index.html", "en/responsible-gambling.html",
     "en/affiliate-disclosure.html", "en/privacy.html", "en/terms.html",
     "es/index.html", "es/privacy.html",
-    "css/safety.css",
+    "css/safety.css", "css/styles.css",
+    "js/i18n.js", "js/main.js", "js/wheel.js", "js/celebrate.js",
+    "js/config.js", "js/signup.js",
     "assets/apple-touch-icon.png", "assets/favicon-32.png",
     "assets/favicon-64.png", "assets/favicon.ico", "assets/logo-mark.png",
 ]
-FORBIDDEN_PREFIXES = ("js/", "assets/games", "assets/winners", "assets/video", "supabase")
+FORBIDDEN_PREFIXES = ("assets/games", "assets/winners", "assets/video", "supabase", "arcade/")
+ALLOWED_SCRIPTS = {"js/i18n.js", "js/main.js", "js/wheel.js", "js/celebrate.js", "js/config.js", "js/signup.js"}
 
 
 def fail(msg):
@@ -68,9 +74,16 @@ def verify():
             if n.startswith(FORBIDDEN_PREFIXES) or "winners-room" in n:
                 fail(f"forbidden entry {n}")
             if n.endswith(".html"):
-                data = z.read(n).lower()
-                if b"<form" in data or b"<script" in data:
-                    fail(f"{n} contains a form or script")
+                data = z.read(n).decode("utf-8", "replace")
+                low = data.lower()
+                if "<form" in low and n != "signup.html":
+                    fail(f"{n} contains a form outside the paused signup page")
+                for src in __import__("re").findall(r'<script[^>]+src="([^"]+)"', data):
+                    clean = src.split("?")[0]
+                    if clean not in ALLOWED_SCRIPTS:
+                        fail(f"{n} loads a non-allowlisted script: {src}")
+                if "<script>" in low or "<script " in low and "src=" not in low:
+                    fail(f"{n} contains an inline script")
         for home in ("index.html", "en/index.html"):
             text = z.read(home).decode("utf-8").lower()
             for bad in ("spinbtn", "free spins", "jackpot", "million"):

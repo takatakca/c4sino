@@ -35,8 +35,12 @@ body.in-game #catRail{display:none}
 .jp-grand small{color:#ff9db4}.jp-major small{color:#ffd378}.jp-minor small{color:#b7a6ff}.jp-mini small{color:#7fe8cf}
 .hero-jp-cell strong{font:700 clamp(15px,1.8vw,22px)/1 Georgia,serif;color:#ffdf9e;font-variant-numeric:tabular-nums;text-shadow:0 0 14px #ffac3988}
 .hero-wheel{margin-left:auto;padding:9px 16px;border-radius:12px;font-weight:850;font-size:14px;color:#2a1503;background:linear-gradient(175deg,#fff0bc,#ffb84d);box-shadow:0 6px 22px #f4a12055}
+@keyframes hero-wheel-spin{to{transform:rotate(360deg)}}
+.hero-wheel{display:inline-flex;align-items:center;gap:8px}
+.hero-wheel-disc{width:22px;height:22px;border-radius:50%;flex:none;border:2px solid #fff3d6;background:repeating-conic-gradient(#ff4d8d 0 45deg,#ffd166 45deg 90deg,#62efc3 90deg 135deg,#7ddffc 135deg 180deg,#ff4d8d 180deg 225deg,#ffd166 225deg 270deg,#62efc3 270deg 315deg,#7ddffc 315deg 360deg);animation:hero-wheel-spin 7s linear infinite}
+@media(prefers-reduced-motion:reduce){.hero-wheel-disc{animation:none}}
 .hero-wheel:hover{filter:brightness(1.08)}
-.feature{padding-bottom:74px}
+.feature{padding-bottom:74px;position:relative;z-index:2}
 /* Streamer bar */
 .streamer-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px;padding:11px 14px;border-radius:16px;background:linear-gradient(100deg,#131022,#1d1030 55%,#0d1622);border:1px solid #7c5cff55}
 .streamer-bar.on{border-color:var(--pink);box-shadow:0 0 0 1px #ff4d8d66,0 8px 30px #ff4d8d26}
@@ -117,6 +121,9 @@ body.streamer-hide-cards:not(.cards-revealed) #table .ct-card{outline:2px dashed
 .bottom-item.active{color:var(--mint)}
 .bottom-icon{display:grid;place-items:center;width:38px;height:30px;border-radius:11px}
 .bottom-item.active .bottom-icon{background:#62efc322;box-shadow:inset 0 0 0 1px #62efc355}
+body.in-game #floaters{display:none} /* floaters must never cover game controls */
+body.in-game #bottomNav{display:none!important} /* bottom nav covered Deal at 390px; Back returns to lobby */
+@media(max-width:780px){body.in-game{padding-bottom:0}}
 /* Ask C4 + clip */
 .ask-input{width:100%;height:48px;padding:0 15px;border-radius:13px;background:#0b141e;border:1px solid #ffffff2e;color:#fff;font-size:15px}
 .ask-answer{margin-top:14px;display:grid;gap:12px;justify-items:start}
@@ -139,7 +146,7 @@ body.streamer-hide-cards:not(.cards-revealed) #table .ct-card{outline:2px dashed
   #filters{top:146px}
   .lobby-section{padding:20px 16px}
   .big-footer{grid-template-columns:1fr 1fr;padding:20px}
-  .feature{padding-bottom:96px}
+  .feature{padding-bottom:128px}
   #heroJackpot{left:12px;right:12px;bottom:10px;gap:6px;padding:8px}
   .hero-jp-label{display:none}
   .hero-wheel{margin-left:0}
@@ -165,7 +172,9 @@ body.streamer-hide-cards:not(.cards-revealed) #table .ct-card{outline:2px dashed
   .wallet-label small{display:none}
 }
 @media(max-width:420px){#sound{display:none}.brand{font-size:19px}}
-@media(max-width:1320px){.bar{gap:14px}nav{gap:18px}.guest-on,.signup-paused{padding:0 11px;font-size:13px}.safe span{display:none}}
+/* Header compact dès 1680px : à 1440, FR débordait de 58px et ES de 96px (ES coupé). */
+@media(max-width:1680px){.bar{gap:14px}nav{gap:18px}.guest-on,.signup-paused{padding:0 11px;font-size:13px}}
+@media(max-width:1320px){.safe span{display:none}}
 
 /* --- Feedback Matt 20:39: missions vérifiées, roue cinéma, règles visuelles --- */
 .mission-row{align-items:center;gap:14px;padding:13px 0}

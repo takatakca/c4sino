@@ -29,6 +29,12 @@
   function run(){
   const fmt=n=>n.toLocaleString(window.C4LANG==='fr'?'fr-CA':window.C4LANG==='es'?'es':'en-CA',{maximumFractionDigits:2});
   const pick=(en,fr,es)=>window.C4LANG==='fr'?fr:window.C4LANG==='es'?es:en;
+  // Statuts + historique FR/EN/ES : les moteurs écrivent leurs résumés en EN
+  // dans le ledger; l'affichage (statut, historique) les traduit ici, y
+  // compris les entrées déjà stockées. L'EN reste inchangé.
+  const SUMMARY_FR=[[/paying paths?/g,'lignes payantes'],[/No line match/g,'Aucune ligne gagnante'],[/\bGuard\b/g,'Garde'],[/\bFlank\b/g,'Flanc'],[/\bSiege\b/g,'Siège'],[/\bbreach\b/g,'brèche'],[/\brepelled\b/g,'repoussé'],[/\bWheel\b/g,'Roue'],[/\bRespin\b/g,'Respin'],[/free spins at/g,'parties gratuites à'],[/\bProgressive\b/g,'Progressif'],[/\bFeature\b/g,'Bonus'],[/Last spin/g,'Dernier spin'],[/Last play/g,'Dernière manche'],[/credits returned/g,'crédits retournés'],[/credits banked/g,'crédits encaissés'],[/\breturned\b/g,'retournés'],[/\bstaked\b/g,'misés'],[/\bSector\b/g,'Secteur'],[/Mine uncovered/g,'Mine découverte'],[/gems collected/g,'gemmes encaissées'],[/gem collected/g,'gemme encaissée'],[/after (\d+) safe picks/g,'après $1 choix sûrs'],[/Three matching jewels/g,'Trois joyaux identiques'],[/No matching trio/g,'Aucun trio'],[/Even money/g,'Argent égal'],[/Insurance pays/g,'Assurance paie'],[/Insurance lost/g,'Assurance perdue'],[/Pair pays/g,'Paire paie'],[/No pair/g,'Aucune paire'],[/Dealer blackjack/g,'Blackjack croupier'],[/Dealer bust/g,'Croupier dépasse'],[/Dealer wins/g,'Croupier gagne'],[/Five-card Charlie/g,'Charlie cinq cartes'],[/\bSurrender\b/g,'Abandon'],[/\bBust\b/g,'Dépassé'],[/\bPush\b/g,'Égalité'],[/\bWin\b/g,'Gain'],[/Interrupted · half banked at/g,'Interrompu · moitié encaissée à'],[/half banked at/g,'moitié encaissée à'],[/\bCollected\b/g,'Encaissé'],[/\bStopped\b/g,'Arrêté'],[/At target/g,'Cible atteinte'],[/No return/g,'Aucun retour'],[/Free refill/g,'Recharge gratuite'],[/Streamer cashback/g,'Cashback streamer'],[/\(5% wagered\)/g,'(5 % des mises)'],[/\bCost\b/g,'Coût'],[/\bReturned\b/g,'Retourné'],[/\bcredits\b/g,'crédits'],[/\bmines\b/g,'mines'],[/\bBalance\b/g,'Équilibre'],[/\bPeak\b/g,'Pic'],[/Boost hit/g,'Boost touché'],[/\bBoost\b/g,'Boost'],[/\bred\b/g,'rouge'],[/\bblack\b/g,'noir'],[/\bgreen\b/g,'vert']];
+  const SUMMARY_ES=[[/paying paths?/g,'líneas pagadoras'],[/No line match/g,'Sin línea ganadora'],[/\bGuard\b/g,'Guardia'],[/\bFlank\b/g,'Flanco'],[/\bSiege\b/g,'Asedio'],[/\bbreach\b/g,'brecha'],[/\brepelled\b/g,'rechazado'],[/\bWheel\b/g,'Rueda'],[/free spins at/g,'giros gratis a'],[/\bProgressive\b/g,'Progresivo'],[/\bFeature\b/g,'Bonus'],[/Last spin/g,'Último giro'],[/Last play/g,'Última ronda'],[/credits returned/g,'créditos devueltos'],[/credits banked/g,'créditos cobrados'],[/\breturned\b/g,'devueltos'],[/\bstaked\b/g,'apostados'],[/\bSector\b/g,'Sector'],[/Mine uncovered/g,'Mina descubierta'],[/gems collected/g,'gemas cobradas'],[/gem collected/g,'gema cobrada'],[/after (\d+) safe picks/g,'tras $1 elecciones seguras'],[/Three matching jewels/g,'Tres joyas iguales'],[/No matching trio/g,'Sin trío'],[/Even money/g,'Dinero parejo'],[/Insurance pays/g,'Seguro paga'],[/Insurance lost/g,'Seguro perdido'],[/Pair pays/g,'Par paga'],[/No pair/g,'Sin par'],[/Dealer blackjack/g,'Blackjack crupier'],[/Dealer bust/g,'Crupier se pasa'],[/Dealer wins/g,'Crupier gana'],[/Five-card Charlie/g,'Charlie cinco cartas'],[/\bSurrender\b/g,'Rendirse'],[/\bBust\b/g,'Pasado'],[/\bPush\b/g,'Empate'],[/\bWin\b/g,'Ganancia'],[/Interrupted · half banked at/g,'Interrumpido · mitad cobrada a'],[/half banked at/g,'mitad cobrada a'],[/\bCollected\b/g,'Cobrado'],[/\bStopped\b/g,'Detenido'],[/At target/g,'Objetivo alcanzado'],[/No return/g,'Sin retorno'],[/Free refill/g,'Recarga gratis'],[/Streamer cashback/g,'Cashback streamer'],[/\(5% wagered\)/g,'(5 % de lo apostado)'],[/\bCost\b/g,'Costo'],[/\bReturned\b/g,'Devuelto'],[/\bcredits\b/g,'créditos'],[/\bBalance\b/g,'Equilibrio'],[/\bPeak\b/g,'Pico'],[/Boost hit/g,'Boost acertado'],[/\bred\b/g,'rojo'],[/\bblack\b/g,'negro'],[/\bgreen\b/g,'verde']];
+  const trSummary=msg=>{if(!msg||window.C4LANG==='en')return msg;let out=String(msg);for(const [re,to] of (window.C4LANG==='fr'?SUMMARY_FR:SUMMARY_ES))out=out.replace(re,to);return out;};
   const signed=n=>(n>0?'+':'')+fmt(n);
   const gameTypes={slots:['slots','slotRules'],crash:['wheel','wheelRules'],roulette:['wheel','wheelRules'],blackjack:['cards','cardRules'],tables:['cards','cardRules'],instant:['instant','instantRules'],lottery:['instant','instantRules']};
   const icons={
@@ -187,14 +193,18 @@
     helpLink.target='_blank';helpLink.rel='noopener';
     help.append(helpLink);
     const pause=pauses[0];
-    present('Safe play',sub('Adults only · 18+'),para('Everything here is a simulation. Credits are free, cannot be transferred and never become money. Your balance and last 100 entries are stored on this device when browser storage is available. Finish a round before closing the page. Finished draws are saved. Leaving an unresolved game forfeits the committed stake. Unused reserves are released.'),
-      sub('Recognize a scam'),para('Never pay to refill or release a prize. We do not ask for a card, bank details, a password or a verification code in a game. Ignore anyone offering guaranteed wins, and leave any copy of the game that asks you to pay.'),
-      sub('This browser'),para('Completed rounds · '+wallet.rounds+'. Time here · '+Math.floor((Date.now()-start)/60000)+' minutes. Net change from play · '+signed(wallet.net)+' credits.'),
-      para(timer()?'New rounds are paused for '+timer()+' minutes.':'A break blocks new rounds on this browser. Finish any round already in progress. Stop whenever play feels uncomfortable.'),
+    present(pick('Safe play','Jeu responsable','Juego responsable'),sub(pick('Adults only · 18+','Adultes seulement · 18+','Solo adultos · 18+')),para(pick('Everything here is a simulation. Credits are free, cannot be transferred and never become money. Your balance and last 100 entries are stored on this device when browser storage is available. Finish a round before closing the page. Finished draws are saved. Leaving an unresolved game forfeits the committed stake. Unused reserves are released.',
+        'Tout ici est une simulation. Les crédits sont gratuits, non transférables et ne deviennent jamais de l’argent. Votre solde et vos 100 dernières entrées sont stockés sur cet appareil quand le stockage du navigateur est disponible. Terminez une manche avant de fermer la page. Les tirages terminés sont enregistrés. Quitter un jeu non résolu perd la mise engagée. Les réserves inutilisées sont libérées.',
+        'Todo aquí es una simulación. Los créditos son gratis, no transferibles y nunca se convierten en dinero. Tu saldo y tus últimas 100 entradas se guardan en este dispositivo cuando hay almacenamiento del navegador. Termina una ronda antes de cerrar la página. Los sorteos terminados se guardan. Salir de un juego sin resolver pierde la apuesta comprometida. Las reservas no usadas se liberan.')),
+      sub(pick('Recognize a scam','Reconnaître une arnaque','Reconocer una estafa')),para(pick('Never pay to refill or release a prize. We do not ask for a card, bank details, a password or a verification code in a game. Ignore anyone offering guaranteed wins, and leave any copy of the game that asks you to pay.',
+        'Ne payez jamais pour recharger ou débloquer un prix. On ne demande ni carte, ni coordonnées bancaires, ni mot de passe, ni code de vérification dans un jeu. Ignorez les gains garantis et quittez toute copie du jeu qui demande de payer.',
+        'Nunca pagues por recargar o liberar un premio. No pedimos tarjeta, datos bancarios, contraseña ni código de verificación en un juego. Ignora las ganancias garantizadas y sal de cualquier copia del juego que pida pagar.')),
+      sub(pick('This browser','Ce navigateur','Este navegador')),para(pick('Completed rounds · ','Manches terminées · ','Rondas terminadas · ')+wallet.rounds+pick('. Time here · ','. Temps ici · ','. Tiempo aquí · ')+Math.floor((Date.now()-start)/60000)+pick(' minutes. Net change from play · ',' minutes. Changement net du jeu · ',' minutos. Cambio neto del juego · ')+signed(wallet.net)+pick(' credits.',' crédits.',' créditos.')),
+      para(timer()?pick('New rounds are paused for ','Nouvelles manches en pause pour ','Nuevas rondas en pausa por ')+timer()+pick(' minutes.',' minutes.',' minutos.'):pick('A break blocks new rounds on this browser. Finish any round already in progress. Stop whenever play feels uncomfortable.','Une pause bloque les nouvelles manches sur ce navigateur. Terminez la manche en cours. Arrêtez dès que le jeu devient inconfortable.','Una pausa bloquea las nuevas rondas en este navegador. Termina la ronda en curso. Detente cuando el juego se sienta incómodo.')),
       para(pick('Refills of 1,000 credits are free and unlimited. Credits never expire and have no cash value. No active bonus: wagering none, expiry none, cap none.',
         'Les recharges de 1 000 crédits sont gratuites et illimitées. Les crédits n’expirent jamais et n’ont aucune valeur monétaire. Aucun bonus actif : exigence de mise aucune, expiration aucune, plafond aucun.',
         'Las recargas de 1.000 créditos son gratis e ilimitadas. Los créditos nunca caducan y no tienen valor monetario. Sin bono activo: requisito de apuesta ninguno, caducidad ninguna, tope ninguno.')),
-      para('18+ Québec · No active bonus · Virtual credits only. Terms: ../terms.html · Fair Play: ../fair-play.html'),
+      para(pick('18+ Québec · No active bonus · Virtual credits only. Terms: ../terms.html · Fair Play: ../fair-play.html','18+ Québec · Aucun bonus actif · Crédits virtuels seulement. Conditions : ../terms.html · Jeu équitable : ../fair-play.html','18+ Quebec · Sin bono activo · Solo créditos virtuales. Términos: ../terms.html · Juego limpio: ../fair-play.html')),
       help,sub(pick('Pause','Pause','Pausa')),...pauses,
       sub(pick('Session loss limit','Limite de perte de session','Límite de pérdida de sesión')),
       para(limit?pick('Current limit: ','Limite actuelle : ','Límite actual: ')+fmt(limit.amount)+' · net '+signed(wallet.net-limit.baseline)
@@ -205,11 +215,11 @@
   function log(){
     const rows=wallet.history.map(x=>{
       const row=el('div','historyItem'),details=el('div');
-      details.append(el('b','',(x.id?'#'+x.id+'  ':'')+x.label),el('small','',new Date(x.time).toLocaleString('en-CA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · '+(x.id?'Staked '+fmt(x.cost)+' · Returned '+fmt(x.paid)+' · ':'')+'Balance '+fmt(x.balance)));
-      if(x.message)details.append(el('small','',x.message));
+      details.append(el('b','',(x.id?'#'+x.id+'  ':'')+trSummary(x.label)),el('small','',new Date(x.time).toLocaleString(pick('en-CA','fr-CA','es'),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · '+(x.id?pick('Staked ','Misé ','Apostado ')+fmt(x.cost)+' · '+pick('Returned ','Retourné ','Devuelto ')+fmt(x.paid)+' · ':'')+pick('Balance ','Solde ','Saldo ')+fmt(x.balance)));
+      if(x.message)details.append(el('small','',trSummary(x.message)));
       row.append(details,el('strong',x.delta>0?'positive':'',signed(x.delta)));return row;
     });
-    present('Round history',para(rows.length?'Last '+rows.length+' entries on this device. Net from play · '+signed(wallet.net)+' credits.':'Your completed rounds and free refills will appear here.'),...rows);
+    present(pick('Round history','Historique des manches','Historial de rondas'),para(rows.length?pick('Entries on this device: ','Entrées sur cet appareil : ','Entradas en este dispositivo: ')+rows.length+pick('. Net from play · ','. Net du jeu · ','. Neto del juego · ')+signed(wallet.net)+pick(' credits.',' crédits.',' créditos.'):pick('Your completed rounds and free refills will appear here.','Vos manches terminées et recharges gratuites apparaîtront ici.','Tus rondas terminadas y recargas gratis aparecerán aquí.')),...rows);
   }
   $('history').onclick=$('recent').onclick=log;
   function rate(g){
@@ -218,7 +228,7 @@
   }
   function gameStats(g){
     const result=wallet.stats(g);
-    return result ? result.n+' rounds · '+fmt(result.cost)+' staked · '+fmt(result.paid)+' returned · '+fmt(result.returnPct)+'% observed' : 'No settled rounds yet';
+    return result ? result.n+pick(' rounds · ',' manches · ',' rondas · ')+fmt(result.cost)+pick(' staked · ',' misés · ',' apostados · ')+fmt(result.paid)+pick(' returned · ',' retournés · ',' devueltos · ')+fmt(result.returnPct)+pick('% observed',' % observé',' % observado') : pick('No settled rounds yet','Aucune manche réglée encore','Aún sin rondas liquidadas');
   }
   function maxWin(g){
     const v=g.variant;
@@ -269,8 +279,10 @@
     banner.append(art,el('strong','',g.title),chips);
     const content=[banner,sub(pick('How to win','Comment gagner','Cómo ganar')),para(howToWin(g)),para(A[gameTypes[g.type][1]](g))];
     if(g.type==='slots')content.push(A.paytable(g));
-    content.push(sub('RTP · '+rate(g)),para('Return to player is an average over many plays. Different strategies, stakes and choices can affect the return. Your next result is never adjusted to match this percentage.'),
-      sub('Your play on this device'),para(gameStats(g)));
+    content.push(sub('RTP · '+rate(g)),para(pick('Return to player is an average over many plays. Different strategies, stakes and choices can affect the return. Your next result is never adjusted to match this percentage.',
+        'Le retour au joueur est une moyenne sur beaucoup de manches. Stratégies, mises et choix peuvent changer le retour. Votre prochain résultat n’est jamais ajusté pour coller à ce pourcentage.',
+        'El retorno al jugador es un promedio de muchas rondas. Estrategias, apuestas y elecciones pueden cambiar el retorno. Tu próximo resultado nunca se ajusta a este porcentaje.')),
+      sub(pick('Your play on this device','Votre jeu sur cet appareil','Tu juego en este dispositivo')),para(gameStats(g)));
     content.push(sub(pick('Max win','Gain max','Premio máx.')+' · '+maxWin(g)),
       para(pick('RTP of the selected mode: the header shows the game range; the exact RTP for the mode, bet or target you selected is shown inside the game (badge, ticket readout or rules table) before you stake. Where RTP varies by mode, the rules warn about it. Side bets have their own RTP in the rules and are not in the header.',
         'RTP du mode choisi : l’en-tête montre la fourchette du jeu; le RTP exact du mode, pari ou cible choisi est affiché dans le jeu (badge, ticket ou tableau des règles) avant la mise. Quand le RTP varie selon le mode, les règles avertissent. Les paris annexes ont leur propre RTP dans les règles, hors en-tête.',
@@ -280,7 +292,9 @@
       para(pick('18+ Québec. Free virtual credits only; refills are unlimited and free. Pause 15 min / 1 h / 24 h and an optional session loss limit are in Safe play. Help: Jeu, aide et référence 1 800 461-0140 · bienjouer.lotoquebec.com',
         '18 ans et plus au Québec. Crédits virtuels gratuits seulement; recharges illimitées et gratuites. Pause 15 min / 1 h / 24 h et limite de perte de session facultative dans Jeu responsable. Aide : Jeu, aide et référence 1 800 461-0140 · bienjouer.lotoquebec.com',
         '18 años o más en Quebec. Solo créditos virtuales gratis; recargas ilimitadas y gratis. Pausa 15 min / 1 h / 24 h y límite opcional de pérdida de sesión en Juego responsable. Ayuda: Jeu, aide et référence 1 800 461-0140 · bienjouer.lotoquebec.com')));
-    present(g.title+' · '+pick('Rules','Règles','Reglas'),...content,sub('Free credits'),para('All returns include the original stake when applicable. The net result subtracts your cost. Each outcome is drawn on your device. No money or real prizes are involved.'));
+    present(g.title+' · '+pick('Rules','Règles','Reglas'),...content,sub(pick('Free credits','Crédits gratuits','Créditos gratis')),para(pick('All returns include the original stake when applicable. The net result subtracts your cost. Each outcome is drawn on your device. No money or real prizes are involved.',
+      'Tous les retours incluent la mise originale quand applicable. Le résultat net soustrait votre coût. Chaque résultat est tiré sur votre appareil. Aucun argent ni prix réel.',
+      'Todos los retornos incluyen la apuesta original cuando aplica. El resultado neto resta tu costo. Cada resultado se sortea en tu dispositivo. Sin dinero ni premios reales.')));
   }
   $('drawRules').onclick=()=>rules(A.byId('aurora-6-49'));
   $('rules').onclick=()=>rules(game);
@@ -344,10 +358,10 @@
     $('table').dispatchEvent(new Event('stakechange'));
   }
   $('up').onclick=()=>adjust(1);$('down').onclick=()=>adjust(-1);
-  $('refill').onclick=()=>{if(wallet.refill()){sound('deal');updateHUD();toast('1,000 free credits added · '+fmt(wallet.balance)+' available');}else if(wallet.fault)toast(wallet.fault);};
+  $('refill').onclick=()=>{if(wallet.refill()){sound('deal');updateHUD();toast(pick('1,000 free credits added · ','1 000 crédits gratuits ajoutés · ','1.000 créditos gratis añadidos · ')+fmt(wallet.balance)+pick(' available',' disponibles',' disponibles'));}else if(wallet.fault)toast(wallet.fault);};
   function begin(factor=1){
     if(!adult||wallet.active||!game||wheelOn||clubDialog.open)return false;
-    if(timer()){toast('On a break · '+timer()+' minutes left');return false;}
+    if(timer()){toast(pick('On a break · ','En pause · ','En pausa · ')+timer()+pick(' minutes left',' minutes restantes',' minutos restantes'));return false;}
     const limit=lossLimit();
     if(limit&&wallet.net-limit.baseline<=-limit.amount){
       toast(pick('Session loss limit reached. Change it in Safe play or take a break.',
@@ -356,9 +370,9 @@
       return false;
     }
     const round=wallet.begin(game,stake(),factor);
-    if(!round){toast(wallet.fault||'Use + for 1,000 free credits or lower your stake.');return false;}
+    if(!round){toast(wallet.fault||pick('Use + for 1,000 free credits or lower your stake.','Utilisez + pour 1 000 crédits gratuits ou baissez votre mise.','Usa + para 1.000 créditos gratis o baja tu apuesta.'));return false;}
     activeRound=round;player.querySelector('.game-salute')?.remove();
-    $('status').textContent='Round in progress · '+fmt(round.cost)+' credits in play';
+    $('status').textContent=pick('Round in progress · ','Manche en cours · ','Ronda en curso · ')+fmt(round.cost)+pick(' credits in play',' crédits en jeu',' créditos en juego');
     $('net').textContent='—';$('net').className='';updateHUD();return true;
   }
   function finish(gross,message,actual,pot){
@@ -376,7 +390,7 @@
     }
     syncTiers();
     const entry=wallet.history[0];celebration(entry);
-    $('status').textContent=entry.message;
+    $('status').textContent=trSummary(entry.message);
     $('net').textContent=signed(entry.delta);$('net').className=entry.delta>0?'positive':'';
     updateHUD();
     if(motion){
@@ -699,7 +713,7 @@
   $('search').oninput=render;
   $('empty').querySelector('button').onclick=()=>select('all');
   function goHome(){
-    if(wallet.active){toast('Finish the round before switching games.');return false;}
+    if(wallet.active){toast(pick('Finish the round before switching games.','Terminez la manche avant de changer de jeu.','Termina la ronda antes de cambiar de juego.'));return false;}
     if(location.hash)location.hash='';
     return true;
   }
@@ -710,18 +724,18 @@
   document.querySelector('.brand').onclick=e=>{e.preventDefault();$('home').click();};
   $('love').onclick=()=>like($('love'),game);
   function guard(){
-    const confirm=button('I am 18 or older',()=>{
+    const confirm=button(pick('I am 18 or older','J’ai 18 ans ou plus','Tengo 18 años o más'),()=>{
       adult=true;write('adult','yes','sessionStorage');dialog.close();
     },true);confirm.id='adult';
-    present('Free play · 18+',para('These simulated games are for adults only. Virtual credits cannot be bought, sold or exchanged for prizes.'),para('Never pay anyone to collect a win or refill your credits.'),confirm,button('18+ · Play with sound',()=>{
+    present(pick('Free play · 18+','Jeu gratuit · 18+','Juego gratis · 18+'),para(pick('These simulated games are for adults only. Virtual credits cannot be bought, sold or exchanged for prizes.','Ces jeux simulés sont pour adultes seulement. Les crédits virtuels ne s’achètent, ne se vendent et ne s’échangent pas contre des prix.','Estos juegos simulados son solo para adultos. Los créditos virtuales no se compran, venden ni cambian por premios.')),para(pick('Never pay anyone to collect a win or refill your credits.','Ne payez jamais personne pour encaisser un gain ou recharger vos crédits.','Nunca pagues a nadie por cobrar una ganancia o recargar tus créditos.')),confirm,button(pick('18+ · Play with sound','18+ · Jouer avec le son','18+ · Jugar con sonido'),()=>{
       if(!soundOn)$('sound').click();confirm.click();
-    }),button('Return to games',()=>dialog.close()));
+    }),button(pick('Return to games','Retour aux jeux','Volver a los juegos'),()=>dialog.close()));
     dialog.addEventListener('close',()=>{if(!adult)goHome();},{once:true});
   }
   function route(){
     const next=A.byId(location.hash.slice(1));
     if(wallet.active){
-      history.replaceState(null,'','#'+game.id);toast('Finish the round before switching games.');return;
+      history.replaceState(null,'','#'+game.id);toast(pick('Finish the round before switching games.','Terminez la manche avant de changer de jeu.','Termina la ronda antes de cambiar de juego.'));return;
     }
     const destination={
       'fortune-sakura':'./sakura/',
@@ -769,7 +783,7 @@
     if(game.id==='fortune-sakura')bg.className='sakura-view';else if(game.id==='war-battle-slot')bg.className='war-theatre';
     else A.art(bg,game);
     $('scene').append(bg);
-    $('status').textContent='Virtual credits only · No cash value';$('net').textContent='—';$('net').className='';
+    $('status').textContent=pick('Virtual credits only · No cash value','Crédits virtuels seulement · Aucune valeur monétaire','Solo créditos virtuales · Sin valor monetario');$('net').textContent='—';$('net').className='';
     const mount=epoch;
     dispose=A[gameTypes[game.type][0]]({root:$('table'),game,stake,rand:A.rand,sound,button,motion,
       scene:$('scene'),pot:()=>wallet.pot(game,stake()),resolve:(...args)=>mount===epoch&&activeRound?.resolve(...args),risk:n=>mount===epoch&&activeRound?.risk(n),
@@ -791,7 +805,7 @@
   addEventListener('beforeunload',e=>{if(wallet.active){e.preventDefault();e.returnValue='';}});
   window.C4LobbyAPI={wallet,fmt,pick,signed,select,render,rate,goHome,present,para,sub,button,toast,icon,el,likes,protection,log,rules,game:()=>game,filter:()=>filter};
   updateHUD();route();
-  if(!persistent)toast('Browser storage unavailable · Credits last for this visit only');
-  else if(wallet.interrupted)toast('Previous round recorded · See Round history for the result.');
+  if(!persistent)toast(pick('Browser storage unavailable · Credits last for this visit only','Stockage du navigateur indisponible · Crédits pour cette visite seulement','Almacenamiento del navegador no disponible · Créditos solo para esta visita'));
+  else if(wallet.interrupted)toast(pick('Previous round recorded · See Round history for the result.','Manche précédente enregistrée · Voir l’historique des manches pour le résultat.','Ronda anterior registrada · Ver historial de rondas para el resultado.'));
   }
 })();
