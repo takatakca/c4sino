@@ -14,16 +14,16 @@
 
   // Prize segments — gold Money Wheel. Radial labels + icon per wedge.
   const segments = [
-    { icon: "🏆", label: "JACKPOT",   c1: "#5cc95c", c2: "#1d7a33", prize: "🏆 $1,000,000 JACKPOT!", big: true },
-    { icon: "💵", label: "$500",      c1: "#ffdf7a", c2: "#e3920f", prize: "$500 Bonus", dark: true },
-    { icon: "🎰", label: "100 SPINS", c1: "#23a6c9", c2: "#036d8c", prize: "100 Free Spins" },
+    { icon: "🏆", label: "JACKPOT",   c1: "#5cc95c", c2: "#1d7a33", prize: "🏆 10,000 free credits!", big: true },
+    { icon: "💵", label: "500 CR",      c1: "#ffdf7a", c2: "#e3920f", prize: "500 free credits", dark: true },
+    { icon: "🎰", label: "100 CR", c1: "#23a6c9", c2: "#036d8c", prize: "100 free credits" },
     { icon: "💀", label: "BANKRUPT",  c1: "#394150", c2: "#0b0f16", prize: null, bust: true },
-    { icon: "🪙", label: "$50",       c1: "#ffdf7a", c2: "#e3920f", prize: "$50 Bonus", dark: true },
-    { icon: "💵", label: "150% MATCH",c1: "#23a6c9", c2: "#036d8c", prize: "150% Deposit Match" },
-    { icon: "💎", label: "BONUS",     c1: "#9a5cff", c2: "#4b1fa6", prize: "Mega Gem Bonus" },
-    { icon: "💰", label: "$200",      c1: "#ffdf7a", c2: "#e3920f", prize: "$200 Bonus", dark: true },
+    { icon: "🪙", label: "50 CR",       c1: "#ffdf7a", c2: "#e3920f", prize: "50 free credits", dark: true },
+    { icon: "💵", label: "250 CR",c1: "#23a6c9", c2: "#036d8c", prize: "250 free credits" },
+    { icon: "💎", label: "GEMS",     c1: "#9a5cff", c2: "#4b1fa6", prize: "Mega Gem free credits" },
+    { icon: "💰", label: "200 CR",      c1: "#ffdf7a", c2: "#e3920f", prize: "200 free credits", dark: true },
     { icon: "🔁", label: "TRY AGAIN", c1: "#2a3340", c2: "#141c26", prize: null },
-    { icon: "7️⃣", label: "LUCKY 7",  c1: "#ff5a4d", c2: "#c01f12", prize: "Lucky 7 — 77 Free Spins" },
+    { icon: "7️⃣", label: "LUCKY 7",  c1: "#ff5a4d", c2: "#c01f12", prize: "Lucky 7 — 77 free credits" },
   ];
   const N = segments.length;
   const seg = (2 * Math.PI) / N;
@@ -145,7 +145,7 @@
     return 0;
   }
 
-  const btn = document.getElementById("spinBtn");
+  const btn = document.getElementById("wheelBtn");
   const result = document.getElementById("spinResult");
   let currentRot = 0, spinning = false;
   let winHold = -1, winT0 = 0;       // post-spin flashing winner
@@ -204,7 +204,7 @@
 
     if (!s.prize) {
       const msg = s.bust
-        ? 'Bankrupt! 😅 <a href="signup.html" style="color:#fff;text-decoration:underline">Sign up</a> for a real bonus &amp; spin again'
+        ? 'Bankrupt! 😅 <a href="signup.html" style="color:#fff;text-decoration:underline">Sign up</a> to play free as guest &amp; spin again'
         : 'So close! <a href="signup.html" style="color:#fff;text-decoration:underline">Sign up</a> &amp; spin again 🎯';
       result.innerHTML = msg;
       document.dispatchEvent(new CustomEvent("c4:spin", { detail: { won: false, label: s.label } }));
@@ -212,7 +212,7 @@
     }
     // Spectacle — quick flash here; fireworks/confetti handled by celebrate.js via the c4:spin event
     flash();
-    result.innerHTML = '🎉 You won <span style="color:#fff">' + s.prize + '</span>! <a href="signup.html" style="color:#fff;text-decoration:underline">Claim it →</a>';
+    result.innerHTML = '🎉 Virtual credits: <span style="color:#fff">' + s.prize + '</span>! <a href="signup.html" style="color:#fff;text-decoration:underline">Play as guest →</a>';
     document.dispatchEvent(new CustomEvent("c4:spin", { detail: { won: true, prize: s.prize, big: !!s.big } }));
   }
 
@@ -225,7 +225,7 @@
   function banner(s) {
     let b = document.querySelector(".win-banner");
     if (!b) { b = document.createElement("div"); b.className = "win-banner"; document.body.appendChild(b); }
-    b.innerHTML = '<div class="big gold-text">' + (s.big ? "JACKPOT!" : "YOU WON!") + '</div><div class="prize">' + s.prize + "</div>";
+    b.innerHTML = '<div class="big gold-text">' + (s.big ? "JACKPOT · CREDITS!" : "FREE CREDITS!") + '</div><div class="prize">' + s.prize + "</div>";
     b.classList.remove("go"); void b.offsetWidth; b.classList.add("go");
   }
 
