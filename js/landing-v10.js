@@ -9,25 +9,25 @@
   const T = {
     fr: { play: 'Jouer', credits: 'crédits virtuels', example: 'EXEMPLE · CRÉDITS VIRTUELS',
       kicker: 'C4SINO · 65 JEUX GRATUITS', title: 'Bienvenue au casino.',
-      sub: 'Choisis ta langue, laisse ton courriel pour être avisé à l’ouverture des inscriptions, et joue tout de suite en mode invité.',
+      sub: 'Choisis ta langue. Les inscriptions sont en pause.',
       email: 'ton@courriel.ca', go: 'Me prévenir',
-      fine: 'Honnête : ton courriel est gardé sur cet appareil seulement pour l’instant. Aucun compte créé, inscription en pause, aucun achat. 18+ Québec.',
+      fine: '18+ · Aucun achat / No purchases / Sin compras.',
       guest: '▶ Jouer en invité — gratuit',
       done: '✓ Noté sur cet appareil. À toi de jouer, invité !',
       winnersNote: 'Exemples illustratifs avec nos créateurs IA — gains en crédits virtuels gratuits, aucune valeur en argent.' },
     en: { play: 'Play', credits: 'virtual credits', example: 'EXAMPLE · VIRTUAL CREDITS',
       kicker: 'C4SINO · 65 FREE GAMES', title: 'Welcome to the casino.',
-      sub: 'Pick your language, leave your email to be notified when registration opens, and play right away as guest.',
+      sub: 'Pick your language. Registration is paused.',
       email: 'you@email.com', go: 'Notify me',
-      fine: 'Honest: your email is kept on this device only for now. No account created, registration paused, no purchases. 18+ Québec.',
+      fine: '18+ · Aucun achat / No purchases / Sin compras.',
       guest: '▶ Play as guest — free',
       done: '✓ Saved on this device. Your move, guest!',
       winnersNote: 'Illustrative examples with our AI creators — wins in free virtual credits, no cash value.' },
     es: { play: 'Jugar', credits: 'créditos virtuales', example: 'EJEMPLO · CRÉDITOS VIRTUALES',
       kicker: 'C4SINO · 65 JUEGOS GRATIS', title: 'Bienvenido al casino.',
-      sub: 'Elige tu idioma, deja tu correo para avisarte cuando abra el registro y juega ahora como invitado.',
+      sub: 'Elige tu idioma. El registro está en pausa.',
       email: 'tu@correo.com', go: 'Avísame',
-      fine: 'Honesto: tu correo se guarda solo en este dispositivo por ahora. Sin cuenta creada, registro en pausa, sin compras. 18+ Quebec.',
+      fine: '18+ · Aucun achat / No purchases / Sin compras.',
       guest: '▶ Jugar como invitado — gratis',
       done: '✓ Guardado en este dispositivo. ¡A jugar, invitado!',
       winnersNote: 'Ejemplos ilustrativos con nuestros creadores IA — premios en créditos virtuales gratis, sin valor en dinero.' },
@@ -140,7 +140,6 @@
     '<button type="button" data-l="fr">🇫🇷 Français</button>' +
     '<button type="button" data-l="en">🇬🇧 English</button>' +
     '<button type="button" data-l="es">🇪🇸 Español</button></div>' +
-    '<form><input type="email" required autocomplete="email"><button class="go" type="submit"></button></form>' +
     '<p class="fine"></p><a class="guest" href="arcade/"></a>' +
     '</div></div>';
   const strip = pop.querySelector('.v10-pop-games');
@@ -152,8 +151,6 @@
     pop.querySelector('.v10-pop-kicker').textContent = t.kicker;
     pop.querySelector('h2').textContent = t.title;
     pop.querySelector('.sub').textContent = t.sub;
-    pop.querySelector('input').placeholder = t.email;
-    pop.querySelector('.go').textContent = t.go;
     pop.querySelector('.fine').textContent = t.fine;
     pop.querySelector('.guest').textContent = t.guest;
     pop.querySelectorAll('.v10-langs button').forEach(b => b.classList.toggle('on', b.dataset.l === l));
@@ -168,12 +165,5 @@
   pop.querySelector('.x').addEventListener('click', close);
   pop.addEventListener('click', e => { if (e.target === pop) close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-  pop.querySelector('form').addEventListener('submit', e => {
-    e.preventDefault();
-    const email = pop.querySelector('input').value.trim();
-    try { localStorage.setItem('c4.notifyEmail', email); } catch { /* ignore */ }
-    pop.querySelector('form').innerHTML = '<span class="done">' + T[lang()].done + '</span>';
-    setTimeout(() => { close(); location.href = 'arcade/'; }, 900); /* v12 Matt: subscription -> GAME page */
-  });
   setTimeout(() => { if (!document.querySelector('.modal.open')) pop.classList.add('open'); }, 1400);
 })();
