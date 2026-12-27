@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C4SINO — Salles en direct · Live rooms · Salas en vivo</title>
+<meta name="description" content="Salles créateurs C4SINO : regarde les directs exemples, joue en invité aux 65 jeux gratuits, crédits virtuels seulement, 18+ Québec.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b0618;color:#f4f1ff}
+a{color:#3dff8f}.wrap{max-width:980px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;position:sticky;top:0;background:#0b0618f2;border-bottom:1px solid #2a1b52;z-index:5}
+.logo{font-weight:900;font-size:24px}.logo b{color:#3dff8f}
+.lang button{background:#1c1140;color:#fff;border:1px solid #4a2f8f;border-radius:999px;padding:7px 12px;font-weight:700;cursor:pointer}
+.lang button[aria-pressed="true"]{background:#3dff8f;color:#06130b;border-color:#3dff8f}
+h1{font-size:clamp(28px,7vw,48px);line-height:1.05;margin:22px 0 8px}h2{font-size:clamp(22px,5vw,32px);margin:32px 0 10px}
+.sub{color:#cfc6f5;font-size:17px;line-height:1.55;max-width:720px}
+.livepill{display:inline-flex;align-items:center;gap:8px;background:#1c1140;border:1px solid #4a2f8f;border-radius:999px;padding:7px 14px;font-weight:800}
+.dot{width:10px;height:10px;border-radius:50%;background:#ff3b5c;display:inline-block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin:16px 0}
+.room{background:linear-gradient(160deg,#1c1140,#120a2e);border:1px solid #33206b;border-radius:18px;overflow:hidden;text-decoration:none;color:#fff;display:block}
+.room img{width:100%;height:150px;object-fit:cover;display:block;background:#241657}
+.room .body{padding:16px}.room h3{margin:0 0 6px;font-size:19px}.room p{color:#cfc6f5;margin:0;line-height:1.5;font-size:15px}
+.tag{display:inline-block;background:#2a1b52;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;margin:8px 6px 0 0}
+.tag.live{background:#ff3b5c;color:#fff}
+.banner{background:linear-gradient(120deg,#123d24,#1c1140);border:1px solid #2f8f5a;border-radius:20px;padding:24px;margin:22px 0}
+.banner h2{margin-top:0}
+.btn{display:inline-block;background:#3dff8f;color:#06130b;font-weight:900;text-decoration:none;padding:15px 22px;border-radius:14px;font-size:17px}
+.btn.ghost{background:transparent;color:#fff;border:2px solid #4a2f8f}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0}
+.notice{background:#2a1408;border:1px solid #8f5a2f;border-radius:16px;padding:16px 18px;line-height:1.6;color:#ffe2c4}
+footer{color:#9d92c9;font-size:14px;line-height:1.7;padding:30px 0 90px}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;background:#120a2ef5;border-top:1px solid #33206b;display:flex;justify-content:space-around;padding:10px 4px calc(10px + env(safe-area-inset-bottom))}
+.bottomnav a{color:#fff;text-decoration:none;font-weight:800;font-size:13px;text-align:center}
+.bottomnav a span{display:block;font-size:19px}
+@media(min-width:760px){.bottomnav{display:none}footer{padding-bottom:40px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">C4<b>SINO</b></div>
+  <nav class="lang" aria-label="Langue / Language / Idioma">
+    <button type="button" data-setlang="fr" aria-pressed="true">FR</button>
+    <button type="button" data-setlang="en" aria-pressed="false">EN</button>
+    <button type="button" data-setlang="es" aria-pressed="false">ES</button>
+  </nav>
+</header>
+<main class="wrap">
+  <h1 data-fr="Salles en direct" data-en="Live rooms" data-es="Salas en vivo">Salles en direct</h1>
+  <p><span class="livepill"><span class="dot"></span><span data-fr="Salles exemples — directs à venir" data-en="Example rooms — streams coming" data-es="Salas de ejemplo — directos en camino">Salles exemples — directs à venir</span></span></p>
+  <p class="sub" data-fr="Regarde comment une salle créateur C4SINO se présente, puis joue en invité aux 65 jeux gratuits. Les salles ci-dessous sont des exemples de présentation : aucun direct n'est en cours et aucun compteur de spectateurs n'est inventé." data-en="See how a C4SINO creator room looks, then play the 65 free games as a guest. The rooms below are presentation examples: no stream is live right now and no viewer count is invented." data-es="Mira cómo se presenta una sala de creador C4SINO y juega como invitado a los 65 juegos gratis. Las salas de abajo son ejemplos de presentación: ningún directo está en curso y no se inventa ningún contador de espectadores.">Regarde comment une salle créateur C4SINO se présente, puis joue en invité aux 65 jeux gratuits. Les salles ci-dessous sont des exemples de présentation : aucun direct n'est en cours et aucun compteur de spectateurs n'est inventé.</p>
+
+  <div class="grid">
+    <a class="room" href="arcade/#war-battle-slot">
+      <img src="arcade/art/war.webp" alt="WAR Battle Slot" loading="lazy">
+      <div class="body">
+        <span class="tag live" data-fr="● EXEMPLE" data-en="● EXAMPLE" data-es="● EJEMPLO">● EXEMPLE</span><span class="tag">Slots</span><span class="tag">FR</span>
+        <h3>@c4sino.creator — WAR Battle Slot</h3>
+        <p data-fr="Salle exemple : le créateur streame WAR, les joueurs suivent en invité avec des crédits virtuels." data-en="Example room: the creator streams WAR, players follow as guests with virtual credits." data-es="Sala de ejemplo: el creador transmite WAR, los jugadores siguen como invitados con créditos virtuales.">Salle exemple : le créateur streame WAR, les joueurs suivent en invité avec des crédits virtuels.</p>
+      </div>
+    </a>
+    <a class="room" href="arcade/#golden-stream-crash">
+      <img src="arcade/art/treasures.webp" alt="Golden Stream Crash" loading="lazy">
+      <div class="body">
+        <span class="tag live" data-fr="● EXEMPLE" data-en="● EXAMPLE" data-es="● EJEMPLO">● EXEMPLE</span><span class="tag">Crash</span><span class="tag">EN</span>
+        <h3>@c4sino.creator — Golden Stream</h3>
+        <p data-fr="Salle exemple : rondes crash rapides en direct, encaissement virtuel seulement, aucun gain réel." data-en="Example room: fast live crash rounds, virtual cash-out only, no real gains." data-es="Sala de ejemplo: rondas crash rápidas en vivo, retiro virtual solamente, sin ganancias reales.">Salle exemple : rondes crash rapides en direct, encaissement virtuel seulement, aucun gain réel.</p>
+      </div>
+    </a>
+    <a class="room" href="arcade/#aurora-6-49">
+      <img src="arcade/art/aurora.webp" alt="Aurora 6/49" loading="lazy">
+      <div class="body">
+        <span class="tag live" data-fr="● EXEMPLE" data-en="● EXAMPLE" data-es="● EJEMPLO">● EXEMPLE</span><span class="tag">Lottery</span><span class="tag">ES</span>
+        <h3>@c4sino.creator — Aurora 6/49</h3>
+        <p data-fr="Salle exemple : tirage sous les aurores, six numéros, crédits virtuels sans valeur monétaire." data-en="Example room: draw under the northern lights, six numbers, virtual credits with no cash value." data-es="Sala de ejemplo: sorteo bajo las auroras, seis números, créditos virtuales sin valor monetario.">Salle exemple : tirage sous les aurores, six numéros, crédits virtuels sans valeur monétaire.</p>
+      </div>
+    </a>
+    <a class="room" href="arcade/">
+      <img src="arcade/art/sakura.webp" alt="Fortune Sakura" loading="lazy">
+      <div class="body">
+        <span class="tag live" data-fr="● EXEMPLE" data-en="● EXAMPLE" data-es="● EJEMPLO">● EXEMPLE</span><span class="tag">Slots · 37</span><span class="tag">FR/EN/ES</span>
+        <h3 data-fr="Mini-salles — 65 jeux" data-en="Mini rooms — 65 games" data-es="Mini salas — 65 juegos">Mini-salles — 65 jeux</h3>
+        <p data-fr="Slots, blackjack, roulette, crash, tables, insta play et loterie : choisis ton jeu et joue en invité." data-en="Slots, blackjack, roulette, crash, tables, insta play and lottery: pick your game and play as a guest." data-es="Slots, blackjack, ruleta, crash, mesas, insta play y lotería: elige tu juego y juega como invitado.">Slots, blackjack, roulette, crash, tables, insta play et loterie : choisis ton jeu et joue en invité.</p>
+      </div>
+    </a>
+  </div>
+
+  <section class="banner">
+    <h2 data-fr="Streame avec C4SINO" data-en="Stream with C4SINO" data-es="Transmite con C4SINO">Streame avec C4SINO</h2>
+    <p class="sub" data-fr="On bâtit un réseau de créateurs qui savent engager leur communauté. Base horaire, commissions de salle et part des profits au-delà de la base : la structure complète est sur la page créateurs, à confirmer par écrit avant tout engagement — aucun salaire garanti sans entente signée." data-en="We're building a network of creators who know how to engage their community. Base hourly pay, room commissions and a profit share above the base: the full structure is on the creator page, to be confirmed in writing before any commitment — no guaranteed salary without a signed agreement." data-es="Estamos creando una red de creadores que saben conectar con su comunidad. Pago base por hora, comisiones de sala y participación en ganancias sobre la base: la estructura completa está en la página de creadores, a confirmar por escrito antes de cualquier compromiso — sin salario garantizado sin acuerdo firmado.">On bâtit un réseau de créateurs qui savent engager leur communauté. Base horaire, commissions de salle et part des profits au-delà de la base : la structure complète est sur la page créateurs, à confirmer par écrit avant tout engagement — aucun salaire garanti sans entente signée.</p>
+    <div class="cta">
+      <a class="btn" href="creator.html" data-fr="Programme créateurs →" data-en="Creator program →" data-es="Programa de creadores →">Programme créateurs →</a>
+      <a class="btn ghost" href="signup.html?ref=rooms" data-fr="Je m'inscris comme créateur" data-en="Join as a creator" data-es="Unirme como creador">Je m'inscris comme créateur</a>
+      <a class="btn ghost" href="arcade/" data-fr="▶ Jouer en invité" data-en="▶ Play as guest" data-es="▶ Jugar como invitado">▶ Jouer en invité</a>
+    </div>
+  </section>
+
+  <p class="notice" data-fr="⚠️ Jeu gratuit seulement : crédits virtuels sans valeur monétaire, aucun dépôt, aucun achat, aucun retrait, aucun gain réel promis. 18+ Québec · Aide jeu : 1 800 461-0140." data-en="⚠️ Free play only: virtual credits with no cash value, no deposits, purchases or withdrawals, no real gains promised. 18+ Québec · Gambling help: 1 800 461-0140." data-es="⚠️ Solo juego gratis: créditos virtuales sin valor monetario, sin depósitos, compras ni retiros, sin ganancias reales prometidas. 18+ Quebec · Ayuda: 1 800 461-0140.">⚠️ Jeu gratuit seulement : crédits virtuels sans valeur monétaire, aucun dépôt, aucun achat, aucun retrait, aucun gain réel promis. 18+ Québec · Aide jeu : 1 800 461-0140.</p>
+
+  <footer>
+    <span data-fr="18+ Québec · Jeu gratuit · Crédits virtuels seulement" data-en="18+ Québec · Free play · Virtual credits only" data-es="18+ Quebec · Juego gratis · Solo créditos virtuales">18+ Québec · Jeu gratuit · Crédits virtuels seulement</span><br>
+    <a href="index.html">C4SINO</a> · <a href="arcade/">JEUX / GAMES / JUEGOS</a> · <a href="creator.html">Créateurs / Creators / Creadores</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="responsible-gambling.html">Responsible gambling</a>
+  </footer>
+</main>
+<nav class="bottomnav" aria-label="Mobile">
+  <a href="arcade/"><span>▦</span>JEUX</a>
+  <a href="rooms.html"><span>●</span>Rooms</a>
+  <a href="creator.html"><span>▶</span>Créateurs</a>
+  <a href="signup.html?ref=rooms"><span>＋</span>Join</a>
+</nav>
+<script>
+(function(){
+  var saved=null; try{saved=localStorage.getItem('c4sino_lang')}catch(e){}
+  var nav=(navigator.language||'fr').slice(0,2);
+  var lang=['fr','en','es'].indexOf(saved)>-1?saved:(['fr','en','es'].indexOf(nav)>-1?nav:'fr');
+  function apply(l){
+    lang=l; document.documentElement.lang=l;
+    document.querySelectorAll('[data-fr]').forEach(function(el){ el.textContent=el.getAttribute('data-'+l)||el.getAttribute('data-fr'); });
+    document.querySelectorAll('[data-setlang]').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-setlang')===l?'true':'false'); });
+    try{localStorage.setItem('c4sino_lang',l)}catch(e){}
+  }
+  document.querySelectorAll('[data-setlang]').forEach(function(b){ b.addEventListener('click',function(){apply(b.getAttribute('data-setlang'))}); });
+  apply(lang);
+})();
+</script>
+</body>
+</html>
