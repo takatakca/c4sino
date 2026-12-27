@@ -44,3 +44,13 @@ thing up ».
   desktop produites. CI de la PR à vérifier avant toute fusion.
 
 — Taktak, 2026-12-27
+
+## Oui visuel Matt — 2026-12-27 08:59 EST
+Matt, verbatim : « Oui visuel — mets creator + rooms live et enlève le
+badge 25 Years ». Appliqué sur la même branche : badge « 25 Years » retiré
+de l'accueil, liens nav FR/EN/ES « Créateurs » → creator.html et
+« Salles live » → rooms.html, CTA affilié de l'accueil → creator.html.
+Fusion + déploiement production autorisés par ce oui; preuve live après
+déploiement consignée au registre.
+
+— Taktak, 2026-12-27
