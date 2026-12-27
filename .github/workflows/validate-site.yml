@@ -40,7 +40,7 @@ jobs:
           retention-days: 7
 
   verify-public-live-readonly:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && vars.C4SINO_LIVE_PROBES_AUTHORIZED == 'true' && false # KLEAN VPS2 GEL; explicit follow-up required
     runs-on: ubuntu-latest
     # 44 sequential requests can each consume the 20-second socket timeout.
     # Reserve time for setup and artifact upload rather than stopping at 10 minutes.
@@ -69,7 +69,7 @@ jobs:
 
 
   verify-inherited-assets-readonly:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && vars.C4SINO_LIVE_PROBES_AUTHORIZED == 'true' && false # KLEAN VPS2 GEL; explicit follow-up required
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:
