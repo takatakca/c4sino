@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>C4SINO — Information et jeu responsable</title>
+  <meta name="description" content="Site informatif uniquement. Aucun compte, dépôt, pari ou paiement.">
+  <link rel="stylesheet" href="css/safety.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">C4SINO</a>
+    <nav class="lang-switch" aria-label="Langue"><a href="index.html" lang="fr" aria-current="page">FR</a><a href="en/index.html" lang="en">EN</a><a href="es/index.html" lang="es">ES</a></nav>
+  </header>
+  <main>
+    <section class="hero">
+      <h1>Information et jeu responsable</h1>
+      <p>Ce site est réservé aux personnes de 18 ans et plus. Cette version informative ne propose aucune activité de jeu.</p>
+      <div class="notice" role="status">Inscription suspendue. Aucun compte, courriel, dépôt, pari, paiement, bonus ou prix. Aucun lien actif vers un opérateur.</div>
+      <p><a href="responsible-gambling.html">Ressources de jeu responsable</a></p>
+    </section>
+  </main>
+  <footer class="site-footer"><nav aria-label="Liens utiles"><a href="privacy.html">Confidentialité</a> · <a href="terms.html">Conditions</a> · <a href="affiliate-disclosure.html">Transparence</a></nav></footer>
+</body>
+</html>
