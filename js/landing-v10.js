@@ -5,7 +5,11 @@
 (() => {
   'use strict';
   const GAMES = [["Fortune Sakura", "slots"], ["Jungle Fury", "slots"], ["Win Storm 10", "slots"], ["Jester Powers", "slots"], ["Vegas Nights", "slots"], ["Jelly Sevens", "slots"], ["WAR Battle Slot", "slots"], ["Golden Pharaoh", "slots"], ["Pirate Treasure", "slots"], ["Dragon Fire", "slots"], ["Ocean Pearl", "slots"], ["Space Rockets", "slots"], ["Wild West Gold", "slots"], ["Candy Carnival", "slots"], ["Diamond Rush", "slots"], ["Fruit Fiesta", "slots"], ["Lucky Lantern", "slots"], ["Thunder Zeus", "slots"], ["Ice Queen", "slots"], ["Samurai Honor", "slots"], ["Mermaid Gold", "slots"], ["Buffalo Plains", "slots"], ["Neon Tokyo", "slots"], ["Aztec Temple", "slots"], ["Royal Crown", "slots"], ["Astral Globe", "slots"], ["Victory Cup", "slots"], ["Lab Accident", "slots"], ["Obsidian Claw", "slots"], ["Mind Current", "slots"], ["After Hours", "slots"], ["Midnight Organ", "slots"], ["Titan Lift", "slots"], ["Ruby Heist", "slots"], ["Lion's Reserve", "slots"], ["Vault Millionaire", "slots"], ["Atlantean Treasures", "slots"], ["Golden Stream Crash", "crash"], ["Rocket Crash", "crash"], ["Meteor Crash", "crash"], ["Turbo Crash", "crash"], ["Avalanche Crash", "crash"], ["VIP Blackjack", "blackjack"], ["Classic Blackjack", "blackjack"], ["Speed Blackjack", "blackjack"], ["Double Exposure BJ", "blackjack"], ["Perfect Pairs BJ", "blackjack"], ["Live Roulette", "roulette"], ["European Roulette", "roulette"], ["Lightning Roulette", "roulette"], ["Speed Roulette", "roulette"], ["French Roulette", "roulette"], ["Baccarat Royal", "tables"], ["Dragon Tiger", "tables"], ["Casino Poker", "tables"], ["Three Card Poker", "tables"], ["Caribbean Stud", "tables"], ["Plinko Gold", "instant"], ["Mines Treasure", "instant"], ["Dice Duel", "instant"], ["Wheel of Fortune C4", "instant"], ["Keno Lucky", "instant"], ["Gilded Scratch", "lottery"], ["Pick 3", "lottery"], ["Aurora 6/49", "lottery"]];
-  const lang = () => { try { return localStorage.getItem('c4.lang') || 'fr'; } catch { return 'fr'; } };
+  // main.js sets the page language even when browser storage is unavailable.
+  const lang = () => {
+    const code = document.documentElement.lang.split('-')[0].toLowerCase();
+    return ['fr', 'en', 'es'].includes(code) ? code : 'fr';
+  };
   const T = {
     fr: { play: 'Jouer', credits: 'crédits virtuels', example: 'EXEMPLE · CRÉDITS VIRTUELS',
       kicker: 'C4SINO · 65 JEUX GRATUITS', title: 'Bienvenue au casino.',
@@ -150,6 +154,8 @@
     pop.querySelectorAll('.v10-langs button').forEach(b => b.classList.toggle('on', b.dataset.l === l));
   }
   paint(lang());
+  document.querySelectorAll('.langs button').forEach(b =>
+    b.addEventListener('click', () => paint(lang())));
   pop.querySelectorAll('.v10-langs button').forEach(b => b.addEventListener('click', () => {
     paint(b.dataset.l);
     const siteBtn = document.querySelector('.langs button[data-lang="' + b.dataset.l + '"]');

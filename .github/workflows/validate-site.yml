@@ -3,6 +3,7 @@ name: Validate and package C4SINO safety site
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
 
@@ -11,9 +12,29 @@ permissions:
 
 jobs:
   validate-static-site:
+    # Check the exact PR commit and GitHub's integration with the current base.
+    name: ${{ matrix.target == 'head' && 'validate-pr-head' || 'validate-static-site' }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ github.event_name == 'pull_request' && fromJSON('["head","integration"]') || fromJSON('["main"]') }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.target == 'head' && github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Verify checkout
+        env:
+          EXPECTED_SHA: ${{ matrix.target == 'head' && github.event.pull_request.head.sha || github.sha }}
+        run: |
+          git rev-parse HEAD
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Test guest access and language changes offline
+        run: node --test tests/landing-guest.test.mjs
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -30,6 +51,7 @@ jobs:
           python scripts/build_package.py
           git diff --exit-code -- dist/
       - name: Upload verified information site
+        if: matrix.target != 'head'
         uses: actions/upload-artifact@v4
         with:
           name: c4sino-mochahost-safety-${{ github.run_id }}-attempt-${{ github.run_attempt }}
@@ -39,8 +61,10 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # Draft validation is offline. Both live proofs run on ready_for_review
+  # (even without a new commit) and on each update to a non-draft PR.
   verify-public-live-readonly:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     # 44 sequential requests can each consume the 20-second socket timeout.
     # Reserve time for setup and artifact upload rather than stopping at 10 minutes.
@@ -69,7 +93,7 @@ jobs:
 
 
   verify-inherited-assets-readonly:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:
